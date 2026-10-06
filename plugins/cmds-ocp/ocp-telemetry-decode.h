@@ -163,6 +163,7 @@ enum TELEMETRY_TYPE {
 #define STR_CONTEXT_NAMESPACE_ID "Namespace ID"
 #define STR_CONTEXT_CONTROLLER_ID "Controller ID"
 #define STR_CONTEXT_QUEUE_ID "Queue ID"
+#define STR_CONTEXT_RECLAIM_UNIT_HANDLE "Reclaim Unit Handle"
 #define STR_STATISTICS_WORST_DIE_PERCENT "Worst die % of bad blocks"
 #define STR_STATISTICS_WORST_DIE_RAW "Worst die raw number of bad blocks"
 #define STR_STATISTICS_WORST_NAND_CHANNEL_PERCENT "Worst NAND channel % of bad blocks"
@@ -258,8 +259,9 @@ enum ocp_telemetry_statistic_identifiers {
 	NAMESPACE_ID_CONTEXT_ID = 0x6D,
 	CONTROLLER_ID_CONTEXT_ID = 0x6E,
 	QUEUE_ID_CONTEXT_ID = 0x6F,
+	FDP_CONTEXT_ID = 0x71,
 
-	//RESERVED = 7FFFh-70h,
+	//RESERVED = 7FFFh-84h,
 	//VENDOR_UNIQUE_CLASS_TYPE = FFFFh-8000h,
 };
 

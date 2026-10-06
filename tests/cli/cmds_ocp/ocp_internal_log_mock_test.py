@@ -45,14 +45,15 @@ Tests in this module verify:
     statistics size bounding it, a statistic running past that size
     being reported, and statistics running past the end of the log being
     rejected.
-  * Context Statistic Descriptors (6Dh, 6Eh, 6Fh, and any statistic with
-    the Context Index flag): the context data and each type's scope
-    fields, the encapsulated statistics as records of their own, an
-    invalid Context Data Size reported without changing where they
-    start, a container too small for its context data, containers that
-    nest, encapsulated statistics running past their container, and the
-    end-of-list identifier inside one. Two containers are checked
-    against a customer's example report, field for field.
+  * Context Statistic Descriptors (6Dh, 6Eh, 6Fh, 71h, and any statistic
+    with the Context Index flag): the context data and each type's scope
+    fields, the encapsulated statistics as records of their own, the OCP
+    2.7 and 2.8 Context Data Sizes decoding alike, an invalid Context
+    Data Size reported without changing where they start, a container
+    too small for its context data, containers that nest, encapsulated
+    statistics running past their container, and the end-of-list
+    identifier inside one. Two containers are checked against a
+    customer's example report, field for field.
   * Option handling: fetching a controller log the drive does not
     support failing, log files decoded without querying the drive, -t
     taken from a log file's ID and checked against it, the log
@@ -675,6 +676,7 @@ CONTEXTS = {
     layout.STAT_NAMESPACE_ID_CONTEXT: layout.namespace_id_context(0x12345678),
     layout.STAT_CONTROLLER_ID_CONTEXT: layout.controller_id_context(0x0102),
     layout.STAT_QUEUE_ID_CONTEXT: layout.queue_id_context(0x0304, 0x0506),
+    layout.STAT_FDP_CONTEXT: layout.fdp_context(0x0708),
 }
 CONTEXT_NAMES = {
     layout.STAT_NAMESPACE_ID_CONTEXT:
@@ -682,6 +684,7 @@ CONTEXT_NAMES = {
     layout.STAT_CONTROLLER_ID_CONTEXT:
         'Controller ID Context Statistic Descriptor',
     layout.STAT_QUEUE_ID_CONTEXT: 'Queue ID Context Statistic Descriptor',
+    layout.STAT_FDP_CONTEXT: 'FDP Context Descriptor',
 }
 # (name, offset, size) of each scope field, offsets into the context data.
 SCOPE_FIELDS = {
@@ -689,6 +692,7 @@ SCOPE_FIELDS = {
     layout.STAT_CONTROLLER_ID_CONTEXT: [('Controller ID', 6, 2)],
     layout.STAT_QUEUE_ID_CONTEXT: [('Controller ID', 4, 2),
                                    ('Queue ID', 6, 2)],
+    layout.STAT_FDP_CONTEXT: [('Reclaim Unit Handle', 6, 2)],
 }
 
 # What the decoder reports on statistics it cannot decode as laid out.
@@ -698,7 +702,7 @@ STAT_ERRORS = ('Invalid statistic', 'Context Statistic 0x')
 def context_expected(stat_id, name, context, encapsulated=(),
                      context_index=1, **stat):
     """A decoded Context Statistic Descriptor: its @context data, the
-    scope fields of the three defined types, and the @encapsulated
+    scope fields of the defined types, and the @encapsulated
     statistics' expected records. Its data size spans the context data
     and every encapsulated descriptor."""
     size_dw = len(context) // layout.DWORD + sum(
@@ -799,13 +803,16 @@ class TestInternalLogStatistics(OCPInternalLogTestBase):
              for f in fields])
 
     def test_names_from_the_string_log_and_the_built_in_table(self):
-        """The string log names a statistic first; identifiers up to 6Fh
+        """The string log names a statistic first; identifiers up to 83h
         fall back to the spec's names, and others stay unnamed."""
         ids = {
             0x0022: 'XOR Recovery Count',
             0x0023: 'CUSTOM UREC',
             0x006C: 'Proactive Bad Die Retirement',
-            0x0070: '',
+            0x0070: 'Host Trim LBA Request Count (Non-persistent)',
+            0x0072: 'Estimated Cold Data Percentage',
+            0x0083: 'GC Writes',
+            0x0084: '',
             0x8001: 'VENDOR STAT',
             0x8002: '',
         }
@@ -1013,6 +1020,7 @@ class TestInternalLogStatistics(OCPInternalLogTestBase):
             layout.STAT_NAMESPACE_ID_CONTEXT: ['0x12345678'],
             layout.STAT_CONTROLLER_ID_CONTEXT: ['0x102'],
             layout.STAT_QUEUE_ID_CONTEXT: ['0x304', '0x506'],
+            layout.STAT_FDP_CONTEXT: ['0x708'],
         }
         stats, expected = [], []
         for stat_id, context in CONTEXTS.items():
@@ -1029,16 +1037,39 @@ class TestInternalLogStatistics(OCPInternalLogTestBase):
         expected.append(XOR_RECOVERY_EXPECTED)
         self.assert_statistics(stats, expected)
 
+    def test_context_data_size_of_either_revision(self):
+        """OCP 2.7 sets Context Data Size to 2h, the context data alone;
+        OCP 2.8 sets it to the Statistic Data Size, the whole container.
+        Either way the encapsulated descriptors start after the two Dwords
+        of context data and run to the end of the container, so the
+        statistic after it decodes."""
+        stat_id = layout.STAT_FDP_CONTEXT
+        size_dw = (len(CONTEXTS[stat_id])
+                   + sum(len(stat) for stat in INNER)) // layout.DWORD
+        for revision, context_data_size in (
+                ('2.7', layout.CONTEXT_DATA_DWORDS), ('2.8', size_dw)):
+            with self.subTest(revision=revision):
+                context = layout.fdp_context(0x0708, context_data_size)
+                expected = context_expected(stat_id, CONTEXT_NAMES[stat_id],
+                                            context, INNER_EXPECTED)
+                self.assertEqual(expected['Statistic Data Size'],
+                                 f'0x{size_dw:x}')
+                self.assert_statistics(
+                    [layout.context_statistic(stat_id, context, INNER),
+                     XOR_RECOVERY],
+                    [expected, XOR_RECOVERY_EXPECTED])
+
     def test_context_identifier_without_the_flag(self):
-        """6Dh-6Fh are Context Statistic Descriptors even with the Context
-        Index flag clear."""
-        stat_id = layout.STAT_QUEUE_ID_CONTEXT
-        self.assert_statistics(
-            [layout.context_statistic(stat_id, CONTEXTS[stat_id], INNER,
-                                      context_index=False)],
-            [context_expected(stat_id, CONTEXT_NAMES[stat_id],
-                              CONTEXTS[stat_id], INNER_EXPECTED,
-                              context_index=0)])
+        """6Dh-6Fh and 71h are Context Statistic Descriptors even with the
+        Context Index flag clear."""
+        for stat_id, context in CONTEXTS.items():
+            with self.subTest(stat_id=stat_id):
+                self.assert_statistics(
+                    [layout.context_statistic(stat_id, context, INNER,
+                                              context_index=False)],
+                    [context_expected(stat_id, CONTEXT_NAMES[stat_id],
+                                      context, INNER_EXPECTED,
+                                      context_index=0)])
 
     def test_invalid_context_data_size(self):
         """A Context Data Size of 0, or one larger than the Statistic Data
@@ -1074,8 +1105,8 @@ class TestInternalLogStatistics(OCPInternalLogTestBase):
 
     def test_context_statistics_do_not_nest(self):
         """An encapsulated descriptor flagged as a Context Statistic
-        Descriptor, or with a 6Dh-6Fh identifier, is reported and printed
-        with its data undecoded; its siblings still decode."""
+        Descriptor, or with a context type's identifier, is reported and
+        printed with its data undecoded; its siblings still decode."""
         flagged = layout.statistic(0x01, bytes(4), context_index=True)
         typed = layout.context_statistic(layout.STAT_NAMESPACE_ID_CONTEXT,
                                          layout.namespace_id_context(7),
