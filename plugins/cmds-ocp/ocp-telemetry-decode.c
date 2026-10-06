@@ -24,7 +24,7 @@ static const struct statistic_entry statistic_identifiers_map[] = {
 	{ 0x07, "Internal Write Queue Depth"},
 	{ 0x08, "Internal Read Queue Depth"},
 	{ 0x09, "Pending Trim LBA Count"},
-	{ 0x0A, "Host Trim LBA Request Count"},
+	{ 0x0A, "Host Trim LBA Request Count"}, /* obsolete in OCP 2.8, see 70h */
 	{ 0x0B, "Current NVMe Power State"},
 	{ 0x0C, "Current DSSD Power State"},
 	{ 0x0D, "Program Fail Count"},
@@ -33,7 +33,7 @@ static const struct statistic_entry statistic_identifiers_map[] = {
 	{ 0x10, "Retention Writes"},
 	{ 0x11, "Wear Leveling Writes"},
 	{ 0x12, "Read Recovery Writes"},
-	{ 0x13, "GC Writes"},
+	{ 0x13, "GC Writes"}, /* obsolete in OCP 2.8, see 83h */
 	{ 0x14, "SRAM Correctable Count"},
 	{ 0x15, "DRAM Correctable Count"},
 	{ 0x16, "SRAM Uncorrectable Count"},
@@ -125,7 +125,27 @@ static const struct statistic_entry statistic_identifiers_map[] = {
 	{ 0x6C, "Proactive Bad Die Retirement"},
 	{ 0x6D, "Namespace ID Context Statistic Descriptor"},
 	{ 0x6E, "Controller ID Context Statistic Descriptor"},
-	{ 0x6F, "Queue ID Context Statistic Descriptor"}
+	{ 0x6F, "Queue ID Context Statistic Descriptor"},
+	{ 0x70, "Host Trim LBA Request Count (Non-persistent)"},
+	{ 0x71, "FDP Context Descriptor"},
+	{ 0x72, "Estimated Cold Data Percentage"},
+	{ 0x73, "Unsupported Request Error Status (URES)"},
+	{ 0x74, "ECRC Error Status (ECRCES)"},
+	{ 0x75, "Malformed TLP Status (MTS)"},
+	{ 0x76, "Receiver Overflow Status (ROS)"},
+	{ 0x77, "Unexpected Completion Status (UCS)"},
+	{ 0x78, "Completer Abort Status (CAS)"},
+	{ 0x79, "Completion Timeout Status (CTS)"},
+	{ 0x7A, "Flow Control Protocol Error Status (FCPES)"},
+	{ 0x7B, "Poisoned TLP Status (PTS)"},
+	{ 0x7C, "Data Link Protocol Error Status (DLPES)"},
+	{ 0x7D, "Advisory Non-Fatal Error Status (ANFES)"},
+	{ 0x7E, "Replay Timer Timeout Status (RTS)"},
+	{ 0x7F, "REPLAY_NUM Rollover Status (RRS)"},
+	{ 0x80, "Bad DLLP Status (BDS)"},
+	{ 0x81, "Bad TLP Status (BTS)"},
+	{ 0x82, "Receiver Error Status (RES)"},
+	{ 0x83, "GC Writes"},
 };
 
 /* OCP 2.7 Section 4.9.15.2 Event IDs; reserved and obsolete IDs are NULL. */
@@ -587,8 +607,8 @@ int get_statistic_id_ascii_string(const struct ocp_telemetry_logs *logs,
 	}
 
 	// If ASCII string isn't found, see in our internal Map
-	// for 2.5 Spec defined strings
-	if (identifier <= 0x6F) {
+	// for Spec defined strings
+	if ((size_t)identifier < ARRAY_SIZE(statistic_identifiers_map)) {
 		shr_strscpy(description,
 			    statistic_identifiers_map[identifier].description,
 			    OCP_TELEMETRY_DESCRIPTION_MAX);
@@ -1850,7 +1870,7 @@ static __u32 get_le_field(const __u8 *p, unsigned int size)
 	return value;
 }
 
-/* Scope fields by offset into the context data (OCP 2.7 section 4.9.12) */
+/* Scope fields by offset into the context data (OCP 2.7+ section 4.9.12) */
 static const struct {
 	__u16 stat_id;
 	const char *name;
@@ -1861,6 +1881,7 @@ static const struct {
 	{ CONTROLLER_ID_CONTEXT_ID, STR_CONTEXT_CONTROLLER_ID, 6, 2 },
 	{ QUEUE_ID_CONTEXT_ID,      STR_CONTEXT_CONTROLLER_ID, 4, 2 },
 	{ QUEUE_ID_CONTEXT_ID,      STR_CONTEXT_QUEUE_ID,      6, 2 },
+	{ FDP_CONTEXT_ID,           STR_CONTEXT_RECLAIM_UNIT_HANDLE, 6, 2 },
 };
 
 static const struct {
@@ -1878,7 +1899,12 @@ static const struct {
 
 static bool is_context_scope_id(__u16 id)
 {
-	return id >= NAMESPACE_ID_CONTEXT_ID && id <= QUEUE_ID_CONTEXT_ID;
+	size_t i;
+
+	for (i = 0; i < ARRAY_SIZE(context_scope_fields); i++)
+		if (context_scope_fields[i].stat_id == id)
+			return true;
+	return false;
 }
 
 static bool is_context_statistic(struct nvme_ocp_telemetry_statistic_descriptor *d)

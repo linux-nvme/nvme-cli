@@ -232,6 +232,9 @@ STAT_INFO_CONTEXT_INDEX = 0x40
 STAT_NAMESPACE_ID_CONTEXT = 0x6D
 STAT_CONTROLLER_ID_CONTEXT = 0x6E
 STAT_QUEUE_ID_CONTEXT = 0x6F
+STAT_FDP_CONTEXT = 0x71
+CONTEXT_STATISTICS = (STAT_NAMESPACE_ID_CONTEXT, STAT_CONTROLLER_ID_CONTEXT,
+                      STAT_QUEUE_ID_CONTEXT, STAT_FDP_CONTEXT)
 CONTEXT_DATA_DWORDS = 2
 
 Name = Union[str, bytes]
@@ -360,6 +363,13 @@ def queue_id_context(cntlid: int, qid: int,
                      context_data_size: int = CONTEXT_DATA_DWORDS) -> bytes:
     """Queue ID Context (6Fh) data: size, reserved, CNTLID, queue ID."""
     return context_data(struct.pack('<HH', cntlid, qid), context_data_size)
+
+
+def fdp_context(ruh: int,
+                context_data_size: int = CONTEXT_DATA_DWORDS) -> bytes:
+    """FDP Context (71h) data: size, 4 reserved bytes, Reclaim Unit
+    Handle."""
+    return context_data(struct.pack('<HH', 0, ruh), context_data_size)
 
 
 def context_statistic(stat_id: int, context: bytes,
@@ -622,9 +632,8 @@ class Statistic(NamedTuple):
 
 def is_context_statistic(stat_id: int, context_index: bool) -> bool:
     """A Context Statistic Descriptor is flagged by Statistic Information
-    bit 6; 6Dh-6Fh are one whatever the flag says."""
-    return context_index or (STAT_NAMESPACE_ID_CONTEXT <= stat_id
-                             <= STAT_QUEUE_ID_CONTEXT)
+    bit 6; 6Dh-6Fh and 71h are one whatever the flag says."""
+    return context_index or stat_id in CONTEXT_STATISTICS
 
 
 def _walk_statistics(area: bytes, nested: bool) -> Iterator[Statistic]:
