@@ -10,6 +10,7 @@
 #include <ccan/endian/endian.h>
 #include <shared/hex-util.h>
 #include <shared/int-util.h>
+#include <shared/string-util.h>
 #include <shared/time-util.h>
 #include <shared/unaligned-util.h>
 
@@ -141,6 +142,29 @@ char *process_field_size_6(int offset, const char *sfield, __u8 *buf)
 	return datastr;
 }
 
+/*
+ * Process an ASCII field padded with spaces or NULs.
+ * Bytes outside printable ASCII print as '.'.
+ */
+static char *process_field_ascii(__u8 *buf, int size)
+{
+	char *datastr = shr_buf2str((const char *)buf, size);
+	unsigned char *p;
+
+	if (!datastr)
+		return NULL;
+
+	/*
+	 * JSON output must be valid UTF-8, and isprint() passes high bytes
+	 * in single-byte locales, so test the ASCII range directly.
+	 */
+	for (p = (unsigned char *)datastr; *p; p++)
+		if (*p < 0x20 || *p > 0x7e)
+			*p = '.';
+
+	return datastr;
+}
+
 char *process_field_size_default(int offset, const char *sfield, __u8 *buf,
 	int size)
 {
@@ -158,8 +182,54 @@ char *process_field_size_default(int offset, const char *sfield, __u8 *buf,
 	return datastr;
 }
 
-void generic_structure_parser(__u8 *buf, const struct request_data *req_data,
-	int field_count, struct json_object *stats, __u8 spec, FILE *fp)
+static char *process_field_by_size(int offset, const char *sfield, __u8 *buf,
+	int size)
+{
+	char *datastr = NULL;
+
+	switch (size) {
+	case FIELD_SIZE_16:
+		datastr = process_field_size_16(offset, sfield, buf);
+		break;
+	case FIELD_SIZE_8:
+		datastr = process_field_size_8(offset, sfield, buf);
+		break;
+	case FIELD_SIZE_7:
+		datastr = process_field_size_7(offset, sfield, buf);
+		break;
+	case FIELD_SIZE_6:
+		datastr = process_field_size_6(offset, sfield, buf);
+		break;
+	case FIELD_SIZE_4:
+		if (asprintf(&datastr, "0x%x",
+			     shr_get_unaligned_le32(&buf[offset])) < 0)
+			datastr = NULL;
+		break;
+	case FIELD_SIZE_3:
+		if (asprintf(&datastr, "0x%02X%02X%02X",
+			     buf[offset + 0], buf[offset + 1],
+			     buf[offset + 2]) < 0)
+			datastr = NULL;
+		break;
+	case FIELD_SIZE_2:
+		if (asprintf(&datastr, "0x%04x",
+			     shr_get_unaligned_le16(&buf[offset])) < 0)
+			datastr = NULL;
+		break;
+	case FIELD_SIZE_1:
+		if (asprintf(&datastr, "0x%02x", buf[offset]) < 0)
+			datastr = NULL;
+		break;
+	default:
+		datastr = process_field_size_default(offset, sfield, buf, size);
+		break;
+	}
+	return datastr;
+}
+
+void versioned_structure_parser(__u8 *buf, const struct request_data *req_data,
+	int field_count, struct json_object *stats, __u8 spec, __u16 version,
+	FILE *fp)
 {
 	int offset = 0;
 
@@ -171,47 +241,18 @@ void generic_structure_parser(__u8 *buf, const struct request_data *req_data,
 		if (!size || sfield == NULL)
 			continue;
 
-		switch (size) {
-		case FIELD_SIZE_16:
-			datastr = process_field_size_16(offset, sfield, buf);
-			break;
-		case FIELD_SIZE_8:
-			datastr = process_field_size_8(offset, sfield, buf);
-			break;
-		case FIELD_SIZE_7:
-			datastr = process_field_size_7(offset, sfield, buf);
-			break;
-		case FIELD_SIZE_6:
-			datastr = process_field_size_6(offset, sfield, buf);
-			break;
-		case FIELD_SIZE_4:
-			if (asprintf(&datastr, "0x%x",
-				     shr_get_unaligned_le32(&buf[offset])) < 0)
-				datastr = NULL;
-			break;
-		case FIELD_SIZE_3:
-			if (asprintf(&datastr, "0x%02X%02X%02X",
-				     buf[offset + 0], buf[offset + 1],
-				     buf[offset + 2]) < 0)
-				datastr = NULL;
-			break;
-		case FIELD_SIZE_2:
-			if (asprintf(&datastr, "0x%04x",
-				     shr_get_unaligned_le16(&buf[offset])) < 0)
-				datastr = NULL;
-			break;
-		case FIELD_SIZE_1:
-			if (asprintf(&datastr, "0x%02x", buf[offset]) < 0)
-				datastr = NULL;
-			break;
-		default:
-			datastr = process_field_size_default(offset, sfield, buf, size);
-			break;
-		}
-		offset += size;
 		/* do not print reserved values */
-		if (strstr(sfield, "Reserved"))
+		if (strstr(sfield, "Reserved") ||
+		    version < req_data[field].min_version) {
+			offset += size;
 			continue;
+		}
+
+		if (req_data[field].format == FIELD_FORMAT_ASCII)
+			datastr = process_field_ascii(&buf[offset], size);
+		else
+			datastr = process_field_by_size(offset, sfield, buf, size);
+
 		if (datastr) {
 			if (stats)
 				json_object_add_value_string(stats, sfield, datastr);
@@ -220,5 +261,13 @@ void generic_structure_parser(__u8 *buf, const struct request_data *req_data,
 			else
 				printf("%-40s : %-4s\n", sfield, datastr);
 		}
+		offset += size;
 	}
+}
+
+void generic_structure_parser(__u8 *buf, const struct request_data *req_data,
+	int field_count, struct json_object *stats, __u8 spec, FILE *fp)
+{
+	versioned_structure_parser(buf, req_data, field_count, stats, spec, 0,
+				   fp);
 }

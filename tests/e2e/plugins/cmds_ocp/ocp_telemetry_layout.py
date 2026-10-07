@@ -65,19 +65,36 @@ DA1_TIMESTAMP = 8
 DA1_LOG_PAGE_GUID = 16
 DA1_PROFILES_SUPPORTED = 32
 DA1_PROFILE_SELECTED = 33
+DA1_TELEMETRY_LOG_INFO = 34
+DA1_LOG_ADDRESS = 35
 DA1_STRING_LOG_SIZE = 40
 DA1_FIRMWARE_REVISION = 56
+DA1_PCI_VID = 64
+DA1_PCI_SSVID = 66
+DA1_SERIAL_NUMBER = 68
+SERIAL_NUMBER_LEN = 20
 DA1_STAT_START = 96
 DA1_STAT_SIZE = 104
 DA2_STAT_START = 112
 DA2_STAT_SIZE = 120
+DA3_STAT_START = 128
+DA3_STAT_SIZE = 136
+DA4_STAT_START = 144
+DA4_STAT_SIZE = 152
 DA1_FIFO_DA = 160
 DA1_FIFO_OFFSETS = 176
 FIFO_OFFSET_ENTRY = 16
+DA1_MODEL_NUMBER = 472
+MODEL_NUMBER_LEN = 40
 DA1_SMART = 512
 DA1_SMART_EXTENDED = 1024
 DA1_HEADER_SIZE = 1536
 MAX_FIFOS = 16
+
+# Telemetry Log Info bits: Data Areas 3 and 4 are partly (TVDPHR) or
+# fully (TVDFHR) human readable.
+TVDPHR = 0x01
+TVDFHR = 0x02
 
 # C9h Telemetry String Log header.
 STR_VERSION = 0
@@ -750,6 +767,8 @@ def _check_layout() -> None:
         raise AssertionError('FIFO offset table overruns the OCP header')
     if DA1_FIFO_DA + MAX_FIFOS > DA1_FIFO_OFFSETS:
         raise AssertionError('FIFO data area bytes overlap the offsets')
+    if DA1_MODEL_NUMBER + MODEL_NUMBER_LEN != DA1_SMART:
+        raise AssertionError('the Model Number does not end the OCP header')
     if STR_FIFO_NAMES + MAX_FIFOS * FIFO_NAME_LEN > STR_HEADER_SIZE:
         raise AssertionError('FIFO names overrun the string log header')
     if STR_HEADER_SIZE % DWORD or DA1_HEADER_SIZE % DWORD:

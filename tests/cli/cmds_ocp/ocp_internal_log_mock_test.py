@@ -32,8 +32,9 @@ Tests in this module verify:
     file; log files decode to stdout; --output-file is rejected.
   * The telemetry header, Reason Identifier, Data Area 1 header and SMART
     sections decode to the values in the log, for host and controller
-    logs, and a log ending inside the Data Area 1 header decodes no
-    further.
+    logs, with the Serial and Model Numbers as text, the OCP 2.8 Data
+    Area 1 header fields left out of a log older than OCP 2.8, and a log
+    ending inside the Data Area 1 header decodes no further.
   * Data Area 1 and 2 statistics: every descriptor field, each
     Statistic Information field from its own bits, names from the string
     log and the built-in table, string log tables and ASCII strings that
@@ -478,10 +479,25 @@ class TestInternalLogPrintOnly(OCPInternalLogTestBase):
         self.assert_nothing_written()
 
 
+# Padded with NULs, then spaces; the tab and the byte above 7Eh print as
+# '.' in any locale.
+SERIAL_NUMBER = b'SN-1234\tAB'.ljust(12, b'\0').ljust(
+    layout.SERIAL_NUMBER_LEN, b' ')
+MODEL_NUMBER = b'OCP TEST\xe9MODEL 2.8'.ljust(layout.MODEL_NUMBER_LEN, b' ')
+
+# Data Area 1 header fields that were Reserved before OCP 2.8.
+OCP_2_8_DA1_FIELDS = (
+    'Telemetry Log Info', 'Log Address', 'PCI Vendor ID',
+    'PCI Subsystem Vendor ID', 'Serial Number',
+    'Data Area 3 Statistic Start', 'Data Area 3 Statistic Size',
+    'Data Area 4 Statistic Start', 'Data Area 4 Statistic Size',
+    'Model Number')
+
+
 class TestInternalLogHeaders(OCPInternalLogTestBase):
     """The fixed-layout sections ahead of the statistics."""
 
-    def _telemetry(self, lid=layout.LID_TELEMETRY_HOST):
+    def _telemetry(self, lid=layout.LID_TELEMETRY_HOST, major_version=4):
         reason = layout.HDR_REASON_ID
         da1 = layout.DA1_START
         return telemetry_log(lid=lid, overlay={
@@ -492,11 +508,18 @@ class TestInternalLogHeaders(OCPInternalLogTestBase):
             reason + layout.REASON_LINE_NUMBER: struct.pack('<H', 0x1234),
             reason + layout.REASON_VALID_FLAGS: b'\x07',
             reason + layout.REASON_VU_EXTENSION: bytes(range(0x80, 0xA0)),
-            da1 + layout.DA1_MAJOR_VERSION: struct.pack('<HH', 5, 2),
+            da1 + layout.DA1_MAJOR_VERSION: struct.pack('<HH', major_version,
+                                                        2),
             da1 + layout.DA1_TIMESTAMP: DA1_TIMESTAMP_MS.to_bytes(
                 6, 'little') + b'\xA5\x5A',
             da1 + layout.DA1_PROFILES_SUPPORTED: b'\x03\x01',
+            da1 + layout.DA1_TELEMETRY_LOG_INFO: b'\x02\x07',
             da1 + layout.DA1_STRING_LOG_SIZE: struct.pack('<Q', 0x1234),
+            da1 + layout.DA1_PCI_VID: struct.pack('<HH', 0x1344, 0x1345),
+            da1 + layout.DA1_SERIAL_NUMBER: SERIAL_NUMBER,
+            da1 + layout.DA3_STAT_START: struct.pack('<QQQQ', 0x31, 0x32,
+                                                     0x41, 0x42),
+            da1 + layout.DA1_MODEL_NUMBER: MODEL_NUMBER,
             da1 + layout.DA1_SMART: b'\x05\x40\x01',
             da1 + layout.DA1_SMART_EXTENDED: b'\x10',
         })
@@ -539,12 +562,21 @@ class TestInternalLogHeaders(OCPInternalLogTestBase):
     def _da1_expected(self, telemetry):
         fifo1, fifo2 = layout.fifo_table(telemetry)[:2]
         return {
-            'Major Version': '0x0005',
+            'Major Version': '0x0004',
             'Minor Version': '0x0002',
             'Timestamp': '2023-11-14D|22:13:20:123',
             'Number Telemetry Profiles Supported': '0x03',
             'Telemetry Profile Selected': '0x01',
+            'Telemetry Log Info': '0x02',
+            'Log Address': '0x07',
             'Telemetry String Log Size': '0x1234',
+            'PCI Vendor ID': '0x1344',
+            'PCI Subsystem Vendor ID': '0x1345',
+            'Serial Number': 'SN-1234.AB',
+            'Data Area 3 Statistic Start': '0x31',
+            'Data Area 3 Statistic Size': '0x32',
+            'Data Area 4 Statistic Start': '0x41',
+            'Data Area 4 Statistic Size': '0x42',
             'Event FIFO 1 Data Area': '0x01',
             'Event FIFO 1 Start': f'0x{fifo1.start_dw:x}',
             'Event FIFO 1 Size': f'0x{fifo1.size_dw:x}',
@@ -552,6 +584,7 @@ class TestInternalLogHeaders(OCPInternalLogTestBase):
             'Event FIFO 2 Start': f'0x{fifo2.start_dw:x}',
             'Event FIFO 2 Size': f'0x{fifo2.size_dw:x}',
             'Event FIFO 3 Data Area': '0x00',
+            'Model Number': 'OCP TEST.MODEL 2.8',
         }
 
     def _sections(self, report):
@@ -598,6 +631,21 @@ class TestInternalLogHeaders(OCPInternalLogTestBase):
                                     mode=mode)):
                     self.assertEqual(
                         [k for k in fields if 'Reserved' in k], [])
+
+    def test_log_before_ocp_2_8_omits_the_ocp_2_8_fields(self):
+        """A Major Version below 4 leaves out the fields OCP 2.8 defines
+        in formerly Reserved bytes, whatever those bytes hold."""
+        telemetry = self._telemetry(major_version=3)
+        expected = {k: v for k, v in self._da1_expected(telemetry).items()
+                    if k not in OCP_2_8_DA1_FIELDS}
+        expected['Major Version'] = '0x0003'
+        for mode in MODES:
+            with self.subTest(mode=mode):
+                da1 = self._sections(self.decode(telemetry, string_log(),
+                                                 mode=mode))[2]
+                self.assertSubset(expected, da1)
+                for key in OCP_2_8_DA1_FIELDS:
+                    self.assertNotIn(key, da1)
 
     def test_controller_log_sections(self):
         telemetry = self._telemetry(layout.LID_TELEMETRY_CTRL)

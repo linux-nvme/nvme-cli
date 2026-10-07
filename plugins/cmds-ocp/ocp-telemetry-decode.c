@@ -315,16 +315,29 @@ static const struct request_data ocp_header_in_da1[] = {
 	{ "Log page GUID", GUID_LEN },
 	{ "Number Telemetry Profiles Supported", 1 },
 	{ "Telemetry Profile Selected", 1 },
-	{ "Reserved2", 6 },
+	{ "Telemetry Log Info", 1, .min_version = OCP_TELEMETRY_DA1_V2_8 },
+	{ "Log Address", 1, .min_version = OCP_TELEMETRY_DA1_V2_8 },
+	{ "Reserved2", 4 },
 	{ "Telemetry String Log Size", 8 },
 	{ "Reserved3", 8 },
 	{ "Firmware Revision", 8 },
-	{ "Reserved4", 32 },
+	{ "PCI Vendor ID", 2, .min_version = OCP_TELEMETRY_DA1_V2_8 },
+	{ "PCI Subsystem Vendor ID", 2, .min_version = OCP_TELEMETRY_DA1_V2_8 },
+	{ "Serial Number", 20, .format = FIELD_FORMAT_ASCII,
+		.min_version = OCP_TELEMETRY_DA1_V2_8 },
+	{ "Reserved4", 8 },
 	{ "Data Area 1 Statistic Start", 8 },
 	{ "Data Area 1 Statistic Size", 8 },
 	{ "Data Area 2 Statistic Start", 8 },
 	{ "Data Area 2 Statistic Size", 8 },
-	{ "Reserved5", 32 },
+	{ "Data Area 3 Statistic Start", 8,
+		.min_version = OCP_TELEMETRY_DA1_V2_8 },
+	{ "Data Area 3 Statistic Size", 8,
+		.min_version = OCP_TELEMETRY_DA1_V2_8 },
+	{ "Data Area 4 Statistic Start", 8,
+		.min_version = OCP_TELEMETRY_DA1_V2_8 },
+	{ "Data Area 4 Statistic Size", 8,
+		.min_version = OCP_TELEMETRY_DA1_V2_8 },
 	{ "Event FIFO 1 Data Area", 1 },
 	{ "Event FIFO 2 Data Area", 1 },
 	{ "Event FIFO 3 Data Area", 1 },
@@ -373,7 +386,9 @@ static const struct request_data ocp_header_in_da1[] = {
 	{ "Event FIFO 15 Size", 8 },
 	{ "Event FIFO 16 Start", 8 },
 	{ "Event FIFO 16 Size", 8 },
-	{ "Reserved6", 80 }
+	{ "Reserved6", 40 },
+	{ "Model Number", 40, .format = FIELD_FORMAT_ASCII,
+		.min_version = OCP_TELEMETRY_DA1_V2_8 }
 };
 
 static const struct request_data smart[] = {
@@ -1708,6 +1723,17 @@ static bool telemetry_da1_header_present(
 	return poffsets->da1_size >= sizeof(struct nvme_ocp_header_in_da1);
 }
 
+/* Caller must have checked telemetry_da1_header_present() */
+static __u16 telemetry_da1_major_version(const struct ocp_telemetry_logs *logs,
+		struct nvme_ocp_telemetry_offsets *poffsets)
+{
+	__u8 *pda1_header_offset = logs->telemetry + poffsets->da1_start_offset;
+	struct nvme_ocp_header_in_da1 *pda1_header =
+		(struct nvme_ocp_header_in_da1 *)pda1_header_offset;
+
+	return le16_to_cpu(pda1_header->major_version);
+}
+
 int parse_event_fifos(const struct ocp_telemetry_logs *logs,
 	struct json_object *root, struct nvme_ocp_telemetry_offsets *poffsets,
 	FILE *fp)
@@ -2126,13 +2152,13 @@ int parse_statistics(const struct ocp_telemetry_logs *logs,
 
 	//Data is present in the form of DWORDS, So multiplying with sizeof(DWORD)
 	if (poffsets->data_area == 1) {
-		start_dw = le64_to_cpu(pda1_header->da1_statistic_start);
-		size_dw = le64_to_cpu(pda1_header->da1_statistic_size);
+		start_dw = le64_to_cpu(pda1_header->da_statistic[0].start);
+		size_dw = le64_to_cpu(pda1_header->da_statistic[0].size);
 		da_dw = poffsets->da1_size / SIZE_OF_DWORD;
 		pda_offset = pda1_ocp_header_offset;
 	} else if (poffsets->data_area == 2) {
-		start_dw = le64_to_cpu(pda1_header->da2_statistic_start);
-		size_dw = le64_to_cpu(pda1_header->da2_statistic_size);
+		start_dw = le64_to_cpu(pda1_header->da_statistic[1].start);
+		size_dw = le64_to_cpu(pda1_header->da_statistic[1].size);
 		da_dw = poffsets->da2_size / SIZE_OF_DWORD;
 		pda_offset = logs->telemetry + poffsets->da2_start_offset;
 	} else {
@@ -2231,9 +2257,10 @@ int print_ocp_telemetry_normal(const struct ocp_telemetry_logs *logs,
 		offsets.da1_start_offset;//512
 
 	if (telemetry_da1_header_present(&offsets)) {
-		generic_structure_parser(
+		versioned_structure_parser(
 			pda1_header_offset, ocp_header_in_da1,
-			ARRAY_SIZE(ocp_header_in_da1), NULL, 0, fp);
+			ARRAY_SIZE(ocp_header_in_da1), NULL, 0,
+			telemetry_da1_major_version(logs, &offsets), fp);
 
 		fprintf(fp, STR_LINE);
 		fprintf(fp, "%s\n", STR_SMART_HEALTH_INFO);
@@ -2356,9 +2383,10 @@ int print_ocp_telemetry_json(const struct ocp_telemetry_logs *logs,
 	if (telemetry_da1_header_present(&offsets)) {
 		da1_header = json_create_object();
 
-		generic_structure_parser(
+		versioned_structure_parser(
 			pda1_header_offset, ocp_header_in_da1,
-			ARRAY_SIZE(ocp_header_in_da1), da1_header, 0, NULL);
+			ARRAY_SIZE(ocp_header_in_da1), da1_header, 0,
+			telemetry_da1_major_version(logs, &offsets), NULL);
 		json_object_add_value_object(root,
 					      STR_TELEMETRY_HOST_DATA_BLOCK_1,
 					      da1_header);
