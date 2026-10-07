@@ -44,8 +44,8 @@ Tests in this module verify:
     identifier.
   * The statistics walk: statistics of different sizes and of none, the
     statistics size bounding it, a statistic running past that size
-    being reported, and statistics running past the end of the log being
-    rejected.
+    being reported, and statistics running past the end of the log or
+    outside their data area being rejected.
   * Context Statistic Descriptors (6Dh, 6Eh, 6Fh, 71h, and any statistic
     with the Context Index flag): the context data and each type's scope
     fields, the encapsulated statistics as records of their own, the OCP
@@ -1294,6 +1294,25 @@ class TestInternalLogStatistics(OCPInternalLogTestBase):
                               self.decode_fails(telemetry[:cut],
                                                 layout.pack_string_log(),
                                                 mode=mode))
+
+    def test_statistics_outside_their_data_area_are_rejected(self):
+        """Statistics the OCP header places past the end of their data
+        area, including where the Dword counts would wrap, are
+        rejected."""
+        da1_dw = 4 * layout.BLOCK_SIZE // layout.DWORD
+        for start_dw, size_dw in ((da1_dw, 1), (0, da1_dw + 1),
+                                  (1, 2 ** 64 - 1), (2 ** 62, 2 ** 62)):
+            telemetry = layout.pack_telemetry(
+                da1_stats=[layout.statistic(0x01, bytes(4))], da1_blocks=4,
+                overlay={layout.DA1_START + layout.DA1_STAT_START:
+                         struct.pack('<QQ', start_dw, size_dw)})
+            for mode in MODES:
+                with self.subTest(start_dw=start_dw, size_dw=size_dw,
+                                  mode=mode):
+                    self.assertIn('Invalid statistics bounds for Data Area 1',
+                                  self.decode_fails(telemetry,
+                                                    layout.pack_string_log(),
+                                                    mode=mode))
 
     def test_identifier_zero_ends_the_list(self):
         self.assert_statistics(

@@ -572,14 +572,8 @@ struct __packed nvme_ocp_telemetry_offsets
 {
 	__u32 data_area;
 	__u32 header_size;
-	__u64 da1_start_offset;
-	__u64 da1_size;
-	__u64 da2_start_offset;
-	__u64 da2_size;
-	__u64 da3_start_offset;
-	__u64 da3_size;
-	__u64 da4_start_offset;
-	__u64 da4_size;
+	__u64 da_start[DATA_AREA_4];
+	__u64 da_size[DATA_AREA_4];
 };
 
 struct __packed nvme_ocp_event_fifo_offsets
