@@ -13,11 +13,18 @@
 
 #include "nvme-print.h"
 
+enum field_format {
+	FIELD_FORMAT_DEFAULT = 0,	/* chosen by field size */
+	FIELD_FORMAT_ASCII,		/* space or NUL padded text */
+};
+
 /*Request data format*/
 struct __packed request_data {
 	const char *field;
 	int  size;
 	int  size2;
+	enum field_format format;
+	__u16 min_version;	/* lowest log version defining the field */
 };
 
 enum field_size {
@@ -35,29 +42,44 @@ enum field_size {
  * @brief prints generic structure parser
  *
  * @param buf, input raw log data
- * @param log_page, input format of the data
- * @param field_count, intput log field count
+ * @param req_data, input array of field descriptors, in log order
+ * @param field_count, input log field count
  * @param stats, input json object to add fields
  * @param spec, input ocp spec index
  * @param fp, input file pointer
- *
- * @return 0 success
  */
 void generic_structure_parser(__u8 *buf, const struct request_data *req_data,
 			      int field_count, struct json_object *stats,
 			      __u8 spec, FILE *fp);
 
 /**
+ * @brief prints generic structure parser, skipping fields newer than the log
+ *
+ * @param buf, input raw log data
+ * @param req_data, input array of field descriptors, in log order
+ * @param field_count, input log field count
+ * @param stats, input json object to add fields
+ * @param spec, input ocp spec index
+ * @param version, input log version; fields with a higher min_version are
+ *	treated as reserved
+ * @param fp, input file pointer
+ */
+void versioned_structure_parser(__u8 *buf, const struct request_data *req_data,
+				int field_count, struct json_object *stats,
+				__u8 spec, __u16 version, FILE *fp);
+
+/**
  * @brief prints raw data to the buffer
  *
- * @param msg, intput buffer to write data
+ * @param msg, input buffer to write data
  * @param pdata, input raw data
  * @param data_size, input size of the data
  * @param fp, input file pointer
  *
  * @return 0 success
  */
-void print_formatted_var_size_str(const char *msg, const __u8 *pdata, size_t data_size, FILE *fp);
+void print_formatted_var_size_str(const char *msg, const __u8 *pdata,
+				  size_t data_size, FILE *fp);
 
 /**
  * @brief formats a 16-byte field as a hex string

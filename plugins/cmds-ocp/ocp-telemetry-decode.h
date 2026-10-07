@@ -5,6 +5,8 @@
  */
 #pragma once
 
+#include <stddef.h>
+
 #include <ccan/array_size/array_size.h>
 #include <shared/compiler-attributes-util.h>
 
@@ -586,6 +588,20 @@ struct __packed nvme_ocp_event_fifo_offsets
 	__le64 event_fifo_size;
 };
 
+/* Statistics of one data area, in Dwords from the start of that area */
+struct __packed nvme_ocp_statistic_buffer
+{
+	__le64 start;
+	__le64 size;
+};
+
+/* Telemetry Log Info (OCP 2.8 TELDF-69): human readable DA3/DA4 data */
+#define OCP_TELEMETRY_LOG_INFO_TVDPHR	(1 << 0)
+#define OCP_TELEMETRY_LOG_INFO_TVDFHR	(1 << 1)
+
+/* DA1 header Major Version (TELDF-1): 3 before OCP 2.8, 4 from OCP 2.8 */
+#define OCP_TELEMETRY_DA1_V2_8		4
+
 struct __packed nvme_ocp_header_in_da1
 {
 	__le16 major_version;                                                // Bytes 1:0
@@ -595,22 +611,37 @@ struct __packed nvme_ocp_header_in_da1
 	__u8 log_page_guid[GUID_LEN];                                        // Bytes 31:16
 	__u8 num_telemetry_profiles_supported;                               // Byte 32
 	__u8 telemetry_profile_selected;                                     // Byte 33
-	__u8 reserved2[6];                                                   // Bytes 39:34
+	__u8 telemetry_log_info;                                             // Byte 34
+	__u8 log_address;                                                    // Byte 35
+	__u8 reserved2[4];                                                   // Bytes 39:36
 	__le64 string_log_size;                                              // Bytes 47:40
 	__le64 reserved3;                                                    // Bytes 55:48
 	__le64 firmware_revision;                                            // Bytes 63:56
-	__u8 reserved4[32];                                                  // Bytes 95:64
-	__le64 da1_statistic_start;                                          // Bytes 103:96
-	__le64 da1_statistic_size;                                           // Bytes 111:104
-	__le64 da2_statistic_start;                                          // Bytes 119:112
-	__le64 da2_statistic_size;                                           // Bytes 127:120
-	__u8 reserved5[32];                                                  // Bytes 159:128
+	__le16 pci_vid;                                                      // Bytes 65:64
+	__le16 pci_ssvid;                                                    // Bytes 67:66
+	__u8 serial_number[20];                                              // Bytes 87:68
+	__u8 reserved4[8];                                                   // Bytes 95:88
+	struct nvme_ocp_statistic_buffer da_statistic[4];                    // Bytes 159:96
 	__u8 event_fifo_da[16];                                              // Bytes 175:160
 	struct nvme_ocp_event_fifo_offsets fifo_offsets[16];                 // Bytes 431:176
-	__u8 reserved6[80];                                                  // Bytes 511:432
+	__u8 reserved6[40];                                                  // Bytes 471:432
+	__u8 model_number[40];                                               // Bytes 511:472
 	struct nvme_ocp_telemetry_smart smart_health_info;                   // Bytes 1023:512
 	struct nvme_ocp_telemetry_smart_extended smart_health_info_extended; // Bytes 1535:1024
 };
+
+_Static_assert(sizeof(struct nvme_ocp_header_in_da1) == 1536,
+	"nvme_ocp_header_in_da1 is not 1536 bytes");
+_Static_assert(offsetof(struct nvme_ocp_header_in_da1, telemetry_log_info) == 34,
+	"telemetry_log_info is not at byte 34");
+_Static_assert(offsetof(struct nvme_ocp_header_in_da1, serial_number) == 68,
+	"serial_number is not at byte 68");
+_Static_assert(offsetof(struct nvme_ocp_header_in_da1, da_statistic) == 96,
+	"da_statistic is not at byte 96");
+_Static_assert(offsetof(struct nvme_ocp_header_in_da1, event_fifo_da) == 160,
+	"event_fifo_da is not at byte 160");
+_Static_assert(offsetof(struct nvme_ocp_header_in_da1, model_number) == 472,
+	"model_number is not at byte 472");
 
 struct __packed nvme_ocp_telemetry_statistic_descriptor
 {
