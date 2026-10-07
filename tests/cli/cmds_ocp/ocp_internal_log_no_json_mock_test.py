@@ -16,7 +16,9 @@ Tests in this module verify:
   * With no -o, the log is decoded to the .txt report and no .json one,
     covering the Data Area 1 statistics and event FIFOs.
   * The default report is the one -o normal writes.
-  * -a 2 adds the Data Area 2 statistics and event FIFOs.
+  * -a 2 adds the Data Area 2 statistics and event FIFOs, and -a 4 those
+    of Data Areas 3 and 4 when Telemetry Log Info marks them fully human
+    readable.
   * --print-only prints the same text report to stdout, writing no file.
   * -o json is rejected without writing a report.
 
@@ -26,21 +28,26 @@ Usage: python3 ocp_internal_log_no_json_mock_test.py <nvme-binary> <mock-lib>
 """
 import os
 
-from tests.cli.cmds_ocp.ocp_internal_log_mock_test import string_log, telemetry_log
+from tests.cli.cmds_ocp.ocp_internal_log_mock_test import (EVENTS_DA1,
+                                                           EVENTS_DA2,
+                                                           string_log,
+                                                           telemetry_log)
 from tests.cli.nvme_mock import main
 from tests.cli.cmds_ocp.ocp_mock_test import (MODES, STR_DA_STATS,
                                          OCPInternalLogTestBase,
                                          parse_text_report, text_records)
+from tests.e2e.plugins.cmds_ocp import ocp_telemetry_layout as layout
 
 
 class TestInternalLogWithoutJson(OCPInternalLogTestBase):
     """Output format handling when the JSON printer is not built."""
 
-    def decode_default(self, *args):
+    def decode_default(self, *args, telemetry=None):
         """Decode the fixtures with no -o; return the parsed .txt report
         and the run's stdout."""
         result = self.assertOk(self.run_internal_log(
-            *args, telemetry=telemetry_log(), strings=string_log()))
+            *args, telemetry=telemetry or telemetry_log(),
+            strings=string_log()))
         self.assertFalse(os.path.exists(self.report_path('json')))
         path = self.report_path('text')
         self.assertTrue(os.path.exists(path), f'{path} was not written')
@@ -73,6 +80,17 @@ class TestInternalLogWithoutJson(OCPInternalLogTestBase):
         report, _ = self.decode_default('-a', '2')
         self.assert_data_area(report, 1, '0x22', 1)
         self.assert_data_area(report, 2, '0x23', 2)
+
+    def test_data_areas_3_and_4(self):
+        fifos = {da: layout.Fifo(da, EVENTS_DA1 if da == 1 else EVENTS_DA2)
+                 for da in (1, 2, 3, 4)}
+        report, _ = self.decode_default('-a', '4', telemetry=telemetry_log(
+            fifos=fifos, da3_stats=[layout.statistic(0x24, bytes(4))],
+            da4_stats=[layout.statistic(0x25, bytes(4))],
+            telemetry_log_info=layout.TVDFHR))
+        self.assert_data_area(report, 2, '0x23', 2)
+        self.assert_data_area(report, 3, '0x24', 3)
+        self.assert_data_area(report, 4, '0x25', 4)
 
     def test_print_only_prints_the_text_report(self):
         """With no -o, --print-only prints the .txt report to stdout."""

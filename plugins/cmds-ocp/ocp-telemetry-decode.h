@@ -142,6 +142,10 @@ enum TELEMETRY_TYPE {
 #define STR_DA_2_STATS "Data Area 2 Statistics"
 #define STR_DA_1_EVENT_FIFO_INFO "Data Area 1 Event FIFO info"
 #define STR_DA_2_EVENT_FIFO_INFO "Data Area 2 Event FIFO info"
+#define STR_DA_3_STATS "Data Area 3 Statistics"
+#define STR_DA_4_STATS "Data Area 4 Statistics"
+#define STR_DA_3_EVENT_FIFO_INFO "Data Area 3 Event FIFO info"
+#define STR_DA_4_EVENT_FIFO_INFO "Data Area 4 Event FIFO info"
 #define STR_STATISTICS_IDENTIFIER "Statistics Identifier"
 #define STR_STATISTICS_IDENTIFIER_STR "Statistic Identifier String"
 #define STR_STATISTICS_INFO_BEHAVIOUR_TYPE "Statistics Info Behavior Type"
@@ -636,6 +640,8 @@ _Static_assert(offsetof(struct nvme_ocp_header_in_da1, event_fifo_da) == 160,
 	"event_fifo_da is not at byte 160");
 _Static_assert(offsetof(struct nvme_ocp_header_in_da1, model_number) == 472,
 	"model_number is not at byte 472");
+_Static_assert(ARRAY_SIZE(((struct nvme_ocp_header_in_da1 *)0)->da_statistic) == DATA_AREA_4,
+	"da_statistic does not have one entry per data area");
 
 struct __packed nvme_ocp_telemetry_statistic_descriptor
 {

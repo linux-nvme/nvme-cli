@@ -59,13 +59,18 @@ Tests in this module verify:
     support failing, log files decoded without querying the drive, -t
     taken from a log file's ID and checked against it, the log
     ID check, telemetry and string logs shorter than their headers, files
-    read whatever their names, -a 3 and -a 4 decoding
-    Data Area 2, invalid -a, -t and -o values, and -o json.
+    read whatever their names, invalid -a, -t and -o values, and -o json.
+  * Data Areas 3 and 4: decoded under -a 3 and -a 4 only when Telemetry
+    Log Info marks them partly or fully human readable, their statistics
+    and FIFOs, Data Areas 1 and 2 decoding the same as under -a 2, and
+    statistics outside Data Area 3, or in a Data Area 3 the log does not
+    hold, being rejected.
 
 Runs nowhere but Linux: libmock_nvme.so is an LD_PRELOAD shim.
 
 Usage: python3 ocp_internal_log_mock_test.py <nvme-binary> <mock-lib>
 """
+import itertools
 import json
 import os
 import struct
@@ -1487,15 +1492,155 @@ class TestInternalLogOptions(OCPInternalLogTestBase):
         self.assertNotEqual(self._invalid_option('-t', 'bogus').returncode,
                             0)
 
-    def test_data_areas_3_and_4_include_data_area_2(self):
-        """-a 3 and -a 4 decode Data Areas 1 and 2; Data Areas 3 and 4
-        have no OCP layout to decode."""
+
+NO_HUMAN_READABLE_NOTE = ('NOTE: Telemetry Log Info reports no human '
+                          'readable data in Data Areas 3 and 4.')
+PARTLY_NOTE = ('NOTE: Data Areas 3 and 4 are only partly human readable.')
+BOTH_BITS_WARNING = ('WARNING: Telemetry Log Info reports Data Areas 3 and 4 '
+                     'as both partly and fully human readable; decoding '
+                     'them.')
+PRE_OCP_2_8_NOTE = ('NOTE: Telemetry log predates OCP 2.8; Data Areas 3 '
+                    'and 4 are not decoded.')
+TELEMETRY_LOG_INFO_MESSAGES = (NO_HUMAN_READABLE_NOTE, PARTLY_NOTE,
+                               BOTH_BITS_WARNING, PRE_OCP_2_8_NOTE)
+STR_DA_FIFOS = 'Data Area {} Event FIFO info'
+
+
+class TestInternalLogDataAreas3And4(OCPInternalLogTestBase):
+    """Data Areas 3 and 4 are decoded as Telemetry Log Info allows."""
+
+    FIFO_NAMES = {1: 'HOST FIFO', 2: 'PHYS FIFO 02', 3: 'DA3 FIFO',
+                  4: 'DA4 FIFO'}
+
+    def telemetry(self, info, **kwargs):
+        kwargs.setdefault('fifos', {
+            1: layout.Fifo(1, EVENTS_DA1), 2: layout.Fifo(2, EVENTS_DA2),
+            3: layout.Fifo(3, EVENTS_DA2), 4: layout.Fifo(4, EVENTS_DA2)})
+        kwargs.setdefault('da3_stats', [layout.statistic(0x24, bytes(4))])
+        kwargs.setdefault('da4_stats', [layout.statistic(0x25, bytes(8))])
+        return telemetry_log(telemetry_log_info=info, **kwargs)
+
+    def strings(self):
+        return layout.pack_string_log(fifo_names=self.FIFO_NAMES)
+
+    def titles(self, report):
+        return list(report) if isinstance(report, dict) else [
+            name for name, _ in report]
+
+    def stat_ids(self, report, da):
+        section = self.section(report, STR_DA_STATS.format(da))
+        if not isinstance(report, dict):
+            section = text_records(section)
+        return [s['Statistics Identifier'] for s in section]
+
+    def test_telemetry_log_info_selects_what_is_decoded(self):
+        """The partly human readable note appears only with -v; the note
+        that Data Areas 3 and 4 are not decoded, and the warning, appear
+        unless --quiet is given."""
+        cases = (
+            (0, False, NO_HUMAN_READABLE_NOTE, ('', '-v')),
+            (layout.TVDPHR, True, PARTLY_NOTE, ('-v',)),
+            (layout.TVDFHR, True, None, ()),
+            (layout.TVDPHR | layout.TVDFHR, True, BOTH_BITS_WARNING,
+             ('', '-v')),
+        )
+        for info, decoded, expected, shown_with in cases:
+            for flag, value, mode in itertools.product(
+                    ('', '-v', '--quiet'), ('3', '4'), MODES):
+                message = expected if flag in shown_with else None
+                args = ('-a', value) + ((flag,) if flag else ())
+                with self.subTest(info=info, flag=flag,
+                                  data_area=value, mode=mode):
+                    report, output = self.decode_with_output(
+                        self.telemetry(info), self.strings(), *args,
+                        mode=mode)
+                    titles = self.titles(report)
+                    self.assertIn(STR_DA_STATS.format(2), titles)
+                    self.assertIn(STR_DA_FIFOS.format(2), titles)
+                    for da in (3, 4):
+                        present = decoded and da <= int(value)
+                        for title in (STR_DA_STATS.format(da),
+                                      STR_DA_FIFOS.format(da)):
+                            self.assertEqual(title in titles, present, title)
+                    for other in TELEMETRY_LOG_INFO_MESSAGES:
+                        self.assertEqual(other in output, other == message,
+                                         other)
+
+    def test_log_before_ocp_2_8_ignores_telemetry_log_info(self):
+        """Byte 34 is Reserved before OCP 2.8, so a set TVDFHR there does
+        not decode Data Areas 3 and 4; the note appears unless --quiet is
+        given."""
+        telemetry = self.telemetry(layout.TVDFHR, major_version=3)
+        for flag, mode in itertools.product(('', '-v', '--quiet'), MODES):
+            args = ('-a', '4') + ((flag,) if flag else ())
+            with self.subTest(flag=flag, mode=mode):
+                report, output = self.decode_with_output(
+                    telemetry, self.strings(), *args, mode=mode)
+                titles = self.titles(report)
+                self.assertIn(STR_DA_STATS.format(2), titles)
+                for da in (3, 4):
+                    self.assertNotIn(STR_DA_STATS.format(da), titles)
+                    self.assertNotIn(STR_DA_FIFOS.format(da), titles)
+                for message in TELEMETRY_LOG_INFO_MESSAGES:
+                    self.assertEqual(
+                        message in output,
+                        flag != '--quiet' and message == PRE_OCP_2_8_NOTE,
+                        message)
+
+    def test_data_area_3_and_4_contents(self):
+        telemetry = self.telemetry(layout.TVDFHR)
+        for mode in MODES:
+            with self.subTest(mode=mode):
+                report = self.decode(telemetry, self.strings(), '-a', '4',
+                                     mode=mode)
+                self.assertEqual(self.stat_ids(report, 3), ['0x24'])
+                self.assertEqual(self.stat_ids(report, 4), ['0x25'])
+                for da in (3, 4):
+                    self.assertEqual(
+                        self.fifo_titles(report, da),
+                        [f'EVENT FIFO {da} - {self.FIFO_NAMES[da]}'])
+
+    def test_lower_data_areas_are_unchanged(self):
+        """Telemetry Log Info and -a 3 or -a 4 leave the Data Area 1 and 2
+        sections as -a 2 decodes them."""
+        for info in (0, layout.TVDFHR):
+            telemetry = self.telemetry(info)
+            base = self.decode(telemetry, self.strings(), '-a', '2')
+            for value in ('3', '4'):
+                with self.subTest(info=info, data_area=value):
+                    report = self.decode(telemetry, self.strings(), '-a',
+                                         value)
+                    for key in base:
+                        self.assertEqual(report[key], base[key], key)
+
+    def test_no_telemetry_log_info_note_below_data_area_3(self):
+        _, output = self.decode_with_output(self.telemetry(0),
+                                            self.strings(), '-a', '2', '-v')
+        for message in TELEMETRY_LOG_INFO_MESSAGES:
+            self.assertNotIn(message, output)
+
+    def test_statistics_outside_data_area_3_are_rejected(self):
+        """Data Area 3 statistics placed past its end are rejected."""
+        overlay = {layout.DA1_START + layout.DA3_STAT_START:
+                   struct.pack('<QQ', 0, layout.BLOCK_SIZE)}
+        telemetry = self.telemetry(layout.TVDFHR, overlay=overlay)
+        for mode in MODES:
+            with self.subTest(mode=mode):
+                self.assertIn('Invalid statistics bounds for Data Area 3',
+                              self.decode_fails(telemetry, self.strings(),
+                                                '-a', '4', mode=mode))
+
+    def test_data_area_3_past_the_end_of_the_file_is_rejected(self):
+        """A file read with -a 2 and decoded with -a 3 has the header's
+        Data Area 3 statistics but not their bytes."""
+        telemetry = self.telemetry(layout.TVDFHR)
+        cut = telemetry[:data_area_end(telemetry, 2)]
         for value in ('3', '4'):
-            with self.subTest(data_area=value):
-                report = self.decode(telemetry_log(), string_log(),
-                                     '-a', value)
-                self.assertIn('Data Area 2 Event FIFO info', report)
-                self.assertIn(STR_DA_STATS.format(2), report)
+            for mode in MODES:
+                with self.subTest(data_area=value, mode=mode):
+                    self.assertIn('Invalid statistics bounds for Data Area 3',
+                                  self.decode_fails(cut, self.strings(),
+                                                    '-a', value, mode=mode))
 
 
 if __name__ == '__main__':

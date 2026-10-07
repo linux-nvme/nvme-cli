@@ -56,10 +56,11 @@ Tests in this module verify:
   * An event of any class that runs past the end of its FIFO being
     rejected, and one that ends exactly at the end being decoded.
   * FIFO layout: FIFO naming and numbering, the data area each FIFO is
-    decoded in, the end-of-list entry, FIFO bounds, including a log cut
-    short and a Data Area 2 ending before Data Area 1, a FIFO of size
-    zero decoded as empty but still bounded by its data area, and a bad
-    FIFO aborting the whole decode.
+    decoded in, Data Area 3 and 4 FIFOs decoded only as Telemetry Log
+    Info allows, the end-of-list entry, FIFO bounds within the FIFO's own
+    data area, including a log cut short and a Data Area 2 ending before
+    Data Area 1, a FIFO of size zero decoded as empty but still bounded
+    by its data area, and a bad FIFO aborting the whole decode.
 
 Known defects are covered by expectedFailure tests asserting the correct
 behavior: a snapshot of a statistic with no data is left out of the text
@@ -1144,6 +1145,63 @@ class TestEventFifoLayout(EventFifoTestBase):
             [f'EVENT FIFO 3 - {PHYS_NAMES[3]}'])
         self.assertEqual(
             self.fifo_titles_for(telemetry, strings(), '-a', '2', da=2), [])
+
+    def test_data_area_3_and_4_fifos_follow_telemetry_log_info(self):
+        """Data Area 3 and 4 FIFOs are decoded in their own data area
+        when Telemetry Log Info marks those areas human readable, from
+        -a 3 and -a 4 up; with neither bit set they are skipped."""
+        nvme_event = layout.event(layout.CLASS_NVME, 0x32, bytes(8))
+        fifos = {1: layout.Fifo(1, [PCIE_EVENT]),
+                 3: layout.Fifo(3, [nvme_event]),
+                 4: layout.Fifo(4, [PCIE_EVENT, nvme_event])}
+        readable = layout.pack_telemetry(fifos=fifos,
+                                         telemetry_log_info=layout.TVDFHR)
+        fifo_3 = [f'EVENT FIFO 3 - {PHYS_NAMES[3]}']
+        fifo_4 = [f'EVENT FIFO 4 - {PHYS_NAMES[4]}']
+        for value, da3, da4 in (('3', fifo_3, None), ('4', fifo_3, fifo_4)):
+            with self.subTest(data_area=value):
+                self.assertEqual(
+                    self.fifo_titles_for(readable, strings(), '-a', value),
+                    [FIFO_1])
+                self.assertEqual(
+                    self.fifo_titles_for(readable, strings(), '-a', value,
+                                         da=3), da3)
+                if da4:
+                    self.assertEqual(
+                        self.fifo_titles_for(readable, strings(), '-a',
+                                             value, da=4), da4)
+                else:
+                    self.assertNotIn(STR_DA_EVENT_FIFO_INFO.format(4),
+                                     self.decode(readable, strings(), '-a',
+                                                 value))
+        self.assert_events(readable, strings(), [
+            PCIE_EXPECTED,
+            {**common(layout.CLASS_NVME, 0x32, 2),
+             'Class Specific Data': '0000000000000000'},
+        ], '-a', '4', number=4, da=4)
+        for telemetry, value in (
+                (readable, '2'),
+                (layout.pack_telemetry(fifos=fifos), '4')):
+            with self.subTest(skipped=value):
+                for mode in MODES:
+                    report = self.decode(telemetry, strings(), '-a', value,
+                                         mode=mode)
+                    titles = (list(report) if mode == 'json'
+                              else [name for name, _ in report])
+                    for da in (3, 4):
+                        self.assertNotIn(STR_DA_EVENT_FIFO_INFO.format(da),
+                                         titles)
+
+    def test_fifo_overrunning_data_area_3_is_rejected(self):
+        """A Data Area 3 FIFO is bounded by Data Area 3, not by a larger
+        Data Area 2."""
+        telemetry = layout.pack_telemetry(
+            fifos={3: layout.Fifo(3, start_dw=0,
+                                  size_dw=2 * layout.BLOCK_SIZE
+                                  // layout.DWORD)},
+            da2_blocks=4, da3_blocks=1, telemetry_log_info=layout.TVDFHR)
+        self.assert_rejected(telemetry, strings(), INVALID_BOUNDS_MSG,
+                             args=('-a', '3'))
 
     def test_end_of_list_entry_stops_the_fifo(self):
         """Class 00h ends the list; what follows it is not an event."""
