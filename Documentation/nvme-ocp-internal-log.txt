@@ -59,8 +59,11 @@ OPTIONS
 
 -a <da>::
 --data-area=<da>::
-	Retrieves the specific data area requested. Valid inputs are 1, 2, 3, or 4.
+	Retrieves data areas 1 through <da>. Valid inputs are 1, 2, 3, or 4.
 	If this option is not specified, the default value is 1.
+	Retrieving data area 4 requires a controller that supports Extended
+	Telemetry Data Area 4 (LPA bit 6); ETDAS is set for the read and
+	restored afterwards.
 
 -t <type>::
 --telemetry-type=<type>::

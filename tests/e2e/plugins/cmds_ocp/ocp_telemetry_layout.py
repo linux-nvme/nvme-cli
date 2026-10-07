@@ -20,9 +20,11 @@ string log table starts are relative to byte 0 of the string log, and
 ASCII string offsets to the start of the ASCII table.
 
 The builders produce self-consistent images: every offset a header
-field names lies inside the returned bytes. The decoder does not check
-offsets against the file size, so a fixture that points past its own end
-makes the test read out of bounds rather than fail cleanly.
+field names lies inside the returned bytes. The decoder limits each data
+area to the bytes actually in the file and fails the decode when a
+statistic block or event FIFO the header names falls outside what is
+left, so a fixture cut short is rejected rather than read out of
+bounds.
 """
 
 from __future__ import annotations
@@ -90,6 +92,9 @@ DA1_SMART = 512
 DA1_SMART_EXTENDED = 1024
 DA1_HEADER_SIZE = 1536
 MAX_FIFOS = 16
+
+# DA1 header Major Version: 3 before OCP 2.8, 4 from OCP 2.8.
+DA1_VERSION_2_8 = 4
 
 # Telemetry Log Info bits: Data Areas 3 and 4 are partly (TVDPHR) or
 # fully (TVDFHR) human readable.
@@ -411,7 +416,7 @@ class Fifo(NamedTuple):
     @events is placed at @start_dw (Dwords into data area @da), or after
     the previous content of that area when None. The FIFO's declared
     size is @size_dw, or the events plus @pad_dw zero Dwords when None.
-    A @da other than 1 or 2 still places the events in Data Area 1."""
+    A @da other than 1 to 4 still places the events in Data Area 1."""
 
     da: int
     events: Sequence[bytes] = ()
@@ -431,28 +436,43 @@ def _put(area: bytearray, offset: int, data: bytes) -> None:
     area[offset:end] = data
 
 
+STAT_FIELDS = (DA1_STAT_START, DA2_STAT_START, DA3_STAT_START,
+               DA4_STAT_START)
+
+
 def pack_telemetry(lid: int = LID_TELEMETRY_HOST,
                    fifos: Optional[Mapping[int, Fifo]] = None,
                    da1_stats: Iterable[bytes] = (),
                    da2_stats: Iterable[bytes] = (),
+                   da3_stats: Iterable[bytes] = (),
+                   da4_stats: Iterable[bytes] = (),
                    da1_blocks: Optional[int] = None,
                    da2_blocks: Optional[int] = None,
+                   da3_blocks: Optional[int] = None,
+                   da4_blocks: Optional[int] = None,
+                   telemetry_log_info: int = 0,
+                   major_version: int = DA1_VERSION_2_8,
                    overlay: Optional[Mapping[int, bytes]] = None) -> bytes:
-    """Build a telemetry log image covering Data Areas 1 and 2.
+    """Build a telemetry log image covering Data Areas 1 to 4.
 
     @fifos maps the 1-based FIFO number to its Fifo. Statistics come
     first in their data area, FIFOs follow in FIFO number order. The data
-    area last blocks are sized to fit (or fixed by @da1_blocks and
-    @da2_blocks, counted per area), DA3 and DA4 end where DA2 does, and
-    @overlay then writes raw bytes at absolute offsets."""
+    area last blocks are sized to fit (or fixed by @da1_blocks to
+    @da4_blocks, counted per area), so empty Data Areas 3 and 4 end where
+    Data Area 2 does. @telemetry_log_info and @major_version fill those
+    OCP header fields, and @overlay then writes raw bytes at absolute
+    offsets."""
     fifos = dict(fifos or {})
     overlay = dict(overlay or {})
     da1 = bytearray(DA1_HEADER_SIZE)
-    da2 = bytearray()
+    areas = (da1, bytearray(), bytearray(), bytearray())
+    struct.pack_into('<H', da1, DA1_MAJOR_VERSION, major_version)
+    da1[DA1_TELEMETRY_LOG_INFO] = telemetry_log_info
 
     # Each statistic start/size pair is one le64 start and one le64 size.
-    for area, stats, start_field in ((da1, da1_stats, DA1_STAT_START),
-                                     (da2, da2_stats, DA2_STAT_START)):
+    for area, stats, start_field in zip(areas, (da1_stats, da2_stats,
+                                                da3_stats, da4_stats),
+                                        STAT_FIELDS):
         blob = b''.join(stats)
         if blob:
             start = len(area)
@@ -464,7 +484,7 @@ def pack_telemetry(lid: int = LID_TELEMETRY_HOST,
         if not 1 <= number <= MAX_FIFOS:
             raise ValueError(f'FIFO number {number} is not 1..{MAX_FIFOS}')
         fifo = fifos[number]
-        area = da2 if fifo.da == 2 else da1
+        area = areas[fifo.da - 1] if 1 <= fifo.da <= 4 else da1
         body = b''.join(fifo.events)
         if len(body) % DWORD:
             raise ValueError(f'FIFO {number} events are not Dword aligned')
@@ -478,21 +498,24 @@ def pack_telemetry(lid: int = LID_TELEMETRY_HOST,
                          DA1_FIFO_OFFSETS + (number - 1) * FIFO_OFFSET_ENTRY,
                          start_dw, size_dw)
 
-    blocks1 = _blocks(len(da1)) if da1_blocks is None else da1_blocks
-    blocks2 = _blocks(len(da2)) if da2_blocks is None else da2_blocks
-    if len(da1) > blocks1 * BLOCK_SIZE or len(da2) > blocks2 * BLOCK_SIZE:
-        raise ValueError('content does not fit the requested data areas')
-    da1.extend(bytes(blocks1 * BLOCK_SIZE - len(da1)))
-    da2.extend(bytes(blocks2 * BLOCK_SIZE - len(da2)))
+    last_block = 0
+    last_blocks = []
+    for area, blocks in zip(areas, (da1_blocks, da2_blocks, da3_blocks,
+                                    da4_blocks)):
+        if blocks is None:
+            blocks = _blocks(len(area))
+        if len(area) > blocks * BLOCK_SIZE:
+            raise ValueError('content does not fit the requested data areas')
+        area.extend(bytes(blocks * BLOCK_SIZE - len(area)))
+        last_block += blocks
+        last_blocks.append(last_block)
 
     header = bytearray(HEADER_SIZE)
     header[HDR_LID] = lid
-    dalb1 = blocks1
-    dalb2 = blocks1 + blocks2
-    struct.pack_into('<HHH', header, HDR_DALB1, dalb1, dalb2, dalb2)
-    struct.pack_into('<I', header, HDR_DALB4, dalb2)
+    struct.pack_into('<HHH', header, HDR_DALB1, *last_blocks[:3])
+    struct.pack_into('<I', header, HDR_DALB4, last_blocks[3])
 
-    image = bytearray(header + da1 + da2)
+    image = bytearray(header + b''.join(areas))
     for offset, data in overlay.items():
         if offset + len(data) > len(image):
             raise ValueError(f'overlay at {offset} runs past the image')
@@ -575,13 +598,12 @@ def data_area_last_blocks(telemetry: bytes) -> Tuple[int, int, int, int]:
 
 
 def data_area_span(telemetry: bytes, da: int) -> Tuple[int, int]:
-    """(absolute start, length) of Data Area @da (1 or 2)."""
-    dalb1, dalb2, _, _ = data_area_last_blocks(telemetry)
-    if da == 1:
-        return DA1_START, dalb1 * BLOCK_SIZE
-    if da == 2:
-        return DA1_START + dalb1 * BLOCK_SIZE, (dalb2 - dalb1) * BLOCK_SIZE
-    raise ValueError(f'data area {da} carries no OCP event FIFOs')
+    """(absolute start, length) of Data Area @da (1 to 4)."""
+    if not 1 <= da <= 4:
+        raise ValueError(f'there is no data area {da}')
+    last_blocks = (0,) + data_area_last_blocks(telemetry)
+    return (DA1_START + last_blocks[da - 1] * BLOCK_SIZE,
+            (last_blocks[da] - last_blocks[da - 1]) * BLOCK_SIZE)
 
 
 class FifoEntry(NamedTuple):
@@ -674,16 +696,15 @@ def _walk_statistics(area: bytes, nested: bool) -> Iterator[Statistic]:
 
 
 def iter_statistics(telemetry: bytes, da: int) -> Iterator[Statistic]:
-    """Walk the statistics of Data Area @da (1 or 2) as the OCP header
+    """Walk the statistics of Data Area @da (1 to 4) as the OCP header
     places them, up to their declared size or the first identifier 0.
 
     A Context Statistic Descriptor's encapsulated descriptors come out
     in its @encapsulated; they do not nest further."""
-    start_field, size_field = ((DA1_STAT_START, DA1_STAT_SIZE) if da == 1
-                               else (DA2_STAT_START, DA2_STAT_SIZE))
+    start_field = STAT_FIELDS[da - 1]
     start = (data_area_span(telemetry, da)[0]
              + _u(telemetry, DA1_START + start_field, 8) * DWORD)
-    size = _u(telemetry, DA1_START + size_field, 8) * DWORD
+    size = _u(telemetry, DA1_START + start_field + 8, 8) * DWORD
     return _walk_statistics(telemetry[start:start + size], False)
 
 
