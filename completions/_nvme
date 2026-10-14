@@ -6611,7 +6611,7 @@ _nvme () {
 					'get-idle-wakeup-time:Get Idle Wake Up Time Configuration'
 					'get-latency-monitor:Get Latency Monitor Feature'
 					'get-plp-health-check-interval:Get PLP Health Check Interval'
-					'get-telemetry-profile:Get Telemetry Profile Feature'
+					'get-telemetry-profile:Get Telemetry Profile/Management Feature'
 					'hardware-component-log:Retrieve Hardware Component Log Page'
 					'internal-log:Retrieve and Save Internal Device Telemetry Log'
 					'latency-monitor-log:Retrieve Latency Monitor Log Page'
@@ -6622,7 +6622,7 @@ _nvme () {
 					'set-error-injection:Set Error Injection Feature'
 					'set-latency-monitor-feature:Set Latency Monitor Feature'
 					'set-plp-health-check-interval:Set PLP Health Check Interval'
-					'set-telemetry-profile:Set Telemetry Profile Feature'
+					'set-telemetry-profile:Set Telemetry Profile/Management Feature'
 					'smart-add-log:Retrieve Extended SMART Information'
 					'tcg-configuration-log:Retrieve TCG Configuration Log Page'
 					'telemetry-string-log:Retrieve Telemetry String Log Page'
@@ -7052,7 +7052,7 @@ _nvme () {
 
 				(get-telemetry-profile)
 					_nvme_opt_vals "--namespace-id -n" "all -1" \
-					               "--output-format -o" "normal json binary" \
+					               "--output-format -o" "normal json" \
 					               "--output-format-version" "1 2" \
 					               "--sel -s" "0 1 2 3 current default saved supported" \
 					               "--timeout" "infinite -1" && return
@@ -7065,7 +7065,7 @@ _nvme () {
 						--no-retries':disable retry logic on errors'
 						--no-uuid':Skip UUID index search (UUID index not required for OCP 1.0)'
 						-u':alias for --no-uuid'
-						--output-format=':Output format: normal|json|binary'
+						--output-format=':Output format: normal|json'
 						-o':alias for --output-format'
 						--output-format-version=':output format version: 1|2'
 						--quiet':suppress informational output'
@@ -7430,6 +7430,8 @@ _nvme () {
 					local _ocp_set_telemetry_profile
 					_ocp_set_telemetry_profile=(
 						--dry-run':show command instead of executing'
+						--full-human-readable=':Data Areas 3 and 4: 1 fully human readable, 0 partly if supported'
+						-F':alias for --full-human-readable'
 						--no-ioctl-probing':disable 64-bit IOCTL support probing'
 						--no-retries':disable retry logic on errors'
 						--no-uuid':Skip UUID index search (UUID index not required for OCP 1.0)'
@@ -7439,7 +7441,7 @@ _nvme () {
 						--output-format-version=':output format version: 1|2'
 						--quiet':suppress informational output'
 						--set-options=':set a libnvme library option (key=value[,key=value,...]);'
-						--telemetry-profile-select=':Telemetry Profile Select for device debug data collection'
+						--telemetry-profile-select=':Telemetry Profile Select; the profile is unchanged if omitted'
 						-t':alias for --telemetry-profile-select'
 						--timeout=':timeout value, in milliseconds'
 						--verbose':Increase output verbosity'

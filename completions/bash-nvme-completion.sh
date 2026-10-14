@@ -3782,7 +3782,7 @@ plugin_ocp_opts () {
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --sel -s --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
-			               "--output-format -o" "normal json binary" \
+			               "--output-format -o" "normal json" \
 			               "--output-format-version" "1 2" \
 			               "--sel -s" "0 1 2 3 current default saved supported" \
 			               "--timeout" "infinite -1"
@@ -3884,8 +3884,8 @@ plugin_ocp_opts () {
 			;;
 
 		"set-telemetry-profile")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --telemetry-profile-select= -t --timeout= --verbose -v"
-			valopts+=" --output-format -o --output-format-version --set-options --telemetry-profile-select -t --timeout"
+			opts+=" --dry-run --full-human-readable= -F --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --telemetry-profile-select= -t --timeout= --verbose -v"
+			valopts+=" --full-human-readable -F --output-format -o --output-format-version --set-options --telemetry-profile-select -t --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
 			               "--output-format-version" "1 2" \

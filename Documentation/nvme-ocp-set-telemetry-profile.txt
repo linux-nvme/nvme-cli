@@ -3,18 +3,21 @@ nvme-ocp-set-telemetry-profile(1)
 
 NAME
 ----
-nvme-ocp-set-telemetry-profile - Set Telemetry Profile
+nvme-ocp-set-telemetry-profile - Set the Telemetry Profile/Management feature
 
 SYNOPSIS
 --------
 [verse]
 'nvme' [<global-options>] 'ocp set-telemetry-profile' <device>
 			[--telemetry-profile-select=<tps> | -t <tps>]
+			[--full-human-readable=<0|1> | -F <0|1>]
 			[--no-uuid | -n]
 
 DESCRIPTION
 -----------
-For the NVMe device given, sets the OCP Set Telemetry Profile Feature
+For the NVMe device given, sets the OCP Telemetry Profile/Management feature
+(Feature Identifier C8h): the telemetry profile and how human readable
+Telemetry Data Areas 3 and 4 are. At least one of the options is required.
 
 The <device> parameter is mandatory and may be either the NVMe character
 device (ex: /dev/nvme0) or block device (ex: /dev/nvme0n1).
@@ -28,8 +31,30 @@ OPTIONS
 -------
 -t <tps>::
 --telemetry-profile-select=<tps>::
-	Telemetry Profile Select. The device shall collect debug data per the
-	specified profile number.
+	Telemetry Profile Select. The device uses the specified profile number
+	to select debug data when it generates a telemetry log page. If this
+	option is omitted, the command sets Telemetry Profile Select Disable
+	and the current profile is not changed.
+
+-F <0|1>::
+--full-human-readable=<0|1>::
+	Telemetry Data Full Human Readable (OCP 2.8). Selects what the device
+	reports in the Telemetry Log Info field of Data Area 1, and so how
+	human readable Data Areas 3 and 4 are:
++
+[]
+|==================
+|Value|Telemetry Data Areas 3 and 4
+|1|Fully human readable
+|0|Partly human readable if the device supports it, otherwise not human readable
+|==================
++
+The command reads the Telemetry and Latency Monitoring Data Format
+Support field of the Device Capabilities log page (C4h) first, and
+refuses to send the request unless the device supports Telemetry Vendor
+Data Full Human Readable; the device would abort it otherwise. As a
+result, a device that supports only the partly human readable format
+cannot be switched to it with this option.
 
 -n::
 --no-uuid::
@@ -44,6 +69,13 @@ EXAMPLES
 +
 ------------
 # nvme ocp set-telemetry-profile /dev/nvme0 -t 5
+------------
+
+* Makes Data Areas 3 and 4 fully human readable, without changing the
+  profile.
++
+------------
+# nvme ocp set-telemetry-profile /dev/nvme0 -F 1
 ------------
 
 NVME
