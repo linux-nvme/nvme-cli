@@ -1398,9 +1398,32 @@ static const __u8 dev_cap_req_guid[GUID_LEN] = {
 static int get_c4_log_page(struct libnvme_transport_handle *hdl, char *format, bool uuid);
 static int ocp_device_capabilities_log(int argc, char **argv, struct command *acmd, struct plugin *plugin);
 
+/* Read the C4h log into @data, C4_DEV_CAP_REQ_LEN bytes, and check its GUID. */
+static int ocp_read_c4_log(struct libnvme_transport_handle *hdl, __u8 *data,
+			   bool uuid)
+{
+	struct ocp_device_capabilities_log_page *log_data =
+		(struct ocp_device_capabilities_log_page *)data;
+	int ret;
+
+	ret = ocp_get_log_simple(hdl, OCP_LID_DCLP, C4_DEV_CAP_REQ_LEN, data,
+				 uuid);
+	if (ret) {
+		nvme_show_error("ERROR : OCP : Unable to read C4 data from buffer");
+		return ret;
+	}
+
+	if (memcmp(dev_cap_req_guid, log_data->log_page_guid, GUID_LEN)) {
+		ocp_show_guid_error("C4", dev_cap_req_guid,
+				    log_data->log_page_guid);
+		return -1;
+	}
+
+	return 0;
+}
+
 static int get_c4_log_page(struct libnvme_transport_handle *hdl, char *format, bool uuid)
 {
-	struct ocp_device_capabilities_log_page *log_data;
 	nvme_print_flags_t fmt;
 	int ret;
 	__u8 *data;
@@ -1417,24 +1440,11 @@ static int get_c4_log_page(struct libnvme_transport_handle *hdl, char *format, b
 		return -1;
 	}
 
-	ret = ocp_get_log_simple(hdl, OCP_LID_DCLP, C4_DEV_CAP_REQ_LEN, data, uuid);
+	ret = ocp_read_c4_log(hdl, data, uuid);
+	if (!ret)
+		ocp_c4_log((struct ocp_device_capabilities_log_page *)data,
+			   fmt);
 
-	if (!ret) {
-		log_data = (struct ocp_device_capabilities_log_page *)data;
-
-		if (memcmp(dev_cap_req_guid, log_data->log_page_guid,
-			   GUID_LEN)) {
-			ocp_show_guid_error("C4", dev_cap_req_guid,
-					    log_data->log_page_guid);
-			ret = -1;
-			goto out;
-		}
-		ocp_c4_log(log_data, fmt);
-	} else {
-		nvme_show_error("ERROR : OCP : Unable to read C4 data from buffer");
-	}
-
-out:
 	libnvme_free(data);
 	return ret;
 }
