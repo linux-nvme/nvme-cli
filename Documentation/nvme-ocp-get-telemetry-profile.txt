@@ -3,7 +3,7 @@ nvme-ocp-get-telemetry-profile(1)
 
 NAME
 ----
-nvme-ocp-get-telemetry-profile - Define and print get-telemetry-profile value
+nvme-ocp-get-telemetry-profile - Get the Telemetry Profile/Management feature
 
 SYNOPSIS
 --------
@@ -15,6 +15,13 @@ SYNOPSIS
 
 DESCRIPTION
 -----------
+For the NVMe device given, gets the OCP Telemetry Profile/Management feature
+(Feature Identifier C8h). The value is decoded into the Telemetry Profile
+Selected and, for OCP 2.8 devices, Telemetry Vendor Data Full Human
+Readable: whether Telemetry Data Areas 3 and 4 are fully human readable.
+With --sel=3 the supported capabilities are printed instead. The output
+format is normal or json.
+
 The <device> parameter is mandatory and may be either the NVMe character
 device (ex: /dev/nvme0) or block device (ex: /dev/nvme0n1).
 

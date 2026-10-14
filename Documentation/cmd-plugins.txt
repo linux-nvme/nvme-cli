@@ -242,7 +242,7 @@ linknvme:nvme-ocp-get-plp-health-check-interval[1]::
 	Get PLP Health Check Interval
 
 linknvme:nvme-ocp-get-telemetry-profile[1]::
-	Get Telemetry Profile Feature
+	Get Telemetry Profile/Management Feature
 
 linknvme:nvme-ocp-hardware-component-log[1]::
 	Retrieve Hardware Component Log Page
@@ -275,7 +275,7 @@ linknvme:nvme-ocp-set-plp-health-check-interval[1]::
 	Set PLP Health Check Interval
 
 linknvme:nvme-ocp-set-telemetry-profile[1]::
-	Set Telemetry Profile Feature
+	Set Telemetry Profile/Management Feature
 
 linknvme:nvme-ocp-smart-add-log[1]::
 	Retrieve Extended SMART Information

@@ -17,7 +17,9 @@
 #include "ocp-print.h"
 #include "ocp-smart-extended-log.h"
 #include "ocp-telemetry-decode.h"
+#include "ocp-types.h"
 #include "ocp-utils.h"
+#include "plugins/cmds-feat/feat-print.h"
 #include "plugins/cmds-log/log-print.h"
 
 static struct ocp_print_ops stdout_print_ops;
@@ -1029,6 +1031,18 @@ static void stdout_persistent_event_log(void *pevent_log_info, __u8 action,
 	}
 }
 
+static void stdout_telemetry_profile_feature(__u64 result, __u8 sel)
+{
+	__u32 dw0 = (__u32)result;
+
+	printf("get-feature:0xC8 %s value: %#016"PRIx64"\n",
+	       nvme_select_to_string(sel), (uint64_t)result);
+	printf("  Telemetry Profile Selected (TPS): %u\n",
+	       OCP_GET(dw0, TEL_PROFILE_TPS));
+	printf("  Telemetry Vendor Data Full Human Readable (TVDFHR): %u\n",
+	       OCP_GET(dw0, TEL_PROFILE_TVDFHRSS));
+}
+
 static struct ocp_print_ops stdout_print_ops = {
 	.hwcomp_log = stdout_hwcomp_log,
 	.fw_act_history = stdout_fw_activation_history,
@@ -1041,6 +1055,7 @@ static struct ocp_print_ops stdout_print_ops = {
 	.c4_log = stdout_c4_log,
 	.c9_log = stdout_c9_log,
 	.c7_log = stdout_c7_log,
+	.telemetry_profile_feature = stdout_telemetry_profile_feature,
 };
 
 struct ocp_print_ops *ocp_get_stdout_print_ops(nvme_print_flags_t flags)

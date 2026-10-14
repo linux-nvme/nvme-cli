@@ -149,3 +149,9 @@ void ocp_c7_log(struct libnvme_transport_handle *hdl,
 {
 	ocp_print(c7_log, flags, hdl, log_data);
 }
+
+void ocp_show_telemetry_profile_feature(__u64 result, __u8 sel,
+					nvme_print_flags_t flags)
+{
+	ocp_print(telemetry_profile_feature, flags, result, sel);
+}

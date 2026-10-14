@@ -21,6 +21,7 @@ struct ocp_print_ops {
 	void (*c9_log)(struct telemetry_str_log_format *log_data, __u8 *log_data_buf,
 		       size_t total_log_page_size);
 	void (*c7_log)(struct libnvme_transport_handle *hdl, struct tcg_configuration_log *log_data);
+	void (*telemetry_profile_feature)(__u64 result, __u8 sel);
 	nvme_print_flags_t flags;
 };
 
@@ -65,3 +66,5 @@ void ocp_c9_log(struct telemetry_str_log_format *log_data, __u8 *log_data_buf,
 		size_t total_log_page_size, nvme_print_flags_t flags);
 void ocp_c7_log(struct libnvme_transport_handle *hdl, struct tcg_configuration_log *log_data,
 		nvme_print_flags_t flags);
+void ocp_show_telemetry_profile_feature(__u64 result, __u8 sel,
+					nvme_print_flags_t flags);

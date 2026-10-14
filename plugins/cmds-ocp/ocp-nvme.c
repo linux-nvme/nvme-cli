@@ -1478,10 +1478,38 @@ static int ocp_device_capabilities_log(int argc, char **argv, struct command *ac
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
-/// Set Telemetry Profile (Feature Identifier C8h) Set Feature
+/// Telemetry Profile/Management (Feature Identifier C8h) Set Feature
+
+/*
+ * Report the DCLP-15 Telemetry and Latency Monitoring Data Format Support
+ * bits in @bits. A C4h log page before version 3 defines none.
+ */
+static int ocp_dclp15_support(struct libnvme_transport_handle *hdl, bool uuid,
+			      __u16 *bits)
+{
+	struct ocp_device_capabilities_log_page *log_data;
+	__u8 *data;
+	int err;
+
+	data = (__u8 *)libnvme_alloc(C4_DEV_CAP_REQ_LEN);
+	if (!data) {
+		nvme_show_error("ERROR : OCP : libnvme_alloc : %s", libnvme_strerror(errno));
+		return -ENOMEM;
+	}
+
+	err = ocp_read_c4_log(hdl, data, uuid);
+	if (!err) {
+		log_data = (struct ocp_device_capabilities_log_page *)data;
+		*bits = le16_to_cpu(log_data->log_page_version) >= 3 ?
+			le16_to_cpu(log_data->tel_lm_data_format_support) : 0;
+	}
+
+	libnvme_free(data);
+	return err;
+}
 
 static int ocp_set_telemetry_profile(struct libnvme_transport_handle *hdl,
-				     __u8 tps, bool uuid)
+				     __u32 cdw11, bool uuid)
 {
 	__u64 result;
 	int err;
@@ -1496,14 +1524,12 @@ static int ocp_set_telemetry_profile(struct libnvme_transport_handle *hdl,
 		}
 	}
 
-	err = nvme_set_features(hdl, 0xFFFFFFFF, OCP_FID_TEL_CFG, true, tps, 0, 0,
+	err = nvme_set_features(hdl, 0xFFFFFFFF, OCP_FID_TEL_CFG, true, cdw11, 0, 0,
 			uidx, 0, NULL, 0, &result);
-	if (err) {
+	if (err)
 		nvme_show_err(err, "Set Telemetry Profile");
-	} else {
+	else
 		nvme_show_verbose_result("Successfully Set Telemetry Profile (feature: 0xC8) to below values");
-		printf("Telemetry Profile Select: 0x%x\n", tps);
-	}
 
 	return err;
 }
@@ -1511,23 +1537,30 @@ static int ocp_set_telemetry_profile(struct libnvme_transport_handle *hdl,
 static int ocp_set_telemetry_profile_feature(int argc, char **argv, struct command *acmd,
 					     struct plugin *plugin)
 {
-	const char *desc = "Set Telemetry Profile (Feature Identifier C8h) Set Feature.";
-	const char *tps = "Telemetry Profile Select for device debug data collection";
+	const char *desc = "Set Telemetry Profile/Management (Feature Identifier C8h) Feature.";
+	const char *tps = "Telemetry Profile Select; the profile is unchanged if omitted";
+	const char *hr = "Data Areas 3 and 4: 1 fully human readable, 0 partly if supported";
 	__cleanup_nvme_global_ctx struct libnvme_global_ctx *ctx = NULL;
 	__cleanup_nvme_transport_handle struct libnvme_transport_handle *hdl = NULL;
 	bool no_uuid_flag = false;
+	bool set_tps, set_hr;
+	__u16 dclp15 = 0;
+	__u32 cdw11;
 	int err;
 
 	struct config {
 		__u8 tps;
+		__u8 full_hr;
 	};
 
 	struct config cfg = {
 		.tps = 0,
+		.full_hr = 0,
 	};
 
 	OPT_ARGS(opts) = {
 		OPT_BYTE("telemetry-profile-select", 't', &cfg.tps, tps),
+		OPT_BYTE("full-human-readable", 'F', &cfg.full_hr, hr),
 		OPT_FLAG("no-uuid", 'n', &no_uuid_flag, no_uuid),
 		OPT_END()
 	};
@@ -1536,32 +1569,77 @@ static int ocp_set_telemetry_profile_feature(int argc, char **argv, struct comma
 	if (err)
 		return err;
 
-	if (argconfig_given(opts, &cfg.tps)) {
-		err = ocp_set_telemetry_profile(hdl, cfg.tps, !no_uuid_flag);
-	} else {
-		nvme_show_error("Telemetry Profile Select is a required argument");
-		err = -EINVAL;
+	set_tps = argconfig_given(opts, &cfg.tps);
+	set_hr = argconfig_given(opts, &cfg.full_hr);
+	if (!set_tps && !set_hr) {
+		nvme_show_error("Telemetry Profile Select or Full Human Readable is required");
+		return -EINVAL;
+	}
+	if (cfg.full_hr > 1) {
+		nvme_show_error("Full Human Readable must be 0 or 1");
+		return -EINVAL;
 	}
 
-	return err;
+	if (set_tps)
+		cdw11 = OCP_SET(cfg.tps, TEL_PROFILE_TPS);
+	else
+		cdw11 = OCP_SET(1, TEL_PROFILE_TPS_DISABLE);
+
+	if (set_hr) {
+		/*
+		 * The device aborts TDFHRSFV without TVDFHRSPT (TEL-CFG-SF-19),
+		 * and one older than OCP 2.8 would take TPS Disable as a
+		 * request for profile 0.
+		 */
+		err = ocp_dclp15_support(hdl, !no_uuid_flag, &dclp15);
+		if (err) {
+			nvme_show_error("Could not read the C4h log page for Telemetry Data Format Support");
+			return err;
+		}
+		if (!(dclp15 & C4_DCLP15_TVDFHRSPT)) {
+			nvme_show_error("The device does not support Telemetry Vendor Data Full Human Readable");
+			return -EINVAL;
+		}
+		cdw11 |= OCP_SET(1, TEL_PROFILE_TDFHRSFV) |
+			 OCP_SET(cfg.full_hr, TEL_PROFILE_TDFHRSF);
+	}
+
+	err = ocp_set_telemetry_profile(hdl, cdw11, !no_uuid_flag);
+	if (err)
+		return err;
+
+	if (set_tps)
+		printf("Telemetry Profile Select: 0x%x\n", cfg.tps);
+	else
+		printf("Telemetry Profile Select: not changed\n");
+
+	/* TEL-CFG-SF-18 */
+	if (set_hr)
+		printf("Telemetry Data Areas 3 and 4: %s\n",
+		       cfg.full_hr ? "fully human readable" :
+		       dclp15 & C4_DCLP15_TVDPHRSPT ? "partly human readable" :
+		       "not human readable");
+
+	return 0;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
-/// Telemetry Profile (Feature Identifier C8h) Get Feature
+/// Telemetry Profile/Management (Feature Identifier C8h) Get Feature
 static int ocp_get_telemetry_profile_feature(int argc, char **argv, struct command *acmd,
 					      struct plugin *plugin)
 {
 	bool no_uuid_flag = false;
-	const char *desc = "Issue Get Feature command (FID: 0xC8) Telemetry Profile";
+	const char *desc = "Issue Get Feature command (FID: 0xC8) Telemetry Profile/Management";
 	const char *sel = "[0-3]: current/default/saved/supported/";
 	const char *nsid = "Byte[04-07]: Namespace Identifier Valid/Invalid/Inactive";
 
 	__cleanup_nvme_global_ctx struct libnvme_global_ctx *ctx = NULL;
 	__cleanup_nvme_transport_handle struct libnvme_transport_handle *hdl = NULL;
 
+	nvme_print_flags_t fmt;
 	__u64 result;
 	int err;
 	bool uuid;
@@ -1590,6 +1668,7 @@ static int ocp_get_telemetry_profile_feature(int argc, char **argv, struct comma
 	if (err)
 		return err;
 
+	fmt = nvme_args.output_flags;
 	uuid = !no_uuid_flag;
 
 	if (uuid) {
@@ -1603,17 +1682,22 @@ static int ocp_get_telemetry_profile_feature(int argc, char **argv, struct comma
 
 	err = nvme_get_features(hdl, cfg.nsid, OCP_FID_TEL_CFG, cfg.sel, 0,
 			uuid_index, NULL, 0, &result);
-	if (!err) {
-		printf("get-feature:0xC8 %s value: %#016"PRIx64"\n",
-		nvme_select_to_string(cfg.sel), (uint64_t)result);
-
-		if (cfg.sel == NVME_GET_FEATURES_SEL_SUPPORTED)
-			nvme_show_select_result(0xC8, result);
-	} else {
+	if (err) {
 		nvme_show_error("Could not get feature: 0xC8");
+		return err;
 	}
 
-	return err;
+	if (cfg.sel == NVME_GET_FEATURES_SEL_SUPPORTED) {
+		if (!(fmt & JSON))
+			printf("get-feature:0xC8 %s value: %#016"PRIx64"\n",
+			       nvme_select_to_string(cfg.sel),
+			       (uint64_t)result);
+		nvme_show_select_result(0xC8, result);
+	} else {
+		ocp_show_telemetry_profile_feature(result, cfg.sel, fmt);
+	}
+
+	return 0;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -2871,7 +2955,7 @@ static struct command ocp_telemetry_str_log_format_cmd = {
 
 static struct command ocp_set_telemetry_profile_feature_cmd = {
 	.name = "set-telemetry-profile",
-	.help = "Set Telemetry Profile Feature",
+	.help = "Set Telemetry Profile/Management Feature",
 	.fn = ocp_set_telemetry_profile_feature,
 };
 
@@ -2937,8 +3021,9 @@ static struct command get_clear_pcie_correctable_error_counters_cmd = {
 
 static struct command ocp_get_telemetry_profile_feature_cmd = {
 	.name = "get-telemetry-profile",
-	.help = "Get Telemetry Profile Feature",
+	.help = "Get Telemetry Profile/Management Feature",
 	.fn = ocp_get_telemetry_profile_feature,
+	.output_formats = NORMAL | JSON,
 };
 
 static struct command ocp_get_persistent_event_log_cmd = {

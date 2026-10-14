@@ -19,7 +19,9 @@
 #include "ocp-print.h"
 #include "ocp-smart-extended-log.h"
 #include "ocp-telemetry-decode.h"
+#include "ocp-types.h"
 #include "ocp-utils.h"
+#include "plugins/cmds-feat/feat-print.h"
 #include "plugins/cmds-log/log-print.h"
 
 #define array_add_obj json_array_add_value_object
@@ -1504,6 +1506,24 @@ static void json_persistent_event_log(void *pevent_log_info, __u8 action,
 	json_print(r);
 }
 
+static void json_telemetry_profile_feature(__u64 result, __u8 sel)
+{
+	struct json_object *root = json_create_object();
+	__u32 dw0 = (__u32)result;
+
+	json_object_add_value_string(root, "Select",
+				     nvme_select_to_string(sel));
+	obj_add_uint64(root, "Value", result);
+	obj_add_uint(root, "Telemetry Profile Selected",
+		     OCP_GET(dw0, TEL_PROFILE_TPS));
+	obj_add_uint(root, "Telemetry Vendor Data Full Human Readable",
+		     OCP_GET(dw0, TEL_PROFILE_TVDFHRSS));
+
+	json_print_object(root, NULL);
+	printf("\n");
+	json_free_object(root);
+}
+
 static struct ocp_print_ops json_print_ops = {
 	.hwcomp_log = json_hwcomp_log,
 	.fw_act_history = json_fw_activation_history,
@@ -1516,6 +1536,7 @@ static struct ocp_print_ops json_print_ops = {
 	.c4_log = json_c4_log,
 	.c9_log = json_c9_log,
 	.c7_log = json_c7_log,
+	.telemetry_profile_feature = json_telemetry_profile_feature,
 };
 
 struct ocp_print_ops *ocp_get_json_print_ops(nvme_print_flags_t flags)
