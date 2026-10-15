@@ -23,6 +23,12 @@ Tests in this module verify:
     index (UUID-3) or index 0 with --no-uuid, prints what Dword 0
     reports, and SEL 3 as capabilities; without the OCP UUID it sends
     nothing and fails.
+  * --part_human_readable_config and --full_human_readable_config set
+    LMCONFIGE PHRC and FHRC (LMDS-12, byte 13), not both at once. The
+    device ignores either unless C4h DCLP-15 reports the matching
+    LMDPHRS or LMDFHRS bit, so the command warns, but still sends, when
+    it does not, and when C4h is older than version 3. An unreadable C4h
+    is reported once, by the C4h read, and the command still sends.
 
 Runs nowhere but Linux: libmock_nvme.so is an LD_PRELOAD shim.
 
@@ -32,16 +38,27 @@ Usage:
 import struct
 
 from tests.cli.nvme_mock import (NSID_ALL, OPC_GET_FEATURES,
-                                 OPC_SET_FEATURES, main)
+                                 OPC_SET_FEATURES, SC_INVALID_FIELD, main)
 from tests.cli.cmds_ocp.ocp_mock_test import (SEL_NAMES, UUID_INDEX,
                                          OCPFeatureController,
                                          OCPFeatureTestBase, OCPMockTestBase,
                                          OCPUUIDTests)
+from tests.e2e.plugins.cmds_ocp import ocp_c4_layout as c4
 
 FID_LATENCY_MONITOR = 0xC5
 DATA_SIZE = 4096
 
 GET_CMD = 'get-latency-monitor'
+
+# LMDS-12 LM Config Extended.
+LMCONFIGE = 13
+FHRC = 1 << 0
+PHRC = 1 << 1
+
+NO_SUPPORT_MSG = ('WARNING: the device does not support Latency Monitor '
+                  'Debug {} Human Readable')
+C4_FAILURE_MSG = 'Unable to read C4 data from buffer'
+OLD_C4_WARNING = 'WARNING: could not read the C4h log page'
 
 # (option, offset, struct format, default) per LMDS field.
 FIELDS = [
@@ -58,17 +75,19 @@ FIELDS = [
 ]
 
 
-def expected_data(values=None):
+def expected_data(values=None, lmconfige=0):
     """The structure with every field at its default, except those in
-    @values, a dict of offset to value."""
+    @values, a dict of offset to value, and LM Config Extended
+    @lmconfige."""
     values = values or {}
     data = bytearray(DATA_SIZE)
     for _, offset, fmt, default in FIELDS:
         struct.pack_into(fmt, data, offset, values.get(offset, default))
+    data[LMCONFIGE] = lmconfige
     return bytes(data)
 
 
-class TestSetLatencyMonitorFeature(OCPMockTestBase):
+class LatencyMonitorFeatureTestBase(OCPMockTestBase):
 
     def set_ok(self, *args):
         return self.assertOk(self.run_ocp('set-latency-monitor-feature',
@@ -79,6 +98,9 @@ class TestSetLatencyMonitorFeature(OCPMockTestBase):
                 if c.fid == FID_LATENCY_MONITOR]
         self.assertEqual(len(sets), 1, sets)
         return sets[0].data
+
+
+class TestSetLatencyMonitorFeature(LatencyMonitorFeatureTestBase):
 
     def test_defaults_are_at_their_offsets(self):
         self.set_ok()
@@ -100,6 +122,79 @@ class TestSetLatencyMonitorFeature(OCPMockTestBase):
                 self.server.commands.clear()
                 result = self.run_ocp('set-latency-monitor-feature', option,
                                       str(too_large))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(
+                    self.server.admin_cmds(OPC_SET_FEATURES), [])
+
+
+class TestLatencyMonitorConfigExtended(LatencyMonitorFeatureTestBase):
+    """LMCONFIGE, and the DCLP-15 support check behind it."""
+
+    def serve_c4(self, dclp15, version=3):
+        self.server.logs[c4.LID] = c4.pack(version=version, dclp15=dclp15)
+
+    def set_with_output(self, *args):
+        result = self.set_ok(*args)
+        return result.stdout + result.stderr
+
+    def test_neither_option_reads_no_c4h(self):
+        self.set_ok()
+        self.assertEqual(self.sent()[LMCONFIGE], 0)
+        self.assertEqual(self.server.log_reads(c4.LID), [])
+
+    def test_each_option_sets_its_bit(self):
+        cases = (('--part_human_readable_config', PHRC, c4.LMDPHRS),
+                 ('-p', PHRC, c4.LMDPHRS),
+                 ('--full_human_readable_config', FHRC, c4.LMDFHRS),
+                 ('-F', FHRC, c4.LMDFHRS))
+        for option, bit, support in cases:
+            with self.subTest(option=option):
+                self.server.commands.clear()
+                self.serve_c4(support)
+                out = self.set_with_output(option, '1')
+                self.assertEqual(self.sent(), expected_data(lmconfige=bit))
+                self.assertNotIn('WARNING', out)
+                self.assertIn('latency monitor configuration extended: '
+                              f'{hex(bit)}', out)
+
+    def test_unsupported_bit_is_sent_with_a_warning(self):
+        cases = (('-p', PHRC, c4.LMDFHRS, 'Part'),
+                 ('-F', FHRC, c4.LMDPHRS, 'Full'))
+        for option, bit, other_support, kind in cases:
+            with self.subTest(option=option):
+                self.server.commands.clear()
+                self.serve_c4(other_support)
+                out = self.set_with_output(option, '1')
+                self.assertIn(NO_SUPPORT_MSG.format(kind), out)
+                self.assertEqual(self.sent()[LMCONFIGE], bit)
+
+    def test_c4h_before_version_3_supports_neither(self):
+        self.serve_c4(c4.LMDPHRS | c4.LMDFHRS, version=2)
+        out = self.set_with_output('-p', '1')
+        self.assertIn(NO_SUPPORT_MSG.format('Part'), out)
+        self.assertEqual(self.sent()[LMCONFIGE], PHRC)
+
+    def test_unreadable_c4h_is_reported_once_and_sent(self):
+        self.server.logs[c4.LID] = SC_INVALID_FIELD
+        out = self.set_with_output('-F', '1')
+        self.assertEqual(out.count(C4_FAILURE_MSG), 1)
+        self.assertNotIn(OLD_C4_WARNING, out)
+        self.assertEqual(self.sent()[LMCONFIGE], FHRC)
+
+    def test_part_and_full_together_are_refused(self):
+        self.serve_c4(c4.LMDPHRS | c4.LMDFHRS)
+        result = self.run_ocp('set-latency-monitor-feature', '-p', '1',
+                              '-F', '1')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('cannot both be 1', result.stderr)
+        self.assertEqual(self.server.admin_cmds(OPC_SET_FEATURES), [])
+
+    def test_configuration_is_0_or_1(self):
+        for option in ('-p', '-F'):
+            with self.subTest(option=option):
+                self.server.commands.clear()
+                result = self.run_ocp('set-latency-monitor-feature', option,
+                                      '2')
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(
                     self.server.admin_cmds(OPC_SET_FEATURES), [])

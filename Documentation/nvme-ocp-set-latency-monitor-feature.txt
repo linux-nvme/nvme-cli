@@ -3,81 +3,123 @@ nvme-ocp-set-latency-monitor-feature(1)
 
 NAME
 ----
-nvme-ocp-set-latency-monitor-feature - Set Latency Monitor Feature
+nvme-ocp-set-latency-monitor-feature - Set the Latency Monitor feature
 
 SYNOPSIS
 --------
 [verse]
 'nvme' [<global-options>] 'ocp set-latency-monitor-feature' <device>
-			[--active_bucket_timer_threshold=<num> | -t <num>]
-			[--active_threshold_a=<num> | -a <num>]
-			[--active_threshold_b=<num> | -b <num>]
-			[--active_threshold_c=<num> | -c <num>]
-			[--active_threshold_d=<num> | -d <num>]
-			[--active_latency_config=<num> | -f <num>]
-			[--active_latency_minimum_window=<num> | -w <num>]
-			[--debug_log_trigger_enable=<num> | -r <num>]
-			[--discard_debug_log=<num> | -l <num>]
-			[--latency_monitor_feature_enable=<num> | -e <num>]
+			[--active_bucket_timer_threshold=<value> | -t <value>]
+			[--active_threshold_a=<value> | -a <value>]
+			[--active_threshold_b=<value> | -b <value>]
+			[--active_threshold_c=<value> | -c <value>]
+			[--active_threshold_d=<value> | -d <value>]
+			[--active_latency_config=<value> | -f <value>]
+			[--active_latency_minimum_window=<value> | -w <value>]
+			[--debug_log_trigger_enable=<value> | -r <value>]
+			[--discard_debug_log=<value> | -l <value>]
+			[--latency_monitor_feature_enable=<value> | -e <value>]
+			[--part_human_readable_config=<0|1> | -p <0|1>]
+			[--full_human_readable_config=<0|1> | -F <0|1>]
 
 DESCRIPTION
 -----------
-Set Latency Monitor Feature.
+For the NVMe device given, sets the OCP Latency Monitor feature (Feature
+Identifier C5h) by sending the whole Latency Monitor Data Structure. Every
+field the command does not get an option for is sent with its default
+value.
 
 The <device> parameter is mandatory and may be either the NVMe character
-device (ex: /dev/nvme0), or a namespace block device (ex: /dev/nvme0n1).
+device (ex: /dev/nvme0) or block device (ex: /dev/nvme0n1).
 
-This page only lists the help texts of the command. A detailed
-description is still missing.
+This will only work on OCP compliant devices supporting this feature.
+Results for any other device are undefined.
+
+On success it returns 0, error code otherwise.
 
 OPTIONS
 -------
--t <num>::
---active_bucket_timer_threshold=<num>::
-	This is the value that loads the Active Bucket Timer Threshold.
+-t <value>::
+--active_bucket_timer_threshold=<value>::
+	Active Bucket Timer Threshold, in 5 minute units. Defaults to 7E0h.
 
--a <num>::
---active_threshold_a=<num>::
-	This is the value that loads into the Active Threshold A.
+-a <value>::
+--active_threshold_a=<value>::
+-b <value>::
+--active_threshold_b=<value>::
+-c <value>::
+--active_threshold_c=<value>::
+-d <value>::
+--active_threshold_d=<value>::
+	Active Threshold A to D, in 5 ms increments starting at 5 ms: a
+	value of N selects (N + 1) * 5 ms, so 00h is 5 ms and FFh is
+	1.280 s. Defaults to 05h, 13h, 1Eh and 2Eh (30, 100, 155 and
+	235 ms). The thresholds must satisfy A < B < C < D; the device
+	rejects any other combination with Invalid Field in Command.
 
--b <num>::
---active_threshold_b=<num>::
-	This is the value that loads into the Active Threshold B.
+-f <value>::
+--active_latency_config=<value>::
+	Active Latency Configuration. Defaults to 0FFFh.
 
--c <num>::
---active_threshold_c=<num>::
-	This is the value that loads into the Active Threshold C.
+-w <value>::
+--active_latency_minimum_window=<value>::
+	Active Latency Minimum Window, in 100 ms units. Defaults to 0Ah.
 
--d <num>::
---active_threshold_d=<num>::
-	This is the value that loads into the Active Threshold D.
+-r <value>::
+--debug_log_trigger_enable=<value>::
+	Debug Log Trigger Enable: the bucket and counter combinations that
+	trigger a Latency Monitor Debug log. Defaults to 0.
 
--f <num>::
---active_latency_config=<num>::
-	This is the value that loads into the Active Latency Configuration.
+-l <value>::
+--discard_debug_log=<value>::
+	Discard Debug Log. Defaults to 0.
++
+[]
+|==================
+|Value|Description
+|0|Keep the debug log and load every field
+|1|Discard the debug log and load every field
+|2|Discard the debug log only; every other field is ignored
+|==================
 
--w <num>::
---active_latency_minimum_window=<num>::
-	This is the value that loads into the Active Latency Minimum Window.
+-e <value>::
+--latency_monitor_feature_enable=<value>::
+	Latency Monitor Feature Enable: 1 enables the feature, 0 disables it.
+	Defaults to 1.
 
--r <num>::
---debug_log_trigger_enable=<num>::
-	This is the value that loads into the Debug Log Trigger Enable.
+-p <0|1>::
+--part_human_readable_config=<0|1>::
+	Part Human Readable Configuration (OCP 2.8). 1 makes the Latency
+	Monitor Debug Telemetry log page (CAh) partly human readable, in the
+	telemetry log format. The device loads it into the Latency Monitor
+	Debug Part Human Readable Enable of the Latency Monitor log page (C3h)
+	if the Device Capabilities log page (C4h) reports support for it, and
+	ignores it otherwise; the command warns when it does not. Defaults to
+	0.
 
--l <num>::
---discard_debug_log=<num>::
-	Discard Debug Log.
-
--e <num>::
---latency_monitor_feature_enable=<num>::
-	Latency Monitor Feature Enable.
+-F <0|1>::
+--full_human_readable_config=<0|1>::
+	Full Human Readable Configuration (OCP 2.8). As
+	--part_human_readable_config, for a fully human readable Latency
+	Monitor Debug Telemetry log page. The two cannot both be 1. Defaults
+	to 0.
 
 include::global-options.txt[]
 
 EXAMPLES
 --------
-No examples provided yet.
+* Enables the Latency Monitor feature with its default settings.
++
+------------
+# nvme ocp set-latency-monitor-feature /dev/nvme0
+------------
+
+* Enables it with a fully human readable Latency Monitor Debug log page.
++
+------------
+# nvme ocp set-latency-monitor-feature /dev/nvme0 -F 1
+------------
 
 NVME
 ----
-Part of the nvme-user suite
+Part of the nvme-user suite.
