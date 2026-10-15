@@ -72,8 +72,19 @@ struct __packed feature_latency_monitor {
 	__le16 debug_log_trigger_enable;
 	__u8 discard_debug_log;
 	__u8 latency_monitor_feature_enable;
-	__u8 reserved[4083];
+	__u8 lm_config_extended;
+	__u8 reserved[4082];
 };
+
+_Static_assert(sizeof(struct feature_latency_monitor) == 4096,
+	"feature_latency_monitor is not 4096 bytes");
+_Static_assert(offsetof(struct feature_latency_monitor,
+			lm_config_extended) == 13,
+	"lm_config_extended is not at byte 13");
+
+/* Latency Monitoring Configuration Extended (LMDS-12) */
+#define C5_LMCONFIGE_FHRC	(1 << 0)
+#define C5_LMCONFIGE_PHRC	(1 << 1)
 
 struct erri_entry {
 	__u8 flags;
@@ -279,6 +290,28 @@ static int ocp_latency_monitor_log(int argc, char **argv,
 	return ret;
 }
 
+static int ocp_dclp15_support(struct libnvme_transport_handle *hdl, bool uuid,
+			      __u16 *bits);
+
+/*
+ * LMDS-12: the device ignores PHRC or FHRC unless DCLP-15 reports the
+ * matching LMDPHRS or LMDFHRS bit, so warn rather than refuse.
+ */
+static void ocp_check_lmconfige(struct libnvme_transport_handle *hdl,
+				__u8 lmconfige)
+{
+	__u16 dclp15;
+
+	if (ocp_dclp15_support(hdl, true, &dclp15))
+		return;
+	if ((lmconfige & C5_LMCONFIGE_PHRC) && !(dclp15 & C4_DCLP15_LMDPHRS))
+		fprintf(stderr,
+			"WARNING: the device does not support Latency Monitor Debug Part Human Readable and ignores part_human_readable_config\n");
+	if ((lmconfige & C5_LMCONFIGE_FHRC) && !(dclp15 & C4_DCLP15_LMDFHRS))
+		fprintf(stderr,
+			"WARNING: the device does not support Latency Monitor Debug Full Human Readable and ignores full_human_readable_config\n");
+}
+
 int ocp_set_latency_monitor_feature(int argc, char **argv, struct command *acmd, struct plugin *plugin)
 {
 	int err = -1;
@@ -289,6 +322,7 @@ int ocp_set_latency_monitor_feature(int argc, char **argv, struct command *acmd,
 	__u32  nsid = NVME_NSID_ALL;
 	struct nvme_id_ctrl ctrl;
 	struct libnvme_passthru_cmd cmd;
+	__u8 lmconfige;
 
 	const char *desc = "Set Latency Monitor feature.";
 	const char *active_bucket_timer_threshold = "This is the value that loads the Active Bucket Timer Threshold.";
@@ -301,6 +335,8 @@ int ocp_set_latency_monitor_feature(int argc, char **argv, struct command *acmd,
 	const char *debug_log_trigger_enable = "This is the value that loads into the Debug Log Trigger Enable.";
 	const char *discard_debug_log = "Discard Debug Log.";
 	const char *latency_monitor_feature_enable = "Latency Monitor Feature Enable.";
+	const char *part_hr = "1 makes the Latency Monitor Debug log (CAh) part human readable.";
+	const char *full_hr = "1 makes the Latency Monitor Debug log (CAh) fully human readable.";
 
 	struct config {
 		__u16 active_bucket_timer_threshold;
@@ -313,6 +349,8 @@ int ocp_set_latency_monitor_feature(int argc, char **argv, struct command *acmd,
 		__u16 debug_log_trigger_enable;
 		__u8 discard_debug_log;
 		__u8 latency_monitor_feature_enable;
+		__u8 part_hr;
+		__u8 full_hr;
 	};
 
 	struct config cfg = {
@@ -326,6 +364,8 @@ int ocp_set_latency_monitor_feature(int argc, char **argv, struct command *acmd,
 		.debug_log_trigger_enable = 0,
 		.discard_debug_log = 0,
 		.latency_monitor_feature_enable = 0x1,
+		.part_hr = 0,
+		.full_hr = 0,
 	};
 
 	OPT_ARGS(opts) = {
@@ -353,12 +393,28 @@ int ocp_set_latency_monitor_feature(int argc, char **argv, struct command *acmd,
 		OPT_BYTE("latency_monitor_feature_enable", 'e',
 			 &cfg.latency_monitor_feature_enable,
 			 latency_monitor_feature_enable),
+		OPT_BYTE("part_human_readable_config", 'p', &cfg.part_hr,
+			 part_hr),
+		OPT_BYTE("full_human_readable_config", 'F', &cfg.full_hr,
+			 full_hr),
 		OPT_END()
 	};
 
 	err = parse_and_open(&ctx, &hdl, argc, argv, desc, opts);
 	if (err)
 		return err;
+
+	if (cfg.part_hr > 1 || cfg.full_hr > 1) {
+		nvme_show_error("part_human_readable_config and full_human_readable_config must be 0 or 1");
+		return -EINVAL;
+	}
+	/* LMDATA-1: the device shall not set both LMDPHRE and LMDFHRE. */
+	if (cfg.part_hr && cfg.full_hr) {
+		nvme_show_error("part_human_readable_config and full_human_readable_config cannot both be 1");
+		return -EINVAL;
+	}
+	lmconfige = (cfg.part_hr ? C5_LMCONFIGE_PHRC : 0) |
+		    (cfg.full_hr ? C5_LMCONFIGE_FHRC : 0);
 
 	if (libnvme_transport_handle_is_ns(hdl)) {
 		err = libnvme_get_nsid(hdl, &nsid);
@@ -383,6 +439,10 @@ int ocp_set_latency_monitor_feature(int argc, char **argv, struct command *acmd,
 	buf.debug_log_trigger_enable = cpu_to_le16(cfg.debug_log_trigger_enable);
 	buf.discard_debug_log = cfg.discard_debug_log;
 	buf.latency_monitor_feature_enable = cfg.latency_monitor_feature_enable;
+	buf.lm_config_extended = lmconfige;
+
+	if (lmconfige)
+		ocp_check_lmconfige(hdl, lmconfige);
 
 	err = nvme_set_features(hdl, 0, OCP_FID_LM, 1, 0, 0, 0, 0, 0, (void *)&buf,
 			sizeof(struct feature_latency_monitor), &result);
@@ -402,6 +462,7 @@ int ocp_set_latency_monitor_feature(int argc, char **argv, struct command *acmd,
 		       le16_to_cpu(buf.debug_log_trigger_enable));
 		printf("discard debug log: 0x%x\n", buf.discard_debug_log);
 		printf("latency monitor feature enable: 0x%x\n", buf.latency_monitor_feature_enable);
+		printf("latency monitor configuration extended: 0x%x\n", buf.lm_config_extended);
 	}
 
 	return err;
