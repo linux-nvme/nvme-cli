@@ -122,6 +122,21 @@ const char *ocp_c4_fips_140_status(__u16 fips_140_validation)
 	}
 }
 
+void ocp_c4_injectable_events_str(const struct ocp_device_capabilities_log_page *log_data,
+				  char *buf, size_t len)
+{
+	const __u8 *bitmap = log_data->injectable_event_support;
+	int i = C4_INJECTABLE_EVENT_SUPPORT_LEN - 1;
+	size_t off;
+
+	/* Bit 0 is bit 0 of byte 146: print most significant byte first */
+	while (i > 0 && !bitmap[i])
+		i--;
+	off = snprintf(buf, len, "0x");
+	while (i >= 0 && off < len)
+		off += snprintf(buf + off, len - off, "%02x", bitmap[i--]);
+}
+
 void ocp_c9_log(struct telemetry_str_log_format *log_data, __u8 *log_data_buf,
 		size_t total_log_page_size, nvme_print_flags_t flags)
 {

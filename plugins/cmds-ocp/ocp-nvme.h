@@ -126,21 +126,25 @@ struct __packed ocp_error_recovery_log_page {
 	__u8    log_page_guid[GUID_LEN];                 /* 16 bytes     - 0x1F0 - 0x1FF */
 };
 
+#define C4_INJECTABLE_EVENT_SUPPORT_LEN	128
+
 /**
- * struct ocp_device_capabilities_log_page -	Device Capability Log page
- * @pcie_exp_port:						PCI Express Ports
- * @oob_management_support:				OOB Management Support
- * @wz_cmd_support:						Write Zeroes Command Support
- * @sanitize_cmd_support:				Sanitize Command Support
- * @dsm_cmd_support:					Dataset Management Command Support
- * @wu_cmd_support:						Write Uncorrectable Command Support
- * @fused_operation_support:			Fused Operation Support
- * @min_valid_dssd_pwr_state:			Minimum Valid DSSD Power State
- * @dssd_pwr_state_desc:				DSSD Power State Descriptors
- * @fips_140_validation:				FIPS 140 Validation (version 2 up)
- * @reserved:							Reserved
- * @log_page_version:					Log Page Version
- * @log_page_guid:						Log Page GUID
+ * struct ocp_device_capabilities_log_page - Device Capability Log page
+ * @pcie_exp_port:               PCI Express Ports
+ * @oob_management_support:      OOB Management Support
+ * @wz_cmd_support:              Write Zeroes Command Support
+ * @sanitize_cmd_support:        Sanitize Command Support
+ * @dsm_cmd_support:             Dataset Management Command Support
+ * @wu_cmd_support:              Write Uncorrectable Command Support
+ * @fused_operation_support:     Fused Operation Support
+ * @min_valid_dssd_pwr_state:    Minimum Valid DSSD Power State
+ * @dssd_pwr_state_desc:         DSSD Power State Descriptors
+ * @fips_140_validation:         FIPS 140 Validation (version 2 up)
+ * @injectable_event_support:    Injectable Event Support Bitmap (version 3 up)
+ * @tel_lm_data_format_support:  Telemetry and Latency Monitoring Data Format Support (version 3 up)
+ * @reserved:                    Reserved
+ * @log_page_version:            Log Page Version
+ * @log_page_guid:               Log Page GUID
  */
 struct __packed ocp_device_capabilities_log_page {
 	__le16  pcie_exp_port;
@@ -153,17 +157,28 @@ struct __packed ocp_device_capabilities_log_page {
 	__le16  min_valid_dssd_pwr_state;
 	__u8    dssd_pwr_state_desc[128];
 	__le16  fips_140_validation;
-	__u8    reserved[3932];
+	__u8    injectable_event_support[C4_INJECTABLE_EVENT_SUPPORT_LEN];
+	__le16  tel_lm_data_format_support;
+	__u8    reserved[3802];
 	__le16  log_page_version;
 	__u8    log_page_guid[GUID_LEN];
 };
 
 _Static_assert(sizeof(struct ocp_device_capabilities_log_page) == 4096,
 	"ocp_device_capabilities_log_page is not 4096 bytes");
+_Static_assert(offsetof(struct ocp_device_capabilities_log_page,
+			tel_lm_data_format_support) == 274,
+	"tel_lm_data_format_support is not at byte 274");
 _Static_assert(offsetof(struct ocp_device_capabilities_log_page, log_page_version) == 4078,
 	"log_page_version is not at byte 4078");
 
 #define C4_FIPS_140_STATUS_MASK		0xf
+
+/* Telemetry and Latency Monitoring Data Format Support (DCLP-15) */
+#define C4_DCLP15_TVDPHRSPT		(1 << 0)
+#define C4_DCLP15_TVDFHRSPT		(1 << 1)
+#define C4_DCLP15_LMDPHRS		(1 << 14)
+#define C4_DCLP15_LMDFHRS		(1 << 15)
 
 /*
  * struct tcg_configuration_log - TCG Configuration Log Page Structure

@@ -868,6 +868,28 @@ static void json_c4_log(struct ocp_device_capabilities_log_page *log_data)
 		json_object_add_value_string(root, "FIPS 140 Validation Status",
 					     ocp_c4_fips_140_status(fips));
 	}
+	if (log_page_version >= 0x3) {
+		char events[C4_INJECTABLE_EVENTS_STR_LEN];
+		__u16 format = le16_to_cpu(log_data->tel_lm_data_format_support);
+
+		ocp_c4_injectable_events_str(log_data, events, sizeof(events));
+		json_object_add_value_string(root, "Injectable Event Support Bitmap", events);
+		json_object_add_value_int(root,
+					  "Telemetry and Latency Monitoring Data Format Support",
+					  format);
+		json_object_add_value_string(root, "Latency Monitor Debug Full Human Readable",
+					     format & C4_DCLP15_LMDFHRS ?
+					     "Supported" : "Not Supported");
+		json_object_add_value_string(root, "Latency Monitor Debug Part Human Readable",
+					     format & C4_DCLP15_LMDPHRS ?
+					     "Supported" : "Not Supported");
+		json_object_add_value_string(root, "Telemetry Vendor Data Full Human Readable",
+					     format & C4_DCLP15_TVDFHRSPT ?
+					     "Supported" : "Not Supported");
+		json_object_add_value_string(root, "Telemetry Vendor Data Part Human Readable",
+					     format & C4_DCLP15_TVDPHRSPT ?
+					     "Supported" : "Not Supported");
+	}
 	json_object_add_value_int(root, "Log Page Version", log_page_version);
 
 	memset((void *)guid, 0, 64);

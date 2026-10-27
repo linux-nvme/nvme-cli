@@ -56,6 +56,11 @@ void ocp_c5_log(struct libnvme_transport_handle *hdl, struct unsupported_require
 void ocp_c1_log(struct ocp_error_recovery_log_page *log_data, nvme_print_flags_t flags);
 void ocp_c4_log(struct ocp_device_capabilities_log_page *log_data, nvme_print_flags_t flags);
 const char *ocp_c4_fips_140_status(__u16 fips_140_validation);
+
+/* "0x" and two digits per byte of the bitmap, plus the NUL */
+#define C4_INJECTABLE_EVENTS_STR_LEN	(2 + 2 * C4_INJECTABLE_EVENT_SUPPORT_LEN + 1)
+void ocp_c4_injectable_events_str(const struct ocp_device_capabilities_log_page *log_data,
+				  char *buf, size_t len);
 void ocp_c9_log(struct telemetry_str_log_format *log_data, __u8 *log_data_buf,
 		size_t total_log_page_size, nvme_print_flags_t flags);
 void ocp_c7_log(struct libnvme_transport_handle *hdl, struct tcg_configuration_log *log_data,
