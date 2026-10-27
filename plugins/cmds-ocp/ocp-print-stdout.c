@@ -494,6 +494,23 @@ static void stdout_c4_log(struct ocp_device_capabilities_log_page *log_data)
 		printf("    FIPS 140 Validation Status			: %s\n",
 		       ocp_c4_fips_140_status(fips));
 	}
+	if (log_page_version >= 0x3) {
+		char events[C4_INJECTABLE_EVENTS_STR_LEN];
+		__u16 format = le16_to_cpu(log_data->tel_lm_data_format_support);
+
+		ocp_c4_injectable_events_str(log_data, events, sizeof(events));
+		printf("  Injectable Event Support Bitmap			: %s\n", events);
+		printf("  Telemetry and Latency Monitoring Data Format Support : 0x%x\n",
+		       format);
+		printf("    Latency Monitor Debug Full Human Readable	: %s\n",
+		       format & C4_DCLP15_LMDFHRS ? "Supported" : "Not Supported");
+		printf("    Latency Monitor Debug Part Human Readable	: %s\n",
+		       format & C4_DCLP15_LMDPHRS ? "Supported" : "Not Supported");
+		printf("    Telemetry Vendor Data Full Human Readable	: %s\n",
+		       format & C4_DCLP15_TVDFHRSPT ? "Supported" : "Not Supported");
+		printf("    Telemetry Vendor Data Part Human Readable	: %s\n",
+		       format & C4_DCLP15_TVDPHRSPT ? "Supported" : "Not Supported");
+	}
 	printf("  Log Page Version						: 0x%x\n",
 	       log_page_version);
 	printf("  Log page GUID							: 0x");

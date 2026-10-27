@@ -15,7 +15,10 @@ DESCRIPTION
 For the NVMe device given, retrieves OCP Device Capability Log Page
 
 Fields are decoded as the page's Log Page Version defines them: FIPS 140
-Validation and its status from version 2 (OCP 2.7).
+Validation and its status from version 2 (OCP 2.7), and the Injectable
+Event Support Bitmap and Telemetry and Latency Monitoring Data Format
+Support from version 3 (OCP 2.8). The bitmap is printed as one hexadecimal
+number, bit 0 being the CPU/Controller Hang event.
 
 The <device> parameter is mandatory and may be either the NVMe character
 device (ex: /dev/nvme0) or block device (ex: /dev/nvme0n1).
