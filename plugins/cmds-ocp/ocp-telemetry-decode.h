@@ -99,8 +99,9 @@ static const char * const telemetry_mctp_transport_protocol_str[] = {
  * Telemetry Data Structures
  *****************************************************************************/
 enum TELEMETRY_TYPE {
-	TELEMETRY_TYPE_HOST       = 7,
-	TELEMETRY_TYPE_CONTROLLER = 8,
+	TELEMETRY_TYPE_HOST       = NVME_LOG_LID_TELEMETRY_HOST,
+	TELEMETRY_TYPE_CONTROLLER = NVME_LOG_LID_TELEMETRY_CTRL,
+	TELEMETRY_TYPE_LM_DEBUG   = OCP_LID_LMLOG_DEBUG,
 };
 
 #define DATA_SIZE_12   12
@@ -632,6 +633,8 @@ _Static_assert(sizeof(struct nvme_ocp_header_in_da1) == 1536,
 	"nvme_ocp_header_in_da1 is not 1536 bytes");
 _Static_assert(offsetof(struct nvme_ocp_header_in_da1, telemetry_log_info) == 34,
 	"telemetry_log_info is not at byte 34");
+_Static_assert(offsetof(struct nvme_ocp_header_in_da1, log_address) == 35,
+	"log_address is not at byte 35");
 _Static_assert(offsetof(struct nvme_ocp_header_in_da1, serial_number) == 68,
 	"serial_number is not at byte 68");
 _Static_assert(offsetof(struct nvme_ocp_header_in_da1, da_statistic) == 96,

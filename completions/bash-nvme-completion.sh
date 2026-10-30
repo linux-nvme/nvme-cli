@@ -3804,7 +3804,7 @@ plugin_ocp_opts () {
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
 			               "--output-format-version" "1 2" \
-			               "--telemetry-type -t" "host controller host0 host1" \
+			               "--telemetry-type -t" "host controller latency-monitor host0 host1" \
 			               "--timeout" "infinite -1"
 			_nvme_opt_files "--output-file -f" "--string-log -s" "--telemetry-log -l"
 			;;

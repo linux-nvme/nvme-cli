@@ -519,7 +519,9 @@ int get_telemetry_das_offset_and_size(
 		return -1;
 	}
 
-	if (ptelemetry_common_header->log_id == NVME_LOG_LID_TELEMETRY_HOST)
+	/* LMDLOG-1: the LMD log page uses the Host-Initiated header format. */
+	if (ptelemetry_common_header->log_id == NVME_LOG_LID_TELEMETRY_HOST ||
+	    ptelemetry_common_header->log_id == OCP_LID_LMLOG_DEBUG)
 		ptelemetry_das_offset->header_size =
 		sizeof(struct nvme_ocp_telemetry_host_initiated_header);
 	else if (ptelemetry_common_header->log_id == NVME_LOG_LID_TELEMETRY_CTRL)
@@ -2297,6 +2299,50 @@ static bool telemetry_vendor_data_decodable(const struct ocp_telemetry_logs *log
 	}
 }
 
+/*
+ * The Latency Monitor Debug log page (CAh) sets these header fields to
+ * fixed values (LMDLOG-4, TELDF-6, TELDF-7, TELDF-73). A log that differs
+ * is still decoded.
+ */
+static void check_lm_debug_header(const struct ocp_telemetry_logs *logs,
+				  struct nvme_ocp_telemetry_offsets *poffsets)
+{
+	struct nvme_ocp_telemetry_host_initiated_header *hdr =
+		(void *)logs->telemetry;
+	struct nvme_ocp_header_in_da1 *pda1_header;
+	const __u8 *rid = (const __u8 *)&hdr->reason_id;
+	size_t i;
+
+	if (hdr->host_initiated_scope != 0x01)
+		fprintf(stderr, "WARNING: Latency Monitor Debug log: Telemetry "
+			"Host-Initiated Scope is %02Xh, not 01h.\n",
+			hdr->host_initiated_scope);
+	if (hdr->host_initiated_data_available ||
+	    hdr->ctrl_initiated_gen_number)
+		fprintf(stderr, "WARNING: Latency Monitor Debug log: Telemetry "
+			"Controller-Initiated Data Available or Generation Number "
+			"is not cleared.\n");
+	for (i = 0; i < sizeof(hdr->reason_id) && !rid[i]; i++)
+		;
+	if (i < sizeof(hdr->reason_id))
+		fprintf(stderr, "WARNING: Latency Monitor Debug log: Reason "
+			"Identifier is not cleared.\n");
+
+	if (!telemetry_da1_header_present(poffsets))
+		return;
+
+	pda1_header = (struct nvme_ocp_header_in_da1 *)
+		(logs->telemetry + poffsets->da_start[0]);
+	if (pda1_header->log_address != OCP_LID_LMLOG_DEBUG)
+		fprintf(stderr, "WARNING: Latency Monitor Debug log: Log Address "
+			"is %02Xh, not CAh.\n", pda1_header->log_address);
+	if (pda1_header->num_telemetry_profiles_supported != 0xFF ||
+	    pda1_header->telemetry_profile_selected != 0xFF)
+		fprintf(stderr, "WARNING: Latency Monitor Debug log: Number "
+			"Telemetry Profiles Supported and Telemetry Profile "
+			"Selected are not FFh.\n");
+}
+
 int print_ocp_telemetry_normal(const struct ocp_telemetry_logs *logs,
 			       struct ocp_telemetry_parse_options *options)
 {
@@ -2341,6 +2387,8 @@ int print_ocp_telemetry_normal(const struct ocp_telemetry_logs *logs,
 
 	get_telemetry_das_offset_and_size(ptelemetry_common_header, logs->telemetry_size,
 					  &offsets);
+	if (ptelemetry_common_header->log_id == OCP_LID_LMLOG_DEBUG)
+		check_lm_debug_header(logs, &offsets);
 
 	__u8 *pda1_header_offset = logs->telemetry +
 		offsets.da_start[0];//512
@@ -2427,6 +2475,8 @@ int print_ocp_telemetry_json(const struct ocp_telemetry_logs *logs,
 
 	get_telemetry_das_offset_and_size(ptelemetry_common_header, logs->telemetry_size,
 					  &offsets);
+	if (ptelemetry_common_header->log_id == OCP_LID_LMLOG_DEBUG)
+		check_lm_debug_header(logs, &offsets);
 
 	//"Telemetry Host-Initiated Data Block 1"
 	__u8 *pda1_header_offset = logs->telemetry + offsets.da_start[0];//512

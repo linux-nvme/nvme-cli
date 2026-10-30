@@ -20,6 +20,8 @@ Tests in this module verify:
     of Data Areas 3 and 4 when Telemetry Log Info marks them fully human
     readable.
   * --print-only prints the same text report to stdout, writing no file.
+  * A Latency Monitor Debug log page (-t latency-monitor) decodes, its
+    header and its Data Area 1 and 2 statistics and event FIFOs.
   * -o json is rejected without writing a report.
 
 Runs nowhere but Linux: libmock_nvme.so is an LD_PRELOAD shim.
@@ -30,12 +32,14 @@ import os
 
 from tests.cli.cmds_ocp.ocp_internal_log_mock_test import (EVENTS_DA1,
                                                            EVENTS_DA2,
+                                                           lm_debug_log,
                                                            string_log,
                                                            telemetry_log)
 from tests.cli.nvme_mock import main
 from tests.cli.cmds_ocp.ocp_mock_test import (MODES, STR_DA_STATS,
                                          OCPInternalLogTestBase,
-                                         parse_text_report, text_records)
+                                         parse_text_report, text_fields,
+                                         text_records)
 from tests.e2e.plugins.cmds_ocp import ocp_telemetry_layout as layout
 
 
@@ -103,6 +107,14 @@ class TestInternalLogWithoutJson(OCPInternalLogTestBase):
             '--string-log', self.write_file('string.bin', string_log())))
         self.assertEqual(parse_text_report(result.stdout), saved)
         self.assertEqual(os.listdir(self.out_dir), [])
+
+    def test_latency_monitor_debug_log(self):
+        report, _ = self.decode_default('-t', 'latency-monitor', '-a', '2',
+                                        telemetry=lm_debug_log())
+        header = text_fields(self.section(report, 'Log Page Header'))
+        self.assertEqual(header['LogIdentifier'], '0xca')
+        self.assert_data_area(report, 1, '0x22', 1)
+        self.assert_data_area(report, 2, '0x23', 2)
 
     def test_json_is_rejected(self):
         result = self.run_internal_log('-o', 'json',

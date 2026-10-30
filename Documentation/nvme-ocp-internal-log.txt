@@ -67,12 +67,16 @@ OPTIONS
 
 -t <type>::
 --telemetry-type=<type>::
-	Set the telemetry type to 'host' or 'controller'. With --telemetry-log,
-	the type is detected from the Log Identifier of the provided log, and
-	--telemetry-type is not required. Otherwise, if this option is not
-	specified, the default value is 'host'. 'host0' and 'host1' are
-	deprecated and will be removed in the next major version;
+	Set the telemetry type to 'host', 'controller' or 'latency-monitor'.
+	With --telemetry-log, the type is detected from the Log Identifier of
+	the provided log, and --telemetry-type is not required. Otherwise, if
+	this option is not specified, the default value is 'host'. 'host0' and
+	'host1' are deprecated and will be removed in the next major version;
 	use 'host' with --host-generate=0 in place of 'host0'.
++
+'latency-monitor' retrieves the Latency Monitor Debug Telemetry log (CAh).
+It is retrieved only when the Latency Monitor log (C3h) reports it partly
+or fully human readable; see nvme-ocp-set-latency-monitor-feature(1).
 
 -g <gen>::
 --host-generate=<gen>::
@@ -80,13 +84,15 @@ OPTIONS
 	data representing the internal state of the controller at the time the
 	associated Get Log Page command is processed. If set to 0, the controller
 	shall not update this data before reading the log. Ignored with
-	--telemetry-type=controller. If this option is not specified, the default
-	value is 1.
+	--telemetry-type=controller or latency-monitor. If this option is not
+	specified, the default value is 1.
 
 -n::
 --no-uuid::
 	Do not try to automatically detect UUID index when retrieving the OCP
-	String Log from <device> (default UUID index to 0).
+	logs (the String Log, and for latency-monitor the Latency Monitor and
+	Latency Monitor Debug Telemetry logs) from <device> (default UUID index
+	to 0).
 
 --print-only::
 	Print the decoded report to stdout and save no files: neither the
@@ -136,6 +142,15 @@ Decode data-areas 1 and 2, and output in json format.
 # nvme ocp internal-log /dev/nvme0 --telemetry-log=host_telemetry.bin
  --output-format=json --output-file=output_file.json --data-area=2
 ---------------------------------------------------------------------
+
+* Retrieve the OCP String Log and the Latency Monitor Debug Telemetry Log
+from device. Decode data-areas 1 and 2 and output to the default
+./telemetry-log.json.
++
+--------------------------------------------------------------------
+# nvme ocp internal-log /dev/nvme0 --telemetry-type=latency-monitor
+ --data-area=2
+--------------------------------------------------------------------
 
 * Reads in both OCP String Log and Telemetry Host-Initiated Log locally.
 Decode data-areas 1 and 2, and output in normal text format.

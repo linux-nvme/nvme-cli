@@ -31,7 +31,8 @@ are defined depends on the Log Page Version:
 |==================
 
 From version 6, bits 3 and 4 tell whether the Latency Monitor Debug
-Telemetry log page (CAh) is human readable. Both are cleared by default.
+Telemetry log page (CAh) is human readable. Both are cleared by default
+and are set with nvme-ocp-set-latency-monitor-feature(1).
 
 The <device> parameter is mandatory and may be either the NVMe character
 device (ex: /dev/nvme0) or block device (ex: /dev/nvme0n1).
