@@ -198,9 +198,34 @@ static const char *save = "Specifies that the controller shall save the attribut
 static const char *enable_ieee1667_silo = "enable IEEE1667 silo";
 static const char *raw_use = "use binary output";
 
-static int get_c3_log_page(struct libnvme_transport_handle *hdl, char *format, bool uuid)
+/* Read the C3h log into @data and check its GUID. */
+static int ocp_read_c3_log(struct libnvme_transport_handle *hdl, __u8 *data,
+			   bool uuid)
 {
 	struct ssd_latency_monitor_log *log_data;
+	int ret;
+
+	ret = ocp_get_log_simple(hdl, OCP_LID_LMLOG, C3_LATENCY_MON_LOG_BUF_LEN,
+				 data, uuid);
+	if (ret) {
+		if (ret > 0)
+			nvme_show_status(ret);
+		nvme_show_error("ERROR : OCP : Unable to read C3 data from buffer");
+		return ret;
+	}
+
+	log_data = (struct ssd_latency_monitor_log *)data;
+	if (memcmp(lat_mon_guid, log_data->log_page_guid, GUID_LEN)) {
+		ocp_show_guid_error("C3", lat_mon_guid,
+				    log_data->log_page_guid);
+		return -1;
+	}
+
+	return 0;
+}
+
+static int get_c3_log_page(struct libnvme_transport_handle *hdl, char *format, bool uuid)
+{
 	nvme_print_flags_t fmt;
 	int ret;
 	__u8 *data;
@@ -217,25 +242,10 @@ static int get_c3_log_page(struct libnvme_transport_handle *hdl, char *format, b
 		return -1;
 	}
 
-	ret = ocp_get_log_simple(hdl, OCP_LID_LMLOG, C3_LATENCY_MON_LOG_BUF_LEN, data, uuid);
+	ret = ocp_read_c3_log(hdl, data, uuid);
+	if (!ret)
+		ocp_c3_log(hdl, (struct ssd_latency_monitor_log *)data, fmt);
 
-	if (!ret) {
-		log_data = (struct ssd_latency_monitor_log *)data;
-
-		if (memcmp(lat_mon_guid, log_data->log_page_guid, GUID_LEN)) {
-			ocp_show_guid_error("C3", lat_mon_guid,
-					    log_data->log_page_guid);
-			ret = -1;
-			goto out;
-		}
-		ocp_c3_log(hdl, log_data, fmt);
-	} else {
-		if (ret > 0)
-			nvme_show_status(ret);
-		nvme_show_error("ERROR : OCP : Unable to read C3 data from buffer");
-	}
-
-out:
 	libnvme_free(data);
 	return ret;
 }
@@ -602,6 +612,26 @@ static int eol_plp_failure_mode(int argc, char **argv, struct command *acmd,
 ///////////////////////////////////////////////////////////////////////////////
 /// Telemetry Log
 
+/* Set up a read of @len bytes at @offset of the @tele_type log page. */
+static int init_telemetry_log_cmd(struct libnvme_passthru_cmd *cmd,
+				  int tele_type, __u64 offset, void *buf,
+				  __u32 len)
+{
+	switch (tele_type) {
+	case TELEMETRY_TYPE_HOST:
+		nvme_init_get_log_telemetry_host(cmd, offset, buf, len);
+		break;
+	case TELEMETRY_TYPE_CONTROLLER:
+		nvme_init_get_log_telemetry_ctrl(cmd, offset, buf, len);
+		break;
+	default:
+		nvme_show_error("Unknown telemetry type %d", tele_type);
+		return -EINVAL;
+	}
+
+	return 0;
+}
+
 /*
  * Read the telemetry header and the data areas up to @tele_area into one
  * buffer, which is handed to the caller in @log_out. With @output_file,
@@ -644,13 +674,12 @@ static int get_telemetry_log_page_data(struct libnvme_transport_handle *hdl,
 		}
 	}
 
-	if (tele_type == TELEMETRY_TYPE_HOST) {
-		if (create)
-			nvme_init_get_log_create_telemetry_host(&cmd, hdr);
-		else
-			nvme_init_get_log_telemetry_host(&cmd, 0, hdr, bs);
+	if (tele_type == TELEMETRY_TYPE_HOST && create) {
+		nvme_init_get_log_create_telemetry_host(&cmd, hdr);
 	} else {
-		nvme_init_get_log_telemetry_ctrl(&cmd, 0, hdr, bs);
+		err = init_telemetry_log_cmd(&cmd, tele_type, 0, hdr, bs);
+		if (err)
+			return err;
 	}
 	err = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (err < 0) {
@@ -716,10 +745,9 @@ static int get_telemetry_log_page_data(struct libnvme_transport_handle *hdl,
 		 * nvme_get_log_telemetry methods read the log in the largest
 		 * successful chunks, filling the entire specified length.
 		 */
-		if (tele_type == TELEMETRY_TYPE_HOST)
-			nvme_init_get_log_telemetry_host(&cmd, offset, buf, len);
-		else
-			nvme_init_get_log_telemetry_ctrl(&cmd, offset, buf, len);
+		err = init_telemetry_log_cmd(&cmd, tele_type, offset, buf, len);
+		if (err)
+			return err;
 		err = libnvme_get_log_dynamic_chunk(hdl, &cmd, false, len);
 		if (err < 0) {
 			nvme_show_error("Failed to fetch the log from drive.");
