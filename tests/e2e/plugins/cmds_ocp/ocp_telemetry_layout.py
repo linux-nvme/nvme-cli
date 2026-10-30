@@ -39,6 +39,7 @@ BLOCK_SIZE = 512
 LID_TELEMETRY_HOST = 0x07
 LID_TELEMETRY_CTRL = 0x08
 LID_STRING_LOG = 0xC9
+LID_LM_DEBUG = 0xCA
 
 # Telemetry log header (NVMe base specification).
 HEADER_SIZE = 512

@@ -7116,7 +7116,7 @@ _nvme () {
 				(internal-log)
 					_nvme_opt_vals "--output-format -o" "normal json binary" \
 					               "--output-format-version" "1 2" \
-					               "--telemetry-type -t" "host controller host0 host1" \
+					               "--telemetry-type -t" "host controller latency-monitor host0 host1" \
 					               "--timeout" "infinite -1" && return
 					_nvme_opt_files "--output-file -f" \
 					                "--string-log -s" \
@@ -7144,7 +7144,7 @@ _nvme () {
 						-s':alias for --string-log'
 						--telemetry-log=':Telemetry log binary; '\''host.bin'\'' or '\''controller.bin'\'''
 						-l':alias for --telemetry-log'
-						--telemetry-type=':Telemetry Type; '\''host'\'' or '\''controller'\'' ('\''host0'\'' and '\''host1'\'' are deprecated); determined from the log when --telemetry-log is given'
+						--telemetry-type=':Telemetry Type; '\''host'\'', '\''controller'\'' or '\''latency-monitor'\'' ('\''host0'\'' and '\''host1'\'' are deprecated); determined from the log when --telemetry-log is given'
 						-t':alias for --telemetry-type'
 						--timeout=':timeout value, in milliseconds'
 						--verbose':Increase output verbosity'

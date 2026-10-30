@@ -5,8 +5,8 @@
 # Copyright (c) 2026 Micron Technology, Inc.
 #
 # Authors: Broc Going <bgoing@micron.com>
-"""Tests for "nvme ocp internal-log -t host|controller" against a mocked
-controller.
+"""Tests for "nvme ocp internal-log -t host|controller|latency-monitor"
+against a mocked controller.
 
 Without -l and -s, internal-log reads the telemetry log and the C9h
 Telemetry String Log from the drive, saves both, and decodes them; with
@@ -65,6 +65,12 @@ Tests in this module verify:
     and FIFOs, Data Areas 1 and 2 decoding the same as under -a 2, and
     statistics outside Data Area 3, or in a Data Area 3 the log does not
     hold, being rejected.
+  * The Latency Monitor Debug log page (CAh): read only when the C3h log
+    page enables its human readable format (LMDLOG-1), from LID CAh with
+    the OCP UUID index; a log file with LID CAh decoded as one, a -t
+    naming another type refused; decoded with the Host-Initiated header
+    layout and its data areas as a host log's; and the header values
+    LMDLOG-4, TELDF-6, TELDF-7 and TELDF-73 fix checked.
 
 Runs nowhere but Linux: libmock_nvme.so is an LD_PRELOAD shim.
 
@@ -85,6 +91,7 @@ from tests.cli.cmds_ocp.ocp_mock_test import (MODES, STR_DA_EVENT_FIFO_INFO,
                                          OCPInternalLogTestBase, pack_id_ctrl,
                                          parse_text_report, text_fields,
                                          text_records)
+from tests.e2e.plugins.cmds_ocp import ocp_c3_layout as c3
 from tests.e2e.plugins.cmds_ocp import ocp_telemetry_layout as layout
 
 # Get Log Page Log Specific Parameter for the host-initiated log.
@@ -112,6 +119,18 @@ def telemetry_log(lid=layout.LID_TELEMETRY_HOST, **kwargs):
     kwargs.setdefault('da1_stats', [layout.statistic(0x22, bytes(8))])
     kwargs.setdefault('da2_stats', [layout.statistic(0x23, bytes(8))])
     return layout.pack_telemetry(lid=lid, **kwargs)
+
+
+def lm_debug_log(overlay=None, **kwargs):
+    """A Latency Monitor Debug log page with the header values LMDLOG-4,
+    TELDF-6, TELDF-7 and TELDF-73 give it, then @overlay."""
+    fixed = {
+        layout.HDR_BYTE_380: b'\x01',
+        layout.DA1_START + layout.DA1_PROFILES_SUPPORTED: b'\xff\xff',
+        layout.DA1_START + layout.DA1_LOG_ADDRESS: bytes([layout.LID_LM_DEBUG]),
+    }
+    return telemetry_log(lid=layout.LID_LM_DEBUG,
+                         overlay={**fixed, **(overlay or {})}, **kwargs)
 
 
 def string_log():
@@ -1483,7 +1502,8 @@ class TestInternalLogOptions(OCPInternalLogTestBase):
     def test_invalid_telemetry_type_is_rejected(self):
         result = self._invalid_option('-t', 'bogus')
         self.assertIn("invalid value 'bogus' for -t: expected one of: host, "
-                      "controller, host0, host1", result.stderr)
+                      "controller, latency-monitor, host0, host1",
+                      result.stderr)
 
     def test_invalid_data_area_exits_nonzero(self):
         self.assertNotEqual(self._invalid_option('-a', '5').returncode, 0)
@@ -1641,6 +1661,178 @@ class TestInternalLogDataAreas3And4(OCPInternalLogTestBase):
                     self.assertIn('Invalid statistics bounds for Data Area 3',
                                   self.decode_fails(cut, self.strings(),
                                                     '-a', value, mode=mode))
+
+
+class TestInternalLogLatencyMonitorDebug(OCPInternalLogTestBase):
+    """-t latency-monitor: the Latency Monitor Debug log page (CAh)."""
+
+    LM_TYPE = ('-t', 'latency-monitor')
+    LM_DEBUG_WARNING = 'WARNING: Latency Monitor Debug log'
+    NOT_HUMAN_READABLE_MSG = ('The Latency Monitor Debug log page (CAh) is '
+                              'not human readable.')
+
+    def setUp(self):
+        super().setUp()
+        self.lmd = lm_debug_log()
+        self.server.logs = {
+            layout.LID_LM_DEBUG: self.lmd,
+            layout.LID_STRING_LOG: string_log(),
+            c3.LID: c3.pack(feature_status=c3.LMDPHRE),
+        }
+
+    def saved(self):
+        with open(f'{self.out_prefix}-lm-debug.bin', 'rb') as f:
+            return f.read()
+
+    def test_fetch_reads_lid_cah_with_the_ocp_uuid_index(self):
+        self.server.uuid_slot = 1
+        self.assertOk(self.run_internal_log(*self.LM_TYPE, '-a', '2'))
+        reads = self.server.log_reads(layout.LID_LM_DEBUG)
+        self.assertEqual((reads[0].lpo, reads[0].data_len),
+                         (0, layout.HEADER_SIZE))
+        offset = layout.HEADER_SIZE
+        for read in reads[1:]:
+            self.assertEqual(read.lpo, offset)
+            offset += read.data_len
+        self.assertEqual(offset, data_area_end(self.lmd, 2))
+        self.assertEqual({r.cdw14 & 0x7F for r in reads}, {2})
+        self.assertEqual({(r.nsid, r.lsp) for r in reads}, {(NSID_ALL, 0)})
+        self.assertEqual(self.saved(), self.lmd[:data_area_end(self.lmd, 2)])
+        self.assertEqual(self.server.log_reads(layout.LID_TELEMETRY_HOST), [])
+        self.assertEqual(self.server.log_reads(layout.LID_TELEMETRY_CTRL), [])
+
+    def test_no_uuid_reads_with_uuid_index_0(self):
+        self.server.uuid_slot = 1
+        self.assertOk(self.run_internal_log(*self.LM_TYPE, '--no-uuid'))
+        for lid in (c3.LID, layout.LID_LM_DEBUG, layout.LID_STRING_LOG):
+            with self.subTest(lid=hex(lid)):
+                reads = self.server.log_reads(lid)
+                self.assertTrue(reads)
+                self.assertEqual({r.cdw14 & 0x7F for r in reads}, {0})
+
+    def test_each_human_readable_enable_allows_the_fetch(self):
+        for status in (c3.LMDPHRE, c3.LMDFHRE):
+            with self.subTest(feature_status=hex(status)):
+                self.server.logs[c3.LID] = c3.pack(feature_status=status)
+                self.assertOk(self.run_internal_log(*self.LM_TYPE))
+                self.assertTrue(self.server.log_reads(layout.LID_LM_DEBUG))
+
+    def test_fetch_is_refused_unless_c3h_enables_human_readable(self):
+        cases = {
+            'version 6, neither enabled': (
+                c3.pack(feature_status=c3.LMFE | c3.ALCALM1S | c3.AMLS),
+                self.NOT_HUMAN_READABLE_MSG),
+            'version 5 with HITFS': (
+                c3.pack(version=5, feature_status=0x0F),
+                self.NOT_HUMAN_READABLE_MSG),
+            'unknown GUID': (
+                c3.pack(feature_status=c3.LMDPHRE, guid=bytes(16)),
+                'Unknown GUID in C3 Log Page data'),
+            'unreadable': (SC_INVALID_FIELD,
+                           'Could not read the C3h log page'),
+        }
+        for name, (page, message) in cases.items():
+            with self.subTest(name):
+                self.server.logs[c3.LID] = page
+                result = self.run_internal_log(*self.LM_TYPE)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertEqual(self.server.log_reads(layout.LID_LM_DEBUG),
+                                 [])
+
+    @staticmethod
+    def data_area_sections(report):
+        """The statistics and event FIFO sections of a report."""
+        if isinstance(report, dict):
+            return {title: value for title, value in report.items()
+                    if title.startswith('Data Area ')}
+        return [(title, lines) for title, lines in report
+                if title.startswith(('Data Area ', 'EVENT FIFO '))]
+
+    def test_decodes_like_a_host_log(self):
+        """Apart from its header, a Latency Monitor Debug log decodes as
+        the Host-Initiated log with the same data areas does."""
+        for mode in MODES:
+            with self.subTest(mode=mode):
+                lmd = self.decode(self.lmd, string_log(), '-a', '2',
+                                  *self.LM_TYPE, mode=mode)
+                host = self.decode(telemetry_log(), string_log(), '-a', '2',
+                                   mode=mode)
+                self.assertTrue(self.data_area_sections(host))
+                self.assertEqual(self.data_area_sections(lmd),
+                                 self.data_area_sections(host))
+
+    def test_header_decodes_with_the_host_layout(self):
+        """With or without -t, the type comes from the Log Identifier."""
+        for mode in MODES:
+            for args in (self.LM_TYPE, ()):
+                with self.subTest(mode=mode, args=args):
+                    report, output = self.decode_with_output(
+                        self.lmd, string_log(), *args, mode=mode)
+                    self.assertIn('Extracting Latency Monitor Debug '
+                                  'Telemetry', output)
+                    header = (dict(report['Log Page Header'])
+                              if mode == 'json' else
+                              text_fields(self.section(report,
+                                                       'Log Page Header')))
+                    self.assertEqual(header['LogIdentifier'], '0xca')
+                    self.assertEqual(header['Telemetry Host-Initiated Scope'],
+                                     '0x01')
+                    da1 = (report['Telemetry Host-Initiated Data Block 1']
+                           if mode == 'json' else
+                           text_fields(self.section(
+                               report, 'Telemetry Host-Initiated Data Block 1')))
+                    self.assertEqual(da1['Log Address'], '0xca')
+                    self.assertNotIn(self.LM_DEBUG_WARNING, output)
+
+    def test_data_areas_3_and_4_follow_telemetry_log_info(self):
+        lmd = lm_debug_log(telemetry_log_info=layout.TVDFHR,
+                           da3_stats=[layout.statistic(0x24, bytes(4))])
+        report = self.decode(lmd, string_log(), '-a', '3', *self.LM_TYPE)
+        self.assertIn(STR_DA_STATS.format(3), report)
+        lmd = lm_debug_log(da3_stats=[layout.statistic(0x24, bytes(4))])
+        report = self.decode(lmd, string_log(), '-a', '3', *self.LM_TYPE)
+        self.assertNotIn(STR_DA_STATS.format(3), report)
+
+    def test_fixed_header_values_are_checked(self):
+        da1 = layout.DA1_START
+        cases = {
+            'Host-Initiated Scope': {layout.HDR_BYTE_380: b'\x00'},
+            'Controller-Initiated Data Available': {
+                layout.HDR_BYTE_382: b'\x01'},
+            'Generation Number': {layout.HDR_BYTE_383: b'\x02'},
+            'Reason Identifier': {layout.HDR_REASON_ID + 127: b'\x01'},
+            'Log Address': {da1 + layout.DA1_LOG_ADDRESS: b'\x07'},
+            'Telemetry Profile Selected': {
+                da1 + layout.DA1_PROFILE_SELECTED: b'\x00'},
+        }
+        for field, overlay in cases.items():
+            for mode in MODES:
+                with self.subTest(field=field, mode=mode):
+                    _, output = self.decode_with_output(
+                        lm_debug_log(overlay=overlay), string_log(),
+                        *self.LM_TYPE, mode=mode)
+                    warnings = [line for line in output.splitlines()
+                                if self.LM_DEBUG_WARNING in line]
+                    self.assertEqual(len(warnings), 1, output)
+                    self.assertIn(field, warnings[0])
+
+    def test_header_values_of_other_logs_are_not_checked(self):
+        _, output = self.decode_with_output(telemetry_log(), string_log())
+        self.assertNotIn(self.LM_DEBUG_WARNING, output)
+
+    def test_telemetry_type_must_match_the_log(self):
+        """Rejected before anything is read from the drive."""
+        for telemetry, value, name in (
+                (self.lmd, 'host', 'Latency Monitor Debug'),
+                (telemetry_log(), 'latency-monitor', 'Host-Initiated')):
+            with self.subTest(telemetry_type=value):
+                result = self.run_internal_log('-t', value,
+                                               telemetry=telemetry)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f'does not match the {name} log in '
+                              'telemetry-log.', result.stderr)
+                self.assertEqual(self.server.log_reads(), [])
 
 
 if __name__ == '__main__':
