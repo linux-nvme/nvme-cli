@@ -12,8 +12,11 @@ up as a test failure.
 
 The Latency Monitor Feature Status (LMDATA-1) bits 2:0 are defined in
 every version, from log page version 1 (OCP 2.0). Version 5 (OCP 2.7)
-adds Host Initiated Telemetry Format Supported in bit 3. Bytes 4095:512
-are reserved (LMDATA-38). The Latency Monitor Debug Telemetry Log Size
+adds Host Initiated Telemetry Format Supported in bit 3; version 6 (OCP
+2.8) replaces it with the Latency Monitor Debug Part Human Readable
+Enable and adds Full Human Readable Enable in bit 4. OCP 2.8 grows the
+page to 4096 bytes (LMLOG-13), all of it past byte 511 reserved
+(LMDATA-38). The Latency Monitor Debug Telemetry Log Size
 (LMDATA-37) is there from version 4 (OCP 2.5).
 
 The Latency Stamps and Measured Latencies list bucket 0 Read at the
@@ -76,18 +79,21 @@ LMFE = 1 << 0
 ALCALM1S = 1 << 1
 AMLS = 1 << 2
 HITFS = 1 << 3          # version 5
+LMDPHRE = 1 << 3        # version 6 and later
+LMDFHRE = 1 << 4        # version 6 and later
 
 HITFS_VERSION = 5
+HUMAN_READABLE_VERSION = 6
 
 # LMDATA-36, 85D45E58D4E643709C6C84D08CC07A92h, on the wire.
 GUID_BYTES = bytes.fromhex('85D45E58D4E643709C6C84D08CC07A92')[::-1]
 
 
-def pack(version: int = 5, feature_status: int = 0x07,
+def pack(version: int = 6, feature_status: int = 0x06,
          guid: bytes = GUID_BYTES) -> bytes:
     """A C3h page reporting log page @version with the LMDATA-1 Feature
-    Status @feature_status. The default is version 5 (LMDATA-35) with its
-    default status, 07h. The Debug Log Pointer is CAh (LMDATA-31)."""
+    Status @feature_status. The default is version 6's default status,
+    06h. The Debug Log Pointer is CAh (LMDATA-31)."""
     page = bytearray(LOG_PAGE_SIZE)
     page[FEATURE_STATUS] = feature_status
     struct.pack_into('<H', page, DEBUG_LOG_POINTER, 0xCA)
