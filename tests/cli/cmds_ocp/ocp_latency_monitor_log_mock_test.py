@@ -15,7 +15,11 @@ Tests in this module verify:
   * The page is read as LID C3h, 512 bytes, with the OCP UUID index.
   * --no-uuid reads it with UUID index 0, without looking the OCP UUID up.
   * The Latency Monitor Feature Status (LMDATA-1) is shown raw in text and
-    JSON.
+    JSON, and each of its bits decodes on its own: bits 2:0 for every
+    version, bit 3 as Host Initiated Telemetry Format Supported for version
+    5, bits 3 and 4 as the Latency Monitor Debug Part and Full Human
+    Readable Enables from version 6, and neither of those below the version
+    that defines it.
   * Every scalar field decodes from its offset with the scaling the
     specification gives it, in text and JSON.
   * The Bucket Counters, Latency Stamps and Measured Latencies of each
@@ -53,6 +57,48 @@ UNKNOWN_GUID_MSG = 'Unknown GUID in C3 Log Page data'
 
 FEATURE_STATUS_RE = re.compile(r'^\s*Feature Status\s+0x([0-9a-f]+)$', re.M)
 
+# Label in both reports, and the values for set and clear, per bit.
+ALWAYS = {
+    layout.LMFE: ('Latency Monitoring Feature', 'Enabled', 'Disabled'),
+    layout.ALCALM1S: ('Active Latency Mode 1', 'Supported', 'Not Supported'),
+    layout.AMLS: ('Active Measured Latency', 'Supported', 'Not Supported'),
+}
+VERSION_5 = {
+    layout.HITFS: ('Host Initiated Telemetry Format', 'Supported',
+                   'Not Supported'),
+}
+VERSION_6 = {
+    layout.LMDPHRE: ('Latency Monitor Debug Part Human Readable', 'Enabled',
+                     'Disabled'),
+    layout.LMDFHRE: ('Latency Monitor Debug Full Human Readable', 'Enabled',
+                     'Disabled'),
+}
+
+
+def bits_for(version):
+    bits = dict(ALWAYS)
+    if version == layout.HITFS_VERSION:
+        bits.update(VERSION_5)
+    elif version >= layout.HUMAN_READABLE_VERSION:
+        bits.update(VERSION_6)
+    return bits
+
+
+def labels_not_for(version):
+    labels = {label for label, _, _ in VERSION_5.values()}
+    labels |= {label for label, _, _ in VERSION_6.values()}
+    return labels - {label for label, _, _ in bits_for(version).values()}
+
+
+def text_fields(text):
+    """Label to value for the "label : value" lines of the text report."""
+    fields = {}
+    for line in text.splitlines():
+        label, sep, value = line.partition(' : ')
+        if sep:
+            fields[label.strip()] = value.strip()
+    return fields
+
 
 class LatencyMonitorLogTestBase(OCPMockTestBase):
 
@@ -61,6 +107,9 @@ class LatencyMonitorLogTestBase(OCPMockTestBase):
 
     def run_c3(self, *args):
         return self.run_ocp('latency-monitor-log', *args)
+
+    def text_log(self, *args):
+        return text_fields(self.assertOk(self.run_c3(*args)).stdout)
 
     def json_log(self, *args):
         result = self.assertOk(self.run_c3('-o', 'json', *args))
@@ -101,6 +150,24 @@ class TestLatencyMonitorLog(LatencyMonitorLogTestBase):
                 self.assertEqual(values, [f'{status:x}'], text)
                 log = self.json_log()
                 self.assertEqual(log['Feature Status'], status)
+
+    def test_feature_status_bits_decode_per_version(self):
+        for version in (1, 4, 5, 6, 7):
+            for bit, (label, on, off) in bits_for(version).items():
+                with self.subTest(version=version, label=label):
+                    self.serve(layout.pack(version=version,
+                                           feature_status=bit))
+                    text = self.text_log()
+                    log = self.json_log()
+                    self.assertEqual(log['Feature Status'], bit)
+                    for other, (name, o_on, o_off) in \
+                            bits_for(version).items():
+                        want = o_on if other == bit else o_off
+                        self.assertEqual(text.get(name), want, name)
+                        self.assertEqual(log.get(name), want, name)
+                    for name in labels_not_for(version):
+                        self.assertNotIn(name, text)
+                        self.assertNotIn(name, log)
 
     def test_text_output_reports_no_status_line_on_success(self):
         """A successful command has no NVMe status to report."""
@@ -422,7 +489,8 @@ class TestLatencyMonitorLogDebugLogSize(LatencyMonitorLogDecodeTestBase):
             (bytes(range(1, 13)), '0x0c0b0a090807060504030201'),
         )
         for version in (layout.DEBUG_TELEMETRY_LOG_SIZE_VERSION,
-                        layout.HITFS_VERSION):
+                        layout.HITFS_VERSION,
+                        layout.HUMAN_READABLE_VERSION):
             for size, want in cases:
                 with self.subTest(version=version, want=want):
                     text, log = self.reports(self._page(version, size))

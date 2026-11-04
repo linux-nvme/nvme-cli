@@ -274,6 +274,26 @@ static void stdout_c3_log(struct libnvme_transport_handle *hdl, struct ssd_laten
 	       libnvme_transport_handle_get_name(hdl));
 	printf("  Feature Status                     0x%x\n",
 	       log_data->feature_status);
+	printf("    Latency Monitoring Feature                  : %s\n",
+	       log_data->feature_status & C3_LMFE ? "Enabled" : "Disabled");
+	printf("    Active Latency Mode 1                       : %s\n",
+	       log_data->feature_status & C3_ALCALM1S ?
+	       "Supported" : "Not Supported");
+	printf("    Active Measured Latency                     : %s\n",
+	       log_data->feature_status & C3_AMLS ?
+	       "Supported" : "Not Supported");
+	if (log_page_version == 0x5) {
+		printf("    Host Initiated Telemetry Format             : %s\n",
+		       log_data->feature_status & C3_HITFS ?
+		       "Supported" : "Not Supported");
+	} else if (log_page_version >= 0x6) {
+		printf("    Latency Monitor Debug Part Human Readable   : %s\n",
+		       log_data->feature_status & C3_LMDPHRE ?
+		       "Enabled" : "Disabled");
+		printf("    Latency Monitor Debug Full Human Readable   : %s\n",
+		       log_data->feature_status & C3_LMDFHRE ?
+		       "Enabled" : "Disabled");
+	}
 	printf("  Active Bucket Timer                %d min\n",
 	       C3_ACTIVE_BUCKET_TIMER_INCREMENT *
 	       le16_to_cpu(log_data->active_bucket_timer));

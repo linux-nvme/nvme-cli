@@ -16,6 +16,23 @@ DESCRIPTION
 
 For the NVMe device given, latency monitor log page data.
 
+The Latency Monitor Feature Status is shown raw and bit by bit. Which bits
+are defined depends on the Log Page Version:
+
+[]
+|==================
+|Bit|Field|Log Page Version
+|0|Latency Monitoring Feature Enabled|all
+|1|Active Latency Mode 1 Supported|all
+|2|Active Measured Latency Supported|all
+|3|Host Initiated Telemetry Format Supported|5 (OCP 2.7)
+|3|Latency Monitor Debug Part Human Readable Enabled|6 and later (OCP 2.8)
+|4|Latency Monitor Debug Full Human Readable Enabled|6 and later (OCP 2.8)
+|==================
+
+From version 6, bits 3 and 4 tell whether the Latency Monitor Debug
+Telemetry log page (CAh) is human readable. Both are cleared by default.
+
 The <device> parameter is mandatory and may be either the NVMe character
 device (ex: /dev/nvme0) or block device (ex: /dev/nvme0n1).
 

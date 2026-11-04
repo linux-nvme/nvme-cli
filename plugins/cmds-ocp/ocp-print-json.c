@@ -584,6 +584,29 @@ static void json_c3_log(struct libnvme_transport_handle *hdl, struct ssd_latency
 
 	json_object_add_value_uint(root, "Feature Status",
 		log_data->feature_status);
+	json_object_add_value_string(root, "Latency Monitoring Feature",
+		log_data->feature_status & C3_LMFE ? "Enabled" : "Disabled");
+	json_object_add_value_string(root, "Active Latency Mode 1",
+		log_data->feature_status & C3_ALCALM1S ?
+		"Supported" : "Not Supported");
+	json_object_add_value_string(root, "Active Measured Latency",
+		log_data->feature_status & C3_AMLS ?
+		"Supported" : "Not Supported");
+	if (log_page_version == 0x5) {
+		json_object_add_value_string(root,
+			"Host Initiated Telemetry Format",
+			log_data->feature_status & C3_HITFS ?
+			"Supported" : "Not Supported");
+	} else if (log_page_version >= 0x6) {
+		json_object_add_value_string(root,
+			"Latency Monitor Debug Part Human Readable",
+			log_data->feature_status & C3_LMDPHRE ?
+			"Enabled" : "Disabled");
+		json_object_add_value_string(root,
+			"Latency Monitor Debug Full Human Readable",
+			log_data->feature_status & C3_LMDFHRE ?
+			"Enabled" : "Disabled");
+	}
 	json_object_add_value_uint(root, "Active Bucket Timer",
 		C3_ACTIVE_BUCKET_TIMER_INCREMENT *
 		le16_to_cpu(log_data->active_bucket_timer));

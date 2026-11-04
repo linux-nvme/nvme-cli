@@ -49,6 +49,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 /// Latency Monitor Log
 
+/* OCP 2.8 makes the log 4096 bytes, but bytes 4095:512 are reserved. */
 #define C3_LATENCY_MON_LOG_BUF_LEN		0x200
 
 static const __u8 lat_mon_guid[GUID_LEN] = {

@@ -51,6 +51,19 @@ struct __packed ssd_latency_monitor_log {
 
 _Static_assert(sizeof(struct ssd_latency_monitor_log) == 512,
 	"ssd_latency_monitor_log is not 512 bytes");
+_Static_assert(offsetof(struct ssd_latency_monitor_log,
+			log_page_version) == 494,
+	"log_page_version is not at byte 494");
+
+/* Latency Monitor Feature Status (LMDATA-1) */
+#define C3_LMFE				(1 << 0)
+#define C3_ALCALM1S			(1 << 1)
+#define C3_AMLS				(1 << 2)
+/* Log page version 5 (OCP 2.7) */
+#define C3_HITFS			(1 << 3)
+/* Log page version 6 (OCP 2.8) */
+#define C3_LMDPHRE			(1 << 3)
+#define C3_LMDFHRE			(1 << 4)
 
 #define GUID_LEN 16
 
