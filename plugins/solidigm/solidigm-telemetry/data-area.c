@@ -5,6 +5,10 @@
  * Author: leonardo.da.cunha@solidigm.com
  */
 
+#include <ccan/endian/endian.h>
+
+#include <string.h>
+
 #include "cod.h"
 #include "config.h"
 #include "data-area.h"
@@ -12,6 +16,7 @@
 #include "nlog.h"
 #include "side-trace.h"
 #include "skht.h"
+#include "type-lengh-val.h"
 
 #define SIGNED_int_PREFIX "int"
 #define SIGNED_INT_PREFIX "INT"
@@ -98,8 +103,9 @@ static bool telemetry_log_get_value(const struct telemetry_log *tl,
 	return true;
 
 warning:
-	SOLIDIGM_LOG_WARNING("Warning: %s From JSON path '%s'", warning,
-			     json_path);
+	if (!tl->has_tlv)
+		SOLIDIGM_LOG_WARNING("Warning: %s From JSON path '%s'",
+				     warning, json_path);
 	return false;
 }
 
@@ -453,7 +459,8 @@ static int telemetry_log_nlog_parse(const struct telemetry_log *tl, struct json_
 	return solidigm_nlog_parse(((char *) tl->log) + nlog_file_offset,
 				   nlog_size, formats, metadata, output);
 }
-
+//packed structures
+#pragma pack(push, 1)
 struct toc_item {
 	uint32_t OffsetBytes;
 	uint32_t ContentSizeBytes;
@@ -479,6 +486,8 @@ struct telemetry_object_header {
 	uint8_t CoreId;
 	uint8_t Reserved[3];
 };
+
+#pragma pack(pop)
 
 static void telemetry_log_data_area_toc_parse(const struct telemetry_log *tl,
 					      enum nvme_telemetry_da da,
@@ -659,6 +668,32 @@ static void telemetry_log_data_area_toc_parse(const struct telemetry_log *tl,
 	}
 }
 
+static void telemetry_log_data_area_parse(struct telemetry_log *tl,
+					  enum nvme_telemetry_da da,
+					  struct json_object *toc_array,
+					  struct json_object *tele_obj_array)
+{
+	const uint8_t *data_area;
+	uint32_t da_offset;
+	uint32_t da_size;
+
+	if (telemetry_log_data_area_get_offset(tl, da, &da_offset, &da_size))
+		return;
+	if (da_size < 2) {
+		SOLIDIGM_LOG_WARNING(
+		    "Warning: Data Area %d is too small for its header.", da);
+		return;
+	}
+
+	data_area = (const uint8_t *)tl->log + da_offset;
+	if (data_area[0] == 10 && data_area[1] == 0) {
+		tl->has_tlv = true;
+		sldm_tlv_parse(tl, da, da_offset, da_size, tele_obj_array);
+	} else
+		telemetry_log_data_area_toc_parse(tl, da, toc_array,
+						  tele_obj_array);
+}
+
 void solidigm_telemetry_log_da1_check_ocp(struct telemetry_log *tl)
 {
 	const uint64_t ocp_telemetry_uuid[] = {0xBC73719D87E64EFA, 0xBA560A9C3043424C};
@@ -714,7 +749,8 @@ int solidigm_telemetry_log_data_areas_parse(struct telemetry_log *tl,
 		json_object_add_value_array(tl->root, "telemetryObjects", tele_obj_array);
 
 		for (enum nvme_telemetry_da da = first_da; da <= last_da; da++)
-			telemetry_log_data_area_toc_parse(tl, da, toc_array, tele_obj_array);
+			telemetry_log_data_area_parse(tl, da, toc_array,
+						      tele_obj_array);
 	}
 	return 0;
 }

@@ -5,6 +5,7 @@
  * Author: leonardo.da.cunha@solidigm.com
  */
 
+#include <ctype.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -109,6 +110,75 @@ bool solidigm_config_get_struct_by_token_version(const struct json_object *confi
 	snprintf(str_key, sizeof(str_key), "%d", token_id);
 	return sldm_config_get_struct_by_key_version(config, str_key,
 						      version_major, version_minor, value);
+}
+
+static bool guid_name_matches(const char *key, const char *name)
+{
+	if (!strncmp(key, "telem", 5))
+		key += 5;
+
+	while (*key || *name) {
+		if (*key == '_') {
+			key++;
+			continue;
+		}
+		if (*name == '_') {
+			name++;
+			continue;
+		}
+		if (tolower((unsigned char)*key) !=
+		    tolower((unsigned char)*name))
+			return false;
+		if (*key)
+			key++;
+		if (*name)
+			name++;
+	}
+	return true;
+}
+
+bool solidigm_config_get_struct_by_guid_version(
+	const struct json_object *config, uint32_t guid,
+	int version_major, int version_minor,
+	struct json_object **value)
+{
+	struct json_object *guid_def, *members;
+	const char *prefix = "TEL_GUID_";
+
+	if (!sldm_config_get_struct_by_key_version(
+		    config, "telGUID", version_major, version_minor, &guid_def))
+		return false;
+	if (!json_object_object_get_ex(guid_def, "memberList", &members) ||
+	    !json_object_is_type(members, json_type_array))
+		return false;
+
+	for (size_t i = 0; i < json_object_array_length(members); i++) {
+		struct json_object *member =
+			json_object_array_get_idx(members, i);
+		struct json_object *type, *name_obj;
+		const char *name;
+
+		if (!json_object_object_get_ex(member, "type", &type) ||
+		    !json_object_is_type(type, json_type_int) ||
+		    json_object_get_int64(type) != guid)
+			continue;
+		if (!json_object_object_get_ex(member, "name", &name_obj) ||
+		    !json_object_is_type(name_obj, json_type_string))
+			return false;
+		name = json_object_get_string(name_obj);
+		if (strncmp(name, prefix, strlen(prefix)))
+			return false;
+		name += strlen(prefix);
+
+		json_object_object_foreach(config, key, obj) {
+			if (guid_name_matches(key, name))
+				return config_get_by_version(
+					obj, key, version_major, version_minor,
+					value);
+		}
+		return false;
+	}
+	return false;
 }
 
 const char *solidigm_config_get_nlog_obj_name(const struct json_object *config, uint32_t token)
