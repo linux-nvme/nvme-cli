@@ -157,10 +157,24 @@ tree = executable(
         config_dep,
         ccan_dep,
         libnvme_test_dep,
+        threads_dep,
     ],
 )
 
-test('libnvme - tree', tree, suite: 'unit')
+# LIBNVME_REF_DEBUG is read once per process, so each setting needs its own run.
+test(
+    'libnvme - tree',
+    tree,
+    env: {'LIBNVME_REF_DEBUG': ''},
+    suite: 'unit',
+)
+test(
+    'libnvme - tree-ref-debug',
+    tree,
+    args: ['--ref-debug'],
+    env: {'LIBNVME_REF_DEBUG': '1'},
+    suite: 'unit',
+)
 
 if want_fabrics
     test_tid = executable(
