@@ -4849,6 +4849,68 @@ struct nvme_supported_log_pages {
 };
 
 /**
+ * enum nvme_log_lids - LID supported and effects data structure
+ * @NVME_LOG_LIDS_LSUPP_SHIFT:	LSUPP shift
+ * @NVME_LOG_LIDS_IOS_SHIFT:	IOS shift
+ * @NVME_LOG_LIDS_LIDSP_SHIFT:	LIDSP shift
+ * @NVME_LOG_LIDS_LSUPP_MASK:	LSUPP mask
+ * @NVME_LOG_LIDS_IOS_MASK:	IOS mask
+ * @NVME_LOG_LIDS_LIDSP_MASK:	LIDSP mask
+ */
+enum nvme_log_lids {
+	NVME_LOG_LIDS_LSUPP_SHIFT	= 0,
+	NVME_LOG_LIDS_IOS_SHIFT		= 1,
+	NVME_LOG_LIDS_LIDSP_SHIFT	= 16,
+	NVME_LOG_LIDS_LSUPP_MASK	= 0x1,
+	NVME_LOG_LIDS_IOS_MASK		= 0x1,
+	NVME_LOG_LIDS_LIDSP_MASK	= 0xffff,
+};
+
+#define NVME_LOG_LIDS_LSUPP(lids)	NVME_GET(lids, LOG_LIDS_LSUPP)
+#define NVME_LOG_LIDS_IOS(lids)		NVME_GET(lids, LOG_LIDS_IOS)
+#define NVME_LOG_LIDS_LIDSP(lids)	NVME_GET(lids, LOG_LIDS_LIDSP)
+
+/**
+ * enum nvme_log_lids_lidsp - LID specific parameter
+ * @NVME_LOG_LIDS_LIDSP_MCDAS_SHIFT:		MCDAS shift
+ * @NVME_LOG_LIDS_LIDSP_ECRH_SHIFT:		ECRH shift
+ * @NVME_LOG_LIDS_LIDSP_EXTDLPES_SHIFT:		EXTDLPES shift
+ * @NVME_LOG_LIDS_LIDSP_PLEOS_SHIFT:		PLEOS shift
+ * @NVME_LOG_LIDS_LIDSP_ALLSUBES_SHIFT:		ALLSUBES shift
+ * @NVME_LOG_LIDS_LIDSP_ALLHOSTES_SHIFT:	ALLHOSTES shift
+ * @NVME_LOG_LIDS_LIDSP_MCDAS_MASK:		MCDAS mask
+ * @NVME_LOG_LIDS_LIDSP_ECRH_MASK:		ECRH mask
+ * @NVME_LOG_LIDS_LIDSP_EXTDLPES_MASK:		EXTDLPES mask
+ * @NVME_LOG_LIDS_LIDSP_PLEOS_MASK:		PLEOS mask
+ * @NVME_LOG_LIDS_LIDSP_ALLSUBES_MASK:		ALLSUBES mask
+ * @NVME_LOG_LIDS_LIDSP_ALLHOSTES_MASK:		ALLHOSTES mask
+ */
+enum nvme_log_lids_lidsp {
+	NVME_LOG_LIDS_LIDSP_MCDAS_SHIFT		= 0,
+	NVME_LOG_LIDS_LIDSP_ECRH_SHIFT		= 0,
+	NVME_LOG_LIDS_LIDSP_EXTDLPES_SHIFT	= 0,
+	NVME_LOG_LIDS_LIDSP_PLEOS_SHIFT		= 1,
+	NVME_LOG_LIDS_LIDSP_ALLSUBES_SHIFT	= 2,
+	NVME_LOG_LIDS_LIDSP_ALLHOSTES_SHIFT	= 0,
+	NVME_LOG_LIDS_LIDSP_MCDAS_MASK		= 0x1,
+	NVME_LOG_LIDS_LIDSP_ECRH_MASK		= 0x1,
+	NVME_LOG_LIDS_LIDSP_EXTDLPES_MASK	= 0x1,
+	NVME_LOG_LIDS_LIDSP_PLEOS_MASK		= 0x1,
+	NVME_LOG_LIDS_LIDSP_ALLSUBES_MASK	= 0x1,
+	NVME_LOG_LIDS_LIDSP_ALLHOSTES_MASK	= 0,
+};
+
+#define NVME_LOG_LIDS_LIDSP_MCDAS(lidsp) NVME_GET(lidsp, LOG_LIDS_LIDSP_MCDAS)
+#define NVME_LOG_LIDS_LIDSP_ECRH(lidsp)  NVME_GET(lidsp, LOG_LIDS_LIDSP_ECRH)
+#define NVME_LOG_LIDS_LIDSP_EXTDLPES(lidsp) \
+	NVME_GET(lidsp, LOG_LIDS_LIDSP_EXTDLPES)
+#define NVME_LOG_LIDS_LIDSP_PLEOS(lidsp) NVME_GET(lidsp, LOG_LIDS_LIDSP_PLEOS)
+#define NVME_LOG_LIDS_LIDSP_ALLSUBES(lidsp) \
+	NVME_GET(lidsp, LOG_LIDS_LIDSP_ALLSUBES)
+#define NVME_LOG_LIDS_LIDSP_ALLHOSTES(lidsp) \
+	NVME_GET(lidsp, LOG_LIDS_LIDSP_ALLHOSTES)
+
+/**
  * struct nvme_error_log_page - Error Information Log Entry (Log Identifier 01h)
  * @error_count:	 Error Count: a 64-bit incrementing error count,
  *			 indicating a unique identifier for this error. The error
@@ -5289,14 +5351,42 @@ enum nvme_smart_egcw {
 
 /**
  * enum nvme_smart_infw - Informative Warning
+ * @NVME_SMART_INFW_VLTHW_SHIFT: VLTHW shift
+ * @NVME_SMART_INFW_VLTHW_MASK: VLTHW mask
  * @NVME_SMART_INFW_VLTHW: Voltage Log Threshold Warning: if set, then the
  *			   Overvoltage Valid (OVV) bit or the Undervoltage
  *			   Valid (UVV) bit in the Voltage Measurement log
  *			   page is set to '1'.
  */
 enum nvme_smart_infw {
-	NVME_SMART_INFW_VLTHW		= 1 << 0,
+	NVME_SMART_INFW_VLTHW_SHIFT	= 0,
+	NVME_SMART_INFW_VLTHW_MASK	= 0x1,
+	NVME_SMART_INFW_VLTHW		= NVME_VAL(SMART_INFW_VLTHW),
 };
+
+#define NVME_SMART_INFW_VLTHW(infw)	NVME_GET(infw, SMART_INFW_VLTHW)
+
+/**
+ * enum nvme_smart_ipm - Interval power measurement
+ * @NVME_SMART_IPM_IPMV_SHIFT:	IPMV shift
+ * @NVME_SMART_IPM_IPMS_SHIFT:	IPMS shift
+ * @NVME_SMART_IPM_PMT_SHIFT:	PMT shift
+ * @NVME_SMART_IPM_IPMV_MASK:	IPMV mask
+ * @NVME_SMART_IPM_IPMS_MASK:	IPMS mask
+ * @NVME_SMART_IPM_PMT_MASK:	PMT mask
+ */
+enum nvme_smart_ipm {
+	NVME_SMART_IPM_IPMV_SHIFT	= 0,
+	NVME_SMART_IPM_IPMS_SHIFT	= 16,
+	NVME_SMART_IPM_PMT_SHIFT	= 20,
+	NVME_SMART_IPM_IPMV_MASK	= 0xffff,
+	NVME_SMART_IPM_IPMS_MASK	= 0x3,
+	NVME_SMART_IPM_PMT_MASK		= 0xf,
+};
+
+#define NVME_SMART_IPM_IPMV(ipm)	NVME_GET(ipm, SMART_IPM_IPMV)
+#define NVME_SMART_IPM_IPMS(ipm)	NVME_GET(ipm, SMART_IPM_IPMS)
+#define NVME_SMART_IPM_PMT(ipm)		NVME_GET(ipm, SMART_IPM_PMT)
 
 /**
  * enum nvme_voltage_sensor - Voltage Sensors
@@ -5704,7 +5794,7 @@ struct nvme_st_result {
  * @NVME_ST_RESULT_ABORTED_UNKNOWN:  Operation was aborted for unknown reason.
  * @NVME_ST_RESULT_ABORTED_SANITIZE: Operation was aborted due to a sanitize operation.
  * @NVME_ST_RESULT_NOT_USED:	     Entry not used (does not contain a test result).
- * @NVME_ST_RESULT_SHIFT: Device self-test result shift
+ * @NVME_ST_RESULT_SHIFT:	     Device self-test result shift
  * @NVME_ST_RESULT_MASK:	     Mask to get the status result value from
  *				     the &struct nvme_st_result.dsts field.
  */
@@ -5797,6 +5887,18 @@ enum nvme_st_valid_diag_info {
 	NVME_ST_VALID_DIAG_INFO_SCT		= 1 << 2,
 	NVME_ST_VALID_DIAG_INFO_SC		= 1 << 3,
 };
+
+/**
+ * enum nvme_st_result_stct - Status code type
+ * @NVME_ST_RESULT_STCT_ASTCI_SHIFT:	ASTCI shift
+ * @NVME_ST_RESULT_STCT_ASTCI_MASK:	ASTCI mask
+ */
+enum nvme_st_result_stct {
+	NVME_ST_RESULT_STCT_ASTCI_SHIFT	= 0,
+	NVME_ST_RESULT_STCT_ASTCI_MASK	= 0x7,
+};
+
+#define NVME_ST_RESULT_STCT_ASTCI(stct)	NVME_VAL(stct, ST_RESULT_STCT_ASTCI)
 
 /**
  * struct nvme_self_test_log - Device Self-test (Log Identifier 06h)
@@ -7783,6 +7885,23 @@ struct nvme_power_histogram_desc {
 };
 
 /**
+ * enum nvme_power_phd_phblt - Power histogram bin lower threshold
+ * @NVME_POWER_PHD_PHBLT_PWRV_SHIFT:	PWRV shift
+ * @NVME_POWER_PHD_PHBLT_PWRS_SHIFT:	PWRS shift
+ * @NVME_POWER_PHD_PHBLT_PWRV_MASK:	PWRV mask
+ * @NVME_POWER_PHD_PHBLT_PWRS_MASK:	PWRS mask
+ */
+enum nvme_power_phd_phblt {
+	NVME_POWER_PHD_PHBLT_PWRV_SHIFT	= 0,
+	NVME_POWER_PHD_PHBLT_PWRS_SHIFT	= 16,
+	NVME_POWER_PHD_PHBLT_PWRV_MASK	= 0xffff,
+	NVME_POWER_PHD_PHBLT_PWRS_MASK	= 0x3,
+};
+
+#define NVME_POWER_PHD_PHBLT_PWRV(phblt) NVME_GET(phblt, POWER_PHD_PHBLT_PWRV)
+#define NVME_POWER_PHD_PHBLT_PWRS(phblt) NVME_GET(phblt, POWER_PHD_PHBLT_PWRS)
+
+/**
  * struct nvme_timestamp - Timestamp - Data Structure for Get Features
  * @timestamp:	Timestamp value based on origin and synch field
  * @attr:	Attribute
@@ -7877,7 +7996,6 @@ enum nvme_timestamp_attr {
 	NVME_TIMESTAMP_ATTR_TO_MASK	= 0x7,
 };
 
-
 /**
  * struct nvme_power_meas_log - Power Measurement Log Page (Log Identifier 25h)
  * @ver:	Version. Shall be cleared to %0h.
@@ -7942,6 +8060,39 @@ struct nvme_power_meas_log {
 	struct nvme_power_histogram_desc descs[];
 };
 
+/**
+ * enum nvme_power_meas_aipwr - Average interval power
+ * @NVME_POWER_MEAS_AIPWRV_SHIFT:	AIPWRV shift
+ * @NVME_POWER_MEAS_AIPWRS_SHIFT:	AIPWRS shift
+ * @NVME_POWER_MEAS_AIPWRV_MASK:	AIPWRV mask
+ * @NVME_POWER_MEAS_AIPWRS_MASK:	AIPWRS mask
+ */
+enum nvme_power_meas_aipwr {
+	NVME_POWER_MEAS_AIPWRV_SHIFT	= 0,
+	NVME_POWER_MEAS_AIPWRS_SHIFT	= 16,
+	NVME_POWER_MEAS_AIPWRV_MASK	= 0xffff,
+	NVME_POWER_MEAS_AIPWRS_MASK	= 0x3,
+};
+
+#define NVME_POWER_MEAS_AIPWRV(aipwr)	NVME_GET(aipwr, POWER_MEAS_AIPWRV)
+#define NVME_POWER_MEAS_AIPWRS(aipwr)	NVME_GET(aipwr, POWER_MEAS_AIPWRS)
+
+/**
+ * enum nvme_power_meas_mipwr - Maximum interval power
+ * @NVME_POWER_MEAS_MIPWRV_SHIFT:	MIPWRV shift
+ * @NVME_POWER_MEAS_MIPWRS_SHIFT:	MIPWRS shift
+ * @NVME_POWER_MEAS_MIPWRV_MASK:	MIPWRV mask
+ * @NVME_POWER_MEAS_MIPWRS_MASK:	MIPWRS mask
+ */
+enum nvme_power_meas_mipwr {
+	NVME_POWER_MEAS_MIPWRV_SHIFT	= 0,
+	NVME_POWER_MEAS_MIPWRS_SHIFT	= 16,
+	NVME_POWER_MEAS_MIPWRV_MASK	= 0xffff,
+	NVME_POWER_MEAS_MIPWRS_MASK	= 0x3,
+};
+
+#define NVME_POWER_MEAS_MIPWRV(mipwr)	NVME_GET(mipwr, POWER_MEAS_MIPWRV)
+#define NVME_POWER_MEAS_MIPWRS(mipwr)	NVME_GET(mipwr, POWER_MEAS_MIPWRS)
 
 /**
  * enum nvme_lba_status_lbars - LBA Range Status (LBARS), used with the
