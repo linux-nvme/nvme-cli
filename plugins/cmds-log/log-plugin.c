@@ -2399,20 +2399,12 @@ static int get_log_offset(struct libnvme_transport_handle *hdl,
 
 	nvme_init_get_log(&cmd, args->nsid, args->lid,
 			  args->csi, args->log, args->len);
-	cmd.cdw10 |= NVME_FIELD_ENCODE(args->lsp,
-			NVME_LOG_CDW10_LSP_SHIFT,
-			NVME_LOG_CDW10_LSP_MASK);
-	cmd.cdw11 |= NVME_FIELD_ENCODE(args->lsi,
-			NVME_LOG_CDW11_LSI_SHIFT,
-			NVME_LOG_CDW11_LSI_MASK);
+	cmd.cdw10 |= NVME_SET(args->lsp, LOG_CDW10_LSP);
+	cmd.cdw11 |= NVME_SET(args->lsi, LOG_CDW11_LSI);
 	cmd.cdw12 = args->lpo & 0xffffffff;
 	cmd.cdw13 = args->lpo >> 32;
-	cmd.cdw14 |= NVME_FIELD_ENCODE(args->uidx,
-			NVME_LOG_CDW14_UUID_SHIFT,
-			NVME_LOG_CDW14_UUID_MASK) |
-		     NVME_FIELD_ENCODE(args->ot,
-			NVME_LOG_CDW14_OT_SHIFT,
-			NVME_LOG_CDW14_OT_MASK);
+	cmd.cdw14 |= NVME_SET(args->uidx, LOG_CDW14_UUID) |
+		     NVME_SET(args->ot, LOG_CDW14_OT);
 
 	err = libnvme_get_log(hdl, &cmd, args->rae, NVME_LOG_PAGE_PDU_SIZE);
 	if (args->result)

@@ -1221,9 +1221,7 @@ static int nvme_dump_evtlog(struct libnvme_transport_handle *hdl, __u32 namespac
 	len = sizeof(*pevent);
 	nvme_init_get_log(&cmd, NVME_NSID_NONE, NVME_LOG_LID_PERSISTENT_EVENT,
 			  NVME_CSI_NVM, log, len);
-	cmd.cdw10 |= NVME_FIELD_ENCODE(lsp,
-				       NVME_LOG_CDW10_LSP_SHIFT,
-				       NVME_LOG_CDW10_LSP_MASK);
+	cmd.cdw10 |= NVME_SET(lsp, LOG_CDW10_LSP);
 	err = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (err) {
 		nvme_show_error("Unable to get evtlog lsp=0x%x, ret = 0x%x",
@@ -1234,9 +1232,7 @@ static int nvme_dump_evtlog(struct libnvme_transport_handle *hdl, __u32 namespac
 	lsp = lsp_base + NVME_PEVENT_LOG_EST_CTX_AND_READ;
 	nvme_init_get_log(&cmd, NVME_NSID_NONE, NVME_LOG_LID_PERSISTENT_EVENT,
 			  NVME_CSI_NVM, log, len);
-	cmd.cdw10 |= NVME_FIELD_ENCODE(lsp,
-				       NVME_LOG_CDW10_LSP_SHIFT,
-				       NVME_LOG_CDW10_LSP_MASK);
+	cmd.cdw10 |= NVME_SET(lsp, LOG_CDW10_LSP);
 	err = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (err) {
 		nvme_show_error("Unable to get evtlog lsp=0x%x, ret = 0x%x",
@@ -1275,9 +1271,7 @@ static int nvme_dump_evtlog(struct libnvme_transport_handle *hdl, __u32 namespac
 		nvme_init_get_log(&cmd, NVME_NSID_NONE,
 				  NVME_LOG_LID_PERSISTENT_EVENT,
 				  NVME_CSI_NVM, log, len);
-		cmd.cdw10 |= NVME_FIELD_ENCODE(lsp,
-							NVME_LOG_CDW10_LSP_SHIFT,
-							NVME_LOG_CDW10_LSP_MASK);
+		cmd.cdw10 |= NVME_SET(lsp, LOG_CDW10_LSP);
 		nvme_init_get_log_lpo(&cmd, lpo);
 		err = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 		if (err) {

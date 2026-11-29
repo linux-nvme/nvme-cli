@@ -2500,9 +2500,7 @@ static int nvme_discovery_log(struct libnvme_ctrl *ctrl,
 			 name, numrec, genctr);
 
 		nvme_init_get_log_discovery(&cmd, sizeof(*log), log->entries, entries_size);
-		cmd.cdw10 |= NVME_FIELD_ENCODE(args->lsp,
-					       NVME_LOG_CDW10_LSP_SHIFT,
-					       NVME_LOG_CDW10_LSP_MASK);
+		cmd.cdw10 |= NVME_SET(args->lsp, LOG_CDW10_LSP);
 		err = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 		if (err) {
 			libnvme_msg(ctx, LIBNVME_LOG_INFO,

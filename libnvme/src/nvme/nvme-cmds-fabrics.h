@@ -58,9 +58,7 @@ nvme_init_get_log_host_discovery(struct libnvme_passthru_cmd *cmd,
 	nvme_init_get_log(cmd, NVME_NSID_ALL,
 		NVME_LOG_LID_HOST_DISCOVERY, NVME_CSI_NVM,
 		log, len);
-	cmd->cdw10 |= NVME_FIELD_ENCODE((__u8)allhoste,
-			NVME_LOG_CDW10_LSP_SHIFT,
-			NVME_LOG_CDW10_LSP_MASK);
+	cmd->cdw10 |= NVME_SET((__u8)allhoste, LOG_CDW10_LSP);
 }
 
 /**
@@ -119,12 +117,8 @@ nvme_init_cross_ctrl_reset(struct libnvme_passthru_cmd *cmd,
 {
 	memset(cmd, 0, sizeof(*cmd));
 	cmd->opcode = nvme_admin_cross_ctrl_reset;
-	cmd->cdw10 = NVME_FIELD_ENCODE(icid,
-			NVME_CROSS_CTRL_RESET_CDW10_ICID_SHIFT,
-			NVME_CROSS_CTRL_RESET_CDW10_ICID_MASK) |
-		     NVME_FIELD_ENCODE(ciu,
-			NVME_CROSS_CTRL_RESET_CDW10_CIU_SHIFT,
-			NVME_CROSS_CTRL_RESET_CDW10_CIU_MASK);
+	cmd->cdw10 = NVME_SET(icid, CROSS_CTRL_RESET_CDW10_ICID) |
+		     NVME_SET(ciu, CROSS_CTRL_RESET_CDW10_CIU);
 	cmd->cdw12 = (__u32)cirn;
 	cmd->cdw13 = (__u32)(cirn >> 32);
 }
@@ -176,9 +170,7 @@ nvme_init_fabric_zoning_receive(struct libnvme_passthru_cmd *cmd,
 	cmd->addr = (__u64)(uintptr_t)data;
 	cmd->cdw10 = zdk;
 	cmd->cdw11 = zdo;
-	cmd->cdw12 = NVME_FIELD_ENCODE(numd,
-			NVME_FABRIC_ZONING_RECV_CDW12_NUMD_SHIFT,
-			NVME_FABRIC_ZONING_RECV_CDW12_NUMD_MASK) |
+	cmd->cdw12 = NVME_SET(numd, FABRIC_ZONING_RECV_CDW12_NUMD) |
 		     (zdkc ? NVME_FABRIC_ZONING_RECV_CDW12_ZDKC : 0);
 }
 
@@ -210,9 +202,7 @@ nvme_init_fabric_zoning_send(struct libnvme_passthru_cmd *cmd,
 	cmd->addr = (__u64)(uintptr_t)data;
 	cmd->cdw10 = zdk;
 	cmd->cdw11 = zdo;
-	cmd->cdw12 = NVME_FIELD_ENCODE(numd,
-			NVME_FABRIC_ZONING_SEND_CDW12_NUMD_SHIFT,
-			NVME_FABRIC_ZONING_SEND_CDW12_NUMD_MASK) |
+	cmd->cdw12 = NVME_SET(numd, FABRIC_ZONING_SEND_CDW12_NUMD) |
 		     (zdkc ? NVME_FABRIC_ZONING_SEND_CDW12_ZDKC : 0) |
 		     (lf ? NVME_FABRIC_ZONING_SEND_CDW12_LF : 0);
 }
@@ -246,21 +236,11 @@ nvme_init_send_discovery_log_page(struct libnvme_passthru_cmd *cmd,
 	cmd->opcode = nvme_admin_send_disc_log_page;
 	cmd->data_len = len;
 	cmd->addr = (__u64)(uintptr_t)data;
-	cmd->cdw10 = NVME_FIELD_ENCODE(rlps,
-			NVME_SDLP_CDW10_RLPS_SHIFT,
-			NVME_SDLP_CDW10_RLPS_MASK) |
-		     NVME_FIELD_ENCODE(sct,
-			NVME_SDLP_CDW10_SCT_SHIFT,
-			NVME_SDLP_CDW10_SCT_MASK) |
-		     NVME_FIELD_ENCODE(sc,
-			NVME_SDLP_CDW10_SC_SHIFT,
-			NVME_SDLP_CDW10_SC_MASK) |
-		     NVME_FIELD_ENCODE(tlsp,
-			NVME_SDLP_CDW10_TLSP_SHIFT,
-			NVME_SDLP_CDW10_TLSP_MASK) |
-		     NVME_FIELD_ENCODE(tlid,
-			NVME_SDLP_CDW10_TLID_SHIFT,
-			NVME_SDLP_CDW10_TLID_MASK);
+	cmd->cdw10 = NVME_SET(rlps, SDLP_CDW10_RLPS) |
+		     NVME_SET(sct, SDLP_CDW10_SCT) |
+		     NVME_SET(sc, SDLP_CDW10_SC) |
+		     NVME_SET(tlsp, SDLP_CDW10_TLSP) |
+		     NVME_SET(tlid, SDLP_CDW10_TLID);
 	cmd->cdw11 = ndws;
 	cmd->cdw12 = (__u32)tlpo;
 	cmd->cdw13 = (__u32)(tlpo >> 32);
@@ -287,12 +267,8 @@ nvme_init_manage_export_port(struct libnvme_passthru_cmd *cmd,
 	cmd->opcode = nvme_admin_manage_export_port;
 	cmd->data_len = len;
 	cmd->addr = (__u64)(uintptr_t)data;
-	cmd->cdw10 = NVME_FIELD_ENCODE(sel,
-			NVME_MANAGE_EXPORT_PORT_CDW10_SEL_SHIFT,
-			NVME_MANAGE_EXPORT_PORT_CDW10_SEL_MASK) |
-		     NVME_FIELD_ENCODE(mos,
-			NVME_MANAGE_EXPORT_PORT_CDW10_MOS_SHIFT,
-			NVME_MANAGE_EXPORT_PORT_CDW10_MOS_MASK);
+	cmd->cdw10 = NVME_SET(sel, MANAGE_EXPORT_PORT_CDW10_SEL) |
+		     NVME_SET(mos, MANAGE_EXPORT_PORT_CDW10_MOS);
 }
 
 /**
@@ -354,9 +330,8 @@ nvme_init_get_log_cross_ctrl_reset(struct libnvme_passthru_cmd *cmd,
 		NVME_LOG_LID_CROSS_CTRL_RESET, NVME_CSI_NVM,
 		log, len);
 	if (rmc)
-		cmd->cdw10 |= NVME_FIELD_ENCODE(NVME_CROSS_CTRL_RESET_LSP_RMC,
-				NVME_LOG_CDW10_LSP_SHIFT,
-				NVME_LOG_CDW10_LSP_MASK);
+		cmd->cdw10 |= NVME_SET(NVME_CROSS_CTRL_RESET_LSP_RMC,
+				       LOG_CDW10_LSP);
 }
 
 /**
@@ -377,9 +352,7 @@ nvme_init_get_log_lost_host_comm(struct libnvme_passthru_cmd *cmd,
 	nvme_init_get_log(cmd, NVME_NSID_ALL,
 		NVME_LOG_LID_LOST_HOST_COMMUNICATION, NVME_CSI_NVM,
 		log, len);
-	cmd->cdw10 |= NVME_FIELD_ENCODE(rae,
-			NVME_LOG_CDW10_RAE_SHIFT,
-			NVME_LOG_CDW10_RAE_MASK);
+	cmd->cdw10 |= NVME_SET(rae, LOG_CDW10_RAE);
 }
 
 /**
@@ -452,15 +425,9 @@ nvme_init_auth_send(struct libnvme_passthru_cmd *cmd, __u16 spsp, __u8 secp,
 	cmd->nsid = nvme_fabrics_type_auth_send;
 	cmd->data_len = len;
 	cmd->addr = (__u64)(uintptr_t)data;
-	cmd->cdw10 = NVME_FIELD_ENCODE(secp,
-			NVME_SECURITY_SECP_SHIFT,
-			NVME_SECURITY_SECP_MASK) |
-		      NVME_FIELD_ENCODE(spsp,
-			NVME_SECURITY_SPSP0_SHIFT,
-			NVME_SECURITY_SPSP0_MASK) |
-		      NVME_FIELD_ENCODE(spsp >> 8,
-			NVME_SECURITY_SPSP1_SHIFT,
-			NVME_SECURITY_SPSP1_MASK);
+	cmd->cdw10 = NVME_SET(secp, SECURITY_SECP) |
+		      NVME_SET(spsp, SECURITY_SPSP0) |
+		      NVME_SET(spsp >> 8, SECURITY_SPSP1);
 	cmd->cdw11 = tl;
 }
 
@@ -490,15 +457,9 @@ nvme_init_auth_receive(struct libnvme_passthru_cmd *cmd, __u16 spsp,
 	cmd->nsid = nvme_fabrics_type_auth_receive;
 	cmd->data_len = len;
 	cmd->addr = (__u64)(uintptr_t)data;
-	cmd->cdw10 = NVME_FIELD_ENCODE(secp,
-			NVME_SECURITY_SECP_SHIFT,
-			NVME_SECURITY_SECP_MASK) |
-		     NVME_FIELD_ENCODE(spsp,
-			NVME_SECURITY_SPSP0_SHIFT,
-			NVME_SECURITY_SPSP0_MASK) |
-		     NVME_FIELD_ENCODE(spsp >> 8,
-			NVME_SECURITY_SPSP1_SHIFT,
-			NVME_SECURITY_SPSP1_MASK);
+	cmd->cdw10 = NVME_SET(secp, SECURITY_SECP) |
+		     NVME_SET(spsp, SECURITY_SPSP0) |
+		     NVME_SET(spsp >> 8, SECURITY_SPSP1);
 	cmd->cdw11 = al;
 }
 

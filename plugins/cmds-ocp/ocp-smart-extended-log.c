@@ -63,9 +63,7 @@ static int get_c0_log_page(struct libnvme_transport_handle *hdl, char *format,
 	nvme_init_get_log(&cmd, NVME_NSID_ALL,
 			  (enum nvme_cmd_get_log_lid)OCP_LID_SMART,
 			  NVME_CSI_NVM, data, sizeof(*data));
-	cmd.cdw14 |= NVME_FIELD_ENCODE(uidx,
-				       NVME_LOG_CDW14_UUID_SHIFT,
-				       NVME_LOG_CDW14_UUID_MASK);
+	cmd.cdw14 |= NVME_SET(uidx, LOG_CDW14_UUID);
 	ret = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (ret) {
 		nvme_show_status(ret);

@@ -66,15 +66,9 @@ nvme_init_cancel(struct libnvme_passthru_cmd *cmd, __u32 nsid,
 	memset(cmd, 0, sizeof(*cmd));
 	cmd->opcode = nvme_cmd_cancel;
 	cmd->nsid = nsid;
-	cmd->cdw10 = NVME_FIELD_ENCODE(cid,
-			NVME_CANCEL_CDW10_CID_SHIFT,
-			NVME_CANCEL_CDW10_CID_MASK) |
-		     NVME_FIELD_ENCODE(sqid,
-			NVME_CANCEL_CDW10_SQID_SHIFT,
-			NVME_CANCEL_CDW10_SQID_MASK);
-	cmd->cdw11 = NVME_FIELD_ENCODE(acode,
-			NVME_CANCEL_CDW11_ACODE_SHIFT,
-			NVME_CANCEL_CDW11_ACODE_MASK);
+	cmd->cdw10 = NVME_SET(cid, CANCEL_CDW10_CID) |
+		     NVME_SET(sqid, CANCEL_CDW10_SQID);
+	cmd->cdw11 = NVME_SET(acode, CANCEL_CDW11_ACODE);
 }
 
 /**
@@ -106,12 +100,8 @@ nvme_init_io(struct libnvme_passthru_cmd *cmd, __u8 opcode,
 	cmd->addr = (__u64)(uintptr_t)data;
 	cmd->metadata_len = metadata_len;
 	cmd->data_len = data_len;
-	cmd->cdw10 = NVME_FIELD_ENCODE(slba,
-			NVME_IOCS_COMMON_CDW10_SLBAL_SHIFT,
-			NVME_IOCS_COMMON_CDW10_SLBAL_MASK);
-	cmd->cdw11 = NVME_FIELD_ENCODE(slba >> 32,
-			NVME_IOCS_COMMON_CDW11_SLBAU_SHIFT,
-			NVME_IOCS_COMMON_CDW11_SLBAU_MASK);
+	cmd->cdw10 = NVME_SET(slba, IOCS_COMMON_CDW10_SLBAL);
+	cmd->cdw11 = NVME_SET(slba >> 32, IOCS_COMMON_CDW11_SLBAU);
 }
 
 /**
@@ -140,21 +130,11 @@ nvme_init_write(struct libnvme_passthru_cmd *cmd,
 {
 	nvme_init_io(cmd, nvme_cmd_write, nsid, slba,
 		data, data_len, metadata, metadata_len);
-	cmd->cdw12 = NVME_FIELD_ENCODE(nlb,
-			NVME_IOCS_COMMON_CDW12_NLB_SHIFT,
-			NVME_IOCS_COMMON_CDW12_NLB_MASK) |
-		      NVME_FIELD_ENCODE(control,
-			NVME_IOCS_COMMON_CDW12_CONTROL_SHIFT,
-			NVME_IOCS_COMMON_CDW12_CONTROL_MASK);
-	cmd->cdw13 = NVME_FIELD_ENCODE(dspec,
-			NVME_IOCS_COMMON_CDW13_DSPEC_SHIFT,
-			NVME_IOCS_COMMON_CDW13_DSPEC_MASK) |
-		     NVME_FIELD_ENCODE(dsm,
-			NVME_IOCS_COMMON_CDW13_DSM_SHIFT,
-			NVME_IOCS_COMMON_CDW13_DSM_MASK) |
-		     NVME_FIELD_ENCODE(cev,
-			NVME_IOCS_COMMON_CDW13_CEV_SHIFT,
-			NVME_IOCS_COMMON_CDW13_CEV_MASK);
+	cmd->cdw12 = NVME_SET(nlb, IOCS_COMMON_CDW12_NLB) |
+		      NVME_SET(control, IOCS_COMMON_CDW12_CONTROL);
+	cmd->cdw13 = NVME_SET(dspec, IOCS_COMMON_CDW13_DSPEC) |
+		     NVME_SET(dsm, IOCS_COMMON_CDW13_DSM) |
+		     NVME_SET(cev, IOCS_COMMON_CDW13_CEV);
 }
 
 /**
@@ -185,18 +165,10 @@ nvme_init_read(struct libnvme_passthru_cmd *cmd,
 {
 	nvme_init_io(cmd, nvme_cmd_read, nsid, slba,
 		data, data_len, metadata, metadata_len);
-	cmd->cdw12 = NVME_FIELD_ENCODE(nlb,
-			NVME_IOCS_COMMON_CDW12_NLB_SHIFT,
-			NVME_IOCS_COMMON_CDW12_NLB_MASK) |
-		      NVME_FIELD_ENCODE(control,
-			NVME_IOCS_COMMON_CDW12_CONTROL_SHIFT,
-			NVME_IOCS_COMMON_CDW12_CONTROL_MASK);
-	cmd->cdw13 = NVME_FIELD_ENCODE(dsm,
-			NVME_IOCS_COMMON_CDW13_DSM_SHIFT,
-			NVME_IOCS_COMMON_CDW13_DSM_MASK) |
-		     NVME_FIELD_ENCODE(cev,
-			NVME_IOCS_COMMON_CDW13_CEV_SHIFT,
-			NVME_IOCS_COMMON_CDW13_CEV_MASK);
+	cmd->cdw12 = NVME_SET(nlb, IOCS_COMMON_CDW12_NLB) |
+		      NVME_SET(control, IOCS_COMMON_CDW12_CONTROL);
+	cmd->cdw13 = NVME_SET(dsm, IOCS_COMMON_CDW13_DSM) |
+		     NVME_SET(cev, IOCS_COMMON_CDW13_CEV);
 }
 
 /**
@@ -217,15 +189,9 @@ nvme_init_write_uncorrectable(struct libnvme_passthru_cmd *cmd,
 		__u32 nsid, __u64 slba, __u16 nlb, __u16 control, __u16 dspec)
 {
 	nvme_init_io(cmd, nvme_cmd_write_uncor, nsid, slba, NULL, 0, NULL, 0);
-	cmd->cdw12 = NVME_FIELD_ENCODE(nlb,
-			NVME_IOCS_COMMON_CDW12_NLB_SHIFT,
-			NVME_IOCS_COMMON_CDW12_NLB_MASK) |
-		      NVME_FIELD_ENCODE(control,
-			NVME_IOCS_COMMON_CDW12_CONTROL_SHIFT,
-			NVME_IOCS_COMMON_CDW12_CONTROL_MASK);
-	cmd->cdw13 = NVME_FIELD_ENCODE(dspec,
-			NVME_IOCS_COMMON_CDW13_DSPEC_SHIFT,
-			NVME_IOCS_COMMON_CDW13_DSPEC_MASK);
+	cmd->cdw12 = NVME_SET(nlb, IOCS_COMMON_CDW12_NLB) |
+		      NVME_SET(control, IOCS_COMMON_CDW12_CONTROL);
+	cmd->cdw13 = NVME_SET(dspec, IOCS_COMMON_CDW13_DSPEC);
 }
 
 /**
@@ -251,15 +217,9 @@ nvme_init_compare(struct libnvme_passthru_cmd *cmd,
 {
 	nvme_init_io(cmd, nvme_cmd_compare, nsid, slba,
 		data, data_len, metadata, metadata_len);
-	cmd->cdw12 = NVME_FIELD_ENCODE(nlb,
-			NVME_IOCS_COMMON_CDW12_NLB_SHIFT,
-			NVME_IOCS_COMMON_CDW12_NLB_MASK) |
-		     NVME_FIELD_ENCODE(control,
-			NVME_IOCS_COMMON_CDW12_CONTROL_SHIFT,
-			NVME_IOCS_COMMON_CDW12_CONTROL_MASK);
-	cmd->cdw13 = NVME_FIELD_ENCODE(cev,
-			NVME_IOCS_COMMON_CDW13_CEV_SHIFT,
-			NVME_IOCS_COMMON_CDW13_CEV_MASK);
+	cmd->cdw12 = NVME_SET(nlb, IOCS_COMMON_CDW12_NLB) |
+		     NVME_SET(control, IOCS_COMMON_CDW12_CONTROL);
+	cmd->cdw13 = NVME_SET(cev, IOCS_COMMON_CDW13_CEV);
 }
 
 /**
@@ -284,21 +244,11 @@ nvme_init_write_zeros(struct libnvme_passthru_cmd *cmd,
 		__u16 nlb, __u16 control, __u16 dspec, __u8 dsm, __u8 cev)
 {
 	nvme_init_io(cmd, nvme_cmd_write_zeroes, nsid, slba, NULL, 0, NULL, 0);
-	cmd->cdw12 = NVME_FIELD_ENCODE(nlb,
-			NVME_IOCS_COMMON_CDW12_NLB_SHIFT,
-			NVME_IOCS_COMMON_CDW12_NLB_MASK) |
-		      NVME_FIELD_ENCODE(control,
-			NVME_IOCS_COMMON_CDW12_CONTROL_SHIFT,
-			NVME_IOCS_COMMON_CDW12_CONTROL_MASK);
-	cmd->cdw13 = NVME_FIELD_ENCODE(dspec,
-			NVME_IOCS_COMMON_CDW13_DSPEC_SHIFT,
-			NVME_IOCS_COMMON_CDW13_DSPEC_MASK) |
-		     NVME_FIELD_ENCODE(dsm,
-			NVME_IOCS_COMMON_CDW13_DSM_SHIFT,
-			NVME_IOCS_COMMON_CDW13_DSM_MASK) |
-		     NVME_FIELD_ENCODE(cev,
-			NVME_IOCS_COMMON_CDW13_CEV_SHIFT,
-			NVME_IOCS_COMMON_CDW13_CEV_MASK);
+	cmd->cdw12 = NVME_SET(nlb, IOCS_COMMON_CDW12_NLB) |
+		      NVME_SET(control, IOCS_COMMON_CDW12_CONTROL);
+	cmd->cdw13 = NVME_SET(dspec, IOCS_COMMON_CDW13_DSPEC) |
+		     NVME_SET(dsm, IOCS_COMMON_CDW13_DSM) |
+		     NVME_SET(cev, IOCS_COMMON_CDW13_CEV);
 }
 
 /**
@@ -324,18 +274,10 @@ nvme_init_dsm(struct libnvme_passthru_cmd *cmd,
 	cmd->nsid	= nsid;
 	cmd->data_len	= len;
 	cmd->addr	= (__u64)(uintptr_t)data;
-	cmd->cdw10 = NVME_FIELD_ENCODE(nr - 1,
-			NVME_DSM_CDW10_NR_SHIFT,
-			NVME_DSM_CDW10_NR_MASK);
-	cmd->cdw11 = NVME_FIELD_ENCODE(idr,
-			NVME_DSM_CDW11_IDR_SHIFT,
-			NVME_DSM_CDW11_IDR_MASK) |
-		      NVME_FIELD_ENCODE(idw,
-			NVME_DSM_CDW11_IDW_SHIFT,
-			NVME_DSM_CDW11_IDW_MASK) |
-		      NVME_FIELD_ENCODE(ad,
-			NVME_DSM_CDW11_AD_SHIFT,
-			NVME_DSM_CDW11_AD_MASK);
+	cmd->cdw10 = NVME_SET(nr - 1, DSM_CDW10_NR);
+	cmd->cdw11 = NVME_SET(idr, DSM_CDW11_IDR) |
+		      NVME_SET(idw, DSM_CDW11_IDW) |
+		      NVME_SET(ad, DSM_CDW11_AD);
 }
 
 /**
@@ -363,15 +305,9 @@ nvme_init_verify(struct libnvme_passthru_cmd *cmd,
 {
 	nvme_init_io(cmd, nvme_cmd_verify, nsid, slba,
 		data, data_len, metadata, metadata_len);
-	cmd->cdw12 = NVME_FIELD_ENCODE(nlb,
-			NVME_IOCS_COMMON_CDW12_NLB_SHIFT,
-			NVME_IOCS_COMMON_CDW12_NLB_MASK) |
-		     NVME_FIELD_ENCODE(control,
-			NVME_IOCS_COMMON_CDW12_CONTROL_SHIFT,
-			NVME_IOCS_COMMON_CDW12_CONTROL_MASK);
-	cmd->cdw13 = NVME_FIELD_ENCODE(cev,
-			NVME_IOCS_COMMON_CDW13_CEV_SHIFT,
-			NVME_IOCS_COMMON_CDW13_CEV_MASK);
+	cmd->cdw12 = NVME_SET(nlb, IOCS_COMMON_CDW12_NLB) |
+		     NVME_SET(control, IOCS_COMMON_CDW12_CONTROL);
+	cmd->cdw13 = NVME_SET(cev, IOCS_COMMON_CDW13_CEV);
 }
 
 /**
@@ -405,18 +341,10 @@ nvme_init_resv_register(struct libnvme_passthru_cmd *cmd, __u32 nsid,
 	cmd->nsid = nsid;
 	cmd->data_len = 2 * sizeof(__le64);
 	cmd->addr = (__u64)(uintptr_t)payload;
-	cmd->cdw10 = NVME_FIELD_ENCODE(rrega,
-			NVME_RESV_REGISTER_CDW10_RREGA_SHIFT,
-			NVME_RESV_REGISTER_CDW10_RREGA_MASK) |
-		     NVME_FIELD_ENCODE(iekey,
-			NVME_RESV_REGISTER_CDW10_IEKEY_SHIFT,
-			NVME_RESV_REGISTER_CDW10_IEKEY_MASK) |
-		     NVME_FIELD_ENCODE(disnsrs,
-			NVME_RESV_REGISTER_CDW10_DISNSRS_SHIFT,
-			NVME_RESV_REGISTER_CDW10_DISNSRS_MASK) |
-		     NVME_FIELD_ENCODE(cptpl,
-			NVME_RESV_REGISTER_CDW10_CPTPL_SHIFT,
-			NVME_RESV_REGISTER_CDW10_CPTPL_MASK);
+	cmd->cdw10 = NVME_SET(rrega, RESV_REGISTER_CDW10_RREGA) |
+		     NVME_SET(iekey, RESV_REGISTER_CDW10_IEKEY) |
+		     NVME_SET(disnsrs, RESV_REGISTER_CDW10_DISNSRS) |
+		     NVME_SET(cptpl, RESV_REGISTER_CDW10_CPTPL);
 }
 
 /**
@@ -444,12 +372,8 @@ nvme_init_resv_report(struct libnvme_passthru_cmd *cmd, __u32 nsid,
 	cmd->data_len = len;
 	cmd->addr = (__u64)(uintptr_t)report;
 	cmd->cdw10 = (len >> 2) - 1;
-	cmd->cdw11 = NVME_FIELD_ENCODE(eds,
-			NVME_RESV_REPORT_CDW11_EDS_SHIFT,
-			NVME_RESV_REPORT_CDW11_EDS_MASK) |
-		     NVME_FIELD_ENCODE(disnsrs,
-			NVME_RESV_REPORT_CDW11_DISNSRS_SHIFT,
-			NVME_RESV_REPORT_CDW11_DISNSRS_MASK);
+	cmd->cdw11 = NVME_SET(eds, RESV_REPORT_CDW11_EDS) |
+		     NVME_SET(disnsrs, RESV_REPORT_CDW11_DISNSRS);
 }
 
 /**
@@ -483,18 +407,10 @@ nvme_init_resv_acquire(struct libnvme_passthru_cmd *cmd, __u32 nsid,
 	cmd->nsid = nsid;
 	cmd->data_len = 2 * sizeof(__le64);
 	cmd->addr = (__u64)(uintptr_t)payload;
-	cmd->cdw10 = NVME_FIELD_ENCODE(racqa,
-			NVME_RESV_ACQUIRE_CDW10_RACQA_SHIFT,
-			NVME_RESV_ACQUIRE_CDW10_RACQA_MASK) |
-		     NVME_FIELD_ENCODE(iekey,
-			NVME_RESV_ACQUIRE_CDW10_IEKEY_SHIFT,
-			NVME_RESV_ACQUIRE_CDW10_IEKEY_MASK) |
-		     NVME_FIELD_ENCODE(disnsrs,
-			NVME_RESV_ACQUIRE_CDW10_DISNSRS_SHIFT,
-			NVME_RESV_ACQUIRE_CDW10_DISNSRS_MASK) |
-		     NVME_FIELD_ENCODE(rtype,
-			NVME_RESV_ACQUIRE_CDW10_RTYPE_SHIFT,
-			NVME_RESV_ACQUIRE_CDW10_RTYPE_MASK);
+	cmd->cdw10 = NVME_SET(racqa, RESV_ACQUIRE_CDW10_RACQA) |
+		     NVME_SET(iekey, RESV_ACQUIRE_CDW10_IEKEY) |
+		     NVME_SET(disnsrs, RESV_ACQUIRE_CDW10_DISNSRS) |
+		     NVME_SET(rtype, RESV_ACQUIRE_CDW10_RTYPE);
 }
 
 /**
@@ -520,12 +436,8 @@ nvme_init_io_mgmt_recv(struct libnvme_passthru_cmd *cmd, __u32 nsid,
 	cmd->nsid = nsid;
 	cmd->data_len = len;
 	cmd->addr = (__u64)(uintptr_t)data;
-	cmd->cdw10 = NVME_FIELD_ENCODE(mo,
-			NVME_IO_MGMT_RECV_CDW10_MO_SHIFT,
-			NVME_IO_MGMT_RECV_CDW10_MO_MASK) |
-		     NVME_FIELD_ENCODE(mos,
-			NVME_IO_MGMT_RECV_CDW10_MOS_SHIFT,
-			NVME_IO_MGMT_RECV_CDW10_MOS_MASK);
+	cmd->cdw10 = NVME_SET(mo, IO_MGMT_RECV_CDW10_MO) |
+		     NVME_SET(mos, IO_MGMT_RECV_CDW10_MOS);
 	cmd->cdw11 = (len >> 2) - 1;
 }
 
@@ -575,18 +487,10 @@ nvme_init_resv_release(struct libnvme_passthru_cmd *cmd, __u32 nsid,
 	cmd->nsid = nsid;
 	cmd->data_len = sizeof(__le64);
 	cmd->addr = (__u64)(uintptr_t)payload;
-	cmd->cdw10 = NVME_FIELD_ENCODE(rrela,
-			NVME_RESV_RELEASE_CDW10_RRELA_SHIFT,
-			NVME_RESV_RELEASE_CDW10_RRELA_MASK) |
-		     NVME_FIELD_ENCODE(iekey,
-			NVME_RESV_RELEASE_CDW10_IEKEY_SHIFT,
-			NVME_RESV_RELEASE_CDW10_IEKEY_MASK) |
-		     NVME_FIELD_ENCODE(disnsrs,
-			NVME_RESV_RELEASE_CDW10_DISNSRS_SHIFT,
-			NVME_RESV_RELEASE_CDW10_DISNSRS_MASK) |
-		     NVME_FIELD_ENCODE(rtype,
-			NVME_RESV_RELEASE_CDW10_RTYPE_SHIFT,
-			NVME_RESV_RELEASE_CDW10_RTYPE_MASK);
+	cmd->cdw10 = NVME_SET(rrela, RESV_RELEASE_CDW10_RRELA) |
+		     NVME_SET(iekey, RESV_RELEASE_CDW10_IEKEY) |
+		     NVME_SET(disnsrs, RESV_RELEASE_CDW10_DISNSRS) |
+		     NVME_SET(rtype, RESV_RELEASE_CDW10_RTYPE);
 }
 
 /**
@@ -636,42 +540,18 @@ nvme_init_copy(struct libnvme_passthru_cmd *cmd, __u32 nsid, __u64 sdlba,
 
 	nvme_init_io(cmd, nvme_cmd_copy, nsid, sdlba, cpydsc,
 		data_len, NULL, 0);
-	cmd->cdw12 = NVME_FIELD_ENCODE(nr - 1,
-			NVME_COPY_CDW12_NR_SHIFT,
-			NVME_COPY_CDW12_NR_MASK) |
-		     NVME_FIELD_ENCODE(desfmt,
-			NVME_COPY_CDW12_DESFMT_SHIFT,
-			NVME_COPY_CDW12_DESFMT_MASK) |
-		     NVME_FIELD_ENCODE(prinfor,
-			NVME_COPY_CDW12_PRINFOR_SHIFT,
-			NVME_COPY_CDW12_PRINFOR_MASK) |
-		     NVME_FIELD_ENCODE(cetype,
-			NVME_COPY_CDW12_CETYPE_SHIFT,
-			NVME_COPY_CDW12_CETYPE_MASK) |
-		     NVME_FIELD_ENCODE(dtype,
-			NVME_COPY_CDW12_DTYPE_SHIFT,
-			NVME_COPY_CDW12_DTYPE_MASK) |
-		     NVME_FIELD_ENCODE(stcw,
-			NVME_COPY_CDW12_STCW_SHIFT,
-			NVME_COPY_CDW12_STCW_MASK) |
-		     NVME_FIELD_ENCODE(stcr,
-			NVME_COPY_CDW12_STCR_SHIFT,
-			NVME_COPY_CDW12_STCR_MASK) |
-		     NVME_FIELD_ENCODE(prinfow,
-			NVME_COPY_CDW12_PRINFOW_SHIFT,
-			NVME_COPY_CDW12_PRINFOW_MASK) |
-		     NVME_FIELD_ENCODE(fua,
-			NVME_COPY_CDW12_FUA_SHIFT,
-			NVME_COPY_CDW12_FUA_MASK) |
-		     NVME_FIELD_ENCODE(lr,
-			NVME_COPY_CDW12_LR_SHIFT,
-			NVME_COPY_CDW12_LR_MASK);
-	cmd->cdw13 = NVME_FIELD_ENCODE(cev,
-			NVME_IOCS_COMMON_CDW13_CEV_SHIFT,
-			NVME_IOCS_COMMON_CDW13_CEV_MASK) |
-		     NVME_FIELD_ENCODE(dspec,
-			NVME_IOCS_COMMON_CDW13_DSPEC_SHIFT,
-			NVME_IOCS_COMMON_CDW13_DSPEC_MASK);
+	cmd->cdw12 = NVME_SET(nr - 1, COPY_CDW12_NR) |
+		     NVME_SET(desfmt, COPY_CDW12_DESFMT) |
+		     NVME_SET(prinfor, COPY_CDW12_PRINFOR) |
+		     NVME_SET(cetype, COPY_CDW12_CETYPE) |
+		     NVME_SET(dtype, COPY_CDW12_DTYPE) |
+		     NVME_SET(stcw, COPY_CDW12_STCW) |
+		     NVME_SET(stcr, COPY_CDW12_STCR) |
+		     NVME_SET(prinfow, COPY_CDW12_PRINFOW) |
+		     NVME_SET(fua, COPY_CDW12_FUA) |
+		     NVME_SET(lr, COPY_CDW12_LR);
+	cmd->cdw13 = NVME_SET(cev, IOCS_COMMON_CDW13_CEV) |
+		     NVME_SET(dspec, IOCS_COMMON_CDW13_DSPEC);
 }
 
 /**
@@ -696,12 +576,8 @@ nvme_init_io_mgmt_send(struct libnvme_passthru_cmd *cmd, __u32 nsid,
 	cmd->nsid = nsid;
 	cmd->data_len = len;
 	cmd->addr = (__u64)(uintptr_t)data;
-	cmd->cdw10 = NVME_FIELD_ENCODE(mo,
-			NVME_IO_MGMT_SEND_CDW10_MO_SHIFT,
-			NVME_IO_MGMT_SEND_CDW10_MO_MASK) |
-		     NVME_FIELD_ENCODE(mos,
-			NVME_IO_MGMT_SEND_CDW10_MOS_SHIFT,
-			NVME_IO_MGMT_SEND_CDW10_MOS_MASK);
+	cmd->cdw10 = NVME_SET(mo, IO_MGMT_SEND_CDW10_MO) |
+		     NVME_SET(mos, IO_MGMT_SEND_CDW10_MOS);
 }
 
 /**
@@ -741,12 +617,8 @@ static inline void
 nvme_init_app_tag(struct libnvme_passthru_cmd *cmd,
 	__u16 lbat, __u16 lbatm)
 {
-	cmd->cdw15 = NVME_FIELD_ENCODE(lbat,
-			NVME_IOCS_COMMON_CDW15_ELBAT_SHIFT,
-			NVME_IOCS_COMMON_CDW15_ELBAT_MASK) |
-		     NVME_FIELD_ENCODE(lbatm,
-			NVME_IOCS_COMMON_CDW15_ELBATM_SHIFT,
-			NVME_IOCS_COMMON_CDW15_ELBATM_MASK);
+	cmd->cdw15 = NVME_SET(lbat, IOCS_COMMON_CDW15_ELBAT) |
+		     NVME_SET(lbatm, IOCS_COMMON_CDW15_ELBATM);
 }
 
 
@@ -940,61 +812,42 @@ nvme_init_var_size_tags(struct libnvme_passthru_cmd *cmd,
 	case NVME_NVM_PIF_16B_GUARD:
 		if (sts > 32)
 			return -EINVAL;
-		cdw14 = NVME_FIELD_ENCODE(reftag,
-				NVME_IOCS_COMMON_CDW14_ELBTL_SHIFT,
-				NVME_IOCS_COMMON_CDW14_ELBTL_MASK);
-		cdw14 |= NVME_FIELD_ENCODE(storage_tag << (32 - sts),
-				NVME_IOCS_COMMON_CDW14_ELBTL_SHIFT,
-				NVME_IOCS_COMMON_CDW14_ELBTL_MASK);
+		cdw14 = NVME_SET(reftag, IOCS_COMMON_CDW14_ELBTL);
+		cdw14 |= NVME_SET(storage_tag << (32 - sts),
+				  IOCS_COMMON_CDW14_ELBTL);
 		break;
 	case NVME_NVM_PIF_32B_GUARD:
 		if (sts < 16 || sts > 64)
 			return -EINVAL;
-		cdw14 = NVME_FIELD_ENCODE(reftag,
-				NVME_IOCS_COMMON_CDW14_ELBTL_SHIFT,
-				NVME_IOCS_COMMON_CDW14_ELBTL_MASK);
-		cdw3 = NVME_FIELD_ENCODE(reftag >> 32,
-				NVME_IOCS_COMMON_CDW3_ELBTU_SHIFT,
-				NVME_IOCS_COMMON_CDW3_ELBTU_MASK);
+		cdw14 = NVME_SET(reftag, IOCS_COMMON_CDW14_ELBTL);
+		cdw3 = NVME_SET(reftag >> 32, IOCS_COMMON_CDW3_ELBTU);
 		if (sts > 16)
-			cdw14 |= NVME_FIELD_ENCODE(
-					(storage_tag << (80 - sts)) & 0xffff0000,
-					NVME_IOCS_COMMON_CDW14_ELBTL_SHIFT,
-					NVME_IOCS_COMMON_CDW14_ELBTL_MASK);
+			cdw14 |=
+			    NVME_SET((storage_tag << (80 - sts)) & 0xffff0000,
+				     IOCS_COMMON_CDW14_ELBTL);
 		if (sts >= 48)
-			cdw3 |= NVME_FIELD_ENCODE(storage_tag >> (sts - 48),
-					NVME_IOCS_COMMON_CDW3_ELBTU_SHIFT,
-					NVME_IOCS_COMMON_CDW3_ELBTU_MASK);
+			cdw3 |= NVME_SET(storage_tag >> (sts - 48),
+					 IOCS_COMMON_CDW3_ELBTU);
 		else
-			cdw3 |= NVME_FIELD_ENCODE(storage_tag << (48 - sts),
-					NVME_IOCS_COMMON_CDW3_ELBTU_SHIFT,
-					NVME_IOCS_COMMON_CDW3_ELBTU_MASK);
-		cdw2 = NVME_FIELD_ENCODE(storage_tag >> (sts - 16),
-				NVME_IOCS_COMMON_CDW2_ELBTU_SHIFT,
-				NVME_IOCS_COMMON_CDW2_ELBTU_MASK);
+			cdw3 |= NVME_SET(storage_tag << (48 - sts),
+					 IOCS_COMMON_CDW3_ELBTU);
+		cdw2 = NVME_SET(storage_tag >> (sts - 16),
+				IOCS_COMMON_CDW2_ELBTU);
 		break;
 	case NVME_NVM_PIF_64B_GUARD:
 		if (sts > 48)
 			return -EINVAL;
-		cdw14 = NVME_FIELD_ENCODE(reftag,
-				NVME_IOCS_COMMON_CDW14_ELBTL_SHIFT,
-				NVME_IOCS_COMMON_CDW14_ELBTL_MASK);
-		cdw3 = NVME_FIELD_ENCODE((reftag >> 32) & 0xffff,
-				NVME_IOCS_COMMON_CDW3_ELBTU_SHIFT,
-				NVME_IOCS_COMMON_CDW3_ELBTU_MASK);
-		cdw14 |= NVME_FIELD_ENCODE(storage_tag << (48 - sts),
-				NVME_IOCS_COMMON_CDW14_ELBTL_SHIFT,
-				NVME_IOCS_COMMON_CDW14_ELBTL_MASK);
+		cdw14 = NVME_SET(reftag, IOCS_COMMON_CDW14_ELBTL);
+		cdw3 = NVME_SET((reftag >> 32) & 0xffff,
+				IOCS_COMMON_CDW3_ELBTU);
+		cdw14 |= NVME_SET(storage_tag << (48 - sts),
+				  IOCS_COMMON_CDW14_ELBTL);
 		if (sts >= 16)
-			cdw3 |= NVME_FIELD_ENCODE(
-					(storage_tag >> (sts - 16)) & 0xffff,
-					NVME_IOCS_COMMON_CDW3_ELBTU_SHIFT,
-					NVME_IOCS_COMMON_CDW3_ELBTU_MASK);
+			cdw3 |= NVME_SET((storage_tag >> (sts - 16)) & 0xffff,
+					 IOCS_COMMON_CDW3_ELBTU);
 		else
-			cdw3 |= NVME_FIELD_ENCODE(
-					(storage_tag << (16 - sts)) & 0xffff,
-					NVME_IOCS_COMMON_CDW3_ELBTU_SHIFT,
-					NVME_IOCS_COMMON_CDW3_ELBTU_MASK);
+			cdw3 |= NVME_SET((storage_tag << (16 - sts)) & 0xffff,
+					 IOCS_COMMON_CDW3_ELBTU);
 		break;
 	default:
 		return -EINVAL;

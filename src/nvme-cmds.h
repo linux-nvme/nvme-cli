@@ -130,9 +130,7 @@ nvme_set_features(struct libnvme_transport_handle *hdl, __u32 nsid, __u8 fid,
 	cmd.cdw11 = cdw11;
 	cmd.cdw12 = cdw12;
 	cmd.cdw13 = cdw13;
-	cmd.cdw14 = NVME_FIELD_ENCODE(uidx,
-				      NVME_SET_FEATURES_CDW14_UUID_SHIFT,
-				      NVME_SET_FEATURES_CDW14_UUID_MASK);
+	cmd.cdw14 = NVME_SET(uidx, SET_FEATURES_CDW14_UUID);
 	cmd.cdw15 = cdw15;
 	cmd.data_len = len;
 	cmd.addr = (__u64)(uintptr_t)data;
@@ -205,9 +203,7 @@ nvme_get_features(struct libnvme_transport_handle *hdl, __u32 nsid,
 
 	cmd.nsid = nsid;
 	cmd.cdw11 = cdw11;
-	cmd.cdw14 = NVME_FIELD_ENCODE(uidx,
-			NVME_GET_FEATURES_CDW14_UUID_SHIFT,
-			NVME_GET_FEATURES_CDW14_UUID_MASK);
+	cmd.cdw14 = NVME_SET(uidx, GET_FEATURES_CDW14_UUID);
 	cmd.data_len = len;
 	cmd.addr = (__u64)(uintptr_t)data;
 

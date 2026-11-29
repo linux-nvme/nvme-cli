@@ -445,9 +445,7 @@ bool sndk_get_dev_mgmt_log_page_data(struct libnvme_transport_handle *hdl,
 	nvme_init_get_log(&cmd, NVME_NSID_ALL,
 		SNDK_NVME_GET_DEV_MGMNT_LOG_PAGE_ID, NVME_CSI_NVM, data,
 		SNDK_DEV_MGMNT_LOG_PAGE_LEN);
-	cmd.cdw14 |= NVME_FIELD_ENCODE(uuid_ix,
-				       NVME_LOG_CDW14_UUID_SHIFT,
-				       NVME_LOG_CDW14_UUID_MASK);
+	cmd.cdw14 |= NVME_SET(uuid_ix, LOG_CDW14_UUID);
 	ret = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (ret) {
 		nvme_show_error(
@@ -472,9 +470,7 @@ bool sndk_get_dev_mgmt_log_page_data(struct libnvme_transport_handle *hdl,
 		nvme_init_get_log(&cmd, NVME_NSID_ALL,
 			SNDK_NVME_GET_DEV_MGMNT_LOG_PAGE_ID, NVME_CSI_NVM, data,
 			length);
-		cmd.cdw14 |= NVME_FIELD_ENCODE(uuid_ix,
-				NVME_LOG_CDW14_UUID_SHIFT,
-				NVME_LOG_CDW14_UUID_MASK);
+		cmd.cdw14 |= NVME_SET(uuid_ix, LOG_CDW14_UUID);
 		ret = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 		if (ret) {
 			nvme_show_error(
@@ -1602,9 +1598,7 @@ static int sndk_get_ext_smart_cloud_log(struct libnvme_transport_handle *hdl,
 	nvme_init_get_log(&cmd, namespace_id,
 			  SNDK_NVME_GET_SMART_CLOUD_ATTR_LOG_ID, NVME_CSI_NVM,
 			  log_ptr, SNDK_NVME_SMART_CLOUD_ATTR_LEN);
-	cmd.cdw14 |= NVME_FIELD_ENCODE(uuid_index,
-			       NVME_LOG_CDW14_UUID_SHIFT,
-			       NVME_LOG_CDW14_UUID_MASK);
+	cmd.cdw14 |= NVME_SET(uuid_index, LOG_CDW14_UUID);
 	ret = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (!ret) {
 		/* Verify GUID matches */
@@ -1658,9 +1652,7 @@ static int sndk_get_c0_eol_log(struct libnvme_transport_handle *hdl,
 	nvme_init_get_log(&cmd, namespace_id,
 			  SNDK_NVME_GET_EOL_STATUS_LOG_OPCODE, NVME_CSI_NVM,
 			  log_ptr, length);
-	cmd.cdw14 |= NVME_FIELD_ENCODE(uuid_index,
-			       NVME_LOG_CDW14_UUID_SHIFT,
-			       NVME_LOG_CDW14_UUID_MASK);
+	cmd.cdw14 |= NVME_SET(uuid_index, LOG_CDW14_UUID);
 	ret = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (fmt == JSON)
 		nvme_show_status(ret);
@@ -1699,9 +1691,7 @@ static int sndk_get_c0_cloud_smart_log(struct libnvme_transport_handle *hdl,
 	nvme_init_get_log(&cmd, namespace_id,
 			  SNDK_NVME_GET_SMART_CLOUD_ATTR_LOG_ID, NVME_CSI_NVM,
 			  log_ptr, sizeof(*log_ptr));
-	cmd.cdw14 |= NVME_FIELD_ENCODE(uuid_index,
-			       NVME_LOG_CDW14_UUID_SHIFT,
-			       NVME_LOG_CDW14_UUID_MASK);
+	cmd.cdw14 |= NVME_SET(uuid_index, LOG_CDW14_UUID);
 	ret = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (fmt == JSON)
 		nvme_show_status(ret);
@@ -1879,9 +1869,7 @@ static int sndk_get_supported_log_pages(struct libnvme_transport_handle *hdl,
 	memset(supported, 0, sizeof(*supported));
 	nvme_init_get_log(&cmd, NVME_NSID_ALL, NVME_LOG_LID_SUPPORTED_LOG_PAGES,
 			  NVME_CSI_NVM, supported, sizeof(*supported));
-	cmd.cdw14 |= NVME_FIELD_ENCODE(uuid_index,
-			       NVME_LOG_CDW14_UUID_SHIFT,
-			       NVME_LOG_CDW14_UUID_MASK);
+	cmd.cdw14 |= NVME_SET(uuid_index, LOG_CDW14_UUID);
 	return libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 }
 

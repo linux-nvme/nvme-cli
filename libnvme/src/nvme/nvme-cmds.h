@@ -25,9 +25,6 @@
 #include <nvme/nvme-cmds-nvm.h>
 #include <nvme/nvme-cmds-zns.h>
 
-#define NVME_FIELD_ENCODE(value, shift, mask) \
-	(((__u32)(value) & (mask)) << (shift))
-
 #define NVME_FIELD_DECODE(value, shift, mask) \
 	(((value) >> (shift)) & (mask))
 

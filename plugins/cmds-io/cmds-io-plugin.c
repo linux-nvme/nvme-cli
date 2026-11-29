@@ -1272,18 +1272,10 @@ static int submit_io(int opcode, char *command, const char *desc, int argc, char
 
 	nvme_init_io(&cmd, opcode, cfg.nsid, cfg.start_block, buffer,
 		     buffer_size, mbuffer, mbuffer_size);
-	cmd.cdw12 = NVME_FIELD_ENCODE(nblocks,
-			NVME_IOCS_COMMON_CDW12_NLB_SHIFT,
-			NVME_IOCS_COMMON_CDW12_NLB_MASK) |
-		    NVME_FIELD_ENCODE(control,
-			NVME_IOCS_COMMON_CDW12_CONTROL_SHIFT,
-			NVME_IOCS_COMMON_CDW12_CONTROL_MASK);
-	cmd.cdw13 = NVME_FIELD_ENCODE(cfg.dspec,
-			NVME_IOCS_COMMON_CDW13_DSPEC_SHIFT,
-			NVME_IOCS_COMMON_CDW13_DSPEC_MASK) |
-		    NVME_FIELD_ENCODE(cfg.dsmgmt,
-			NVME_IOCS_COMMON_CDW13_DSM_SHIFT,
-			NVME_IOCS_COMMON_CDW13_DSM_MASK);
+	cmd.cdw12 = NVME_SET(nblocks, IOCS_COMMON_CDW12_NLB) |
+		    NVME_SET(control, IOCS_COMMON_CDW12_CONTROL);
+	cmd.cdw13 = NVME_SET(cfg.dspec, IOCS_COMMON_CDW13_DSPEC) |
+		    NVME_SET(cfg.dsmgmt, IOCS_COMMON_CDW13_DSM);
 	if (pi_available) {
 		err = init_pi_tags(hdl, &cmd, cfg.nsid, cfg.ilbrt, cfg.lbst,
 			cfg.lbat, cfg.lbatm);

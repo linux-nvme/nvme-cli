@@ -47,9 +47,7 @@ static int getlogpage(struct libnvme_transport_handle *hdl, unsigned char ilogid
 
 	nvme_init_get_log(&cmd, NVME_NSID_ALL, ilogid, NVME_CSI_NVM,
 			  data, data_len);
-	cmd.cdw10 |= NVME_FIELD_ENCODE(ilsp,
-			NVME_LOG_CDW10_LSP_SHIFT,
-			NVME_LOG_CDW10_LSP_MASK);
+	cmd.cdw10 |= NVME_SET(ilsp, LOG_CDW10_LSP);
 
 	return libnvme_get_log(hdl, &cmd, true, NVME_LOG_PAGE_PDU_SIZE);
 }
