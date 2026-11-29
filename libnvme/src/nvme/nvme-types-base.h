@@ -1232,6 +1232,23 @@ enum nvme_power_measurement_action {
 };
 
 /**
+ * enum nvme_psd_apws - Specifies APW and APS
+ * @NVME_PSD_APW_SHIFT: APW shift
+ * @NVME_PSD_APS_SHIFT: APS shift
+ * @NVME_PSD_APW_MASK: APW mask
+ * @NVME_PSD_APS_MASK: APS mask
+ */
+enum nvme_psd_apws {
+	NVME_PSD_APW_SHIFT	= 0,
+	NVME_PSD_APS_SHIFT	= 6,
+	NVME_PSD_APW_MASK	= 0x7,
+	NVME_PSD_APS_MASK	= 0x3,
+};
+
+#define NVME_PSD_APW(apws)	NVME_GET(apws, PSD_APW)
+#define NVME_PSD_APS(apws)	NVME_GET(apws, PSD_APS)
+
+/**
  * nvme_psd_power_scale() - power scale occupies the upper 3 bits
  * @ps: power scale value
  *
@@ -1239,7 +1256,7 @@ enum nvme_power_measurement_action {
  */
 static inline unsigned int nvme_psd_power_scale(__u8 ps)
 {
-	return ps >> 6;
+	return NVME_PSD_APS(ps);
 }
 
 /**

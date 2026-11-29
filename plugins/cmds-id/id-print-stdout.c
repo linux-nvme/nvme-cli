@@ -2306,7 +2306,7 @@ static char *stdout_psd_workload_str(__u8 apw)
 {
 	const char *s;
 
-	switch (apw & 0x7) {
+	switch (NVME_PSD_APW(apw)) {
 	case NVME_PSD_WORKLOAD_NP:
 		s = "-";
 		break;
@@ -2445,7 +2445,7 @@ static bool stdout_id_ctrl_ps_apw_used(struct nvme_id_ctrl *ctrl)
 	int i;
 
 	for (i = 0; i < nvme_id_ctrl_nr_psd(ctrl); i++) {
-		if (ctrl->psd[i].apws & 0x7)
+		if (NVME_PSD_APW(ctrl->psd[i].apws))
 			return true;
 	}
 
