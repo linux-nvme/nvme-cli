@@ -287,9 +287,7 @@ int solidigm_get_additional_smart_log(int argc, char **argv, struct command *acm
 	nvme_init_get_log(&cmd, NVME_NSID_ALL,
 			  solidigm_vu_smart_log_id, NVME_CSI_NVM,
 			  &smart_log_payload, sizeof(smart_log_payload));
-	cmd.cdw14 |= NVME_FIELD_ENCODE(uuid_index,
-				       NVME_LOG_CDW14_UUID_SHIFT,
-				       NVME_LOG_CDW14_UUID_MASK);
+	cmd.cdw14 |= NVME_SET(uuid_index, LOG_CDW14_UUID);
 	err = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (!err) {
 		if (flags & JSON)

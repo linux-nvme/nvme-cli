@@ -52,7 +52,5 @@ nvme_init_get_log_mi_cmd_supported_effects(struct libnvme_passthru_cmd *cmd,
 static inline void
 nvme_init_mi_cmd_flags(struct libnvme_passthru_cmd *cmd, bool ish)
 {
-	cmd->flags = NVME_FIELD_ENCODE(ish,
-			NVME_MI_ADMIN_CFLAGS_ISH_SHIFT,
-			NVME_MI_ADMIN_CFLAGS_ISH_MASK);
+	cmd->flags = NVME_SET(ish, MI_ADMIN_CFLAGS_ISH);
 }

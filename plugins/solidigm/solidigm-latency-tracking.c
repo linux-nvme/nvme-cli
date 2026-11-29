@@ -328,12 +328,8 @@ static int latency_tracker_get_log(struct latency_tracker *lt)
 	nvme_init_get_log(&cmd, NVME_NSID_ALL,
 			  lt->cfg.write ? WRITE_LOG_ID : READ_LOG_ID,
 			  NVME_CSI_NVM, &lt->stats, sizeof(lt->stats));
-	cmd.cdw10 |= NVME_FIELD_ENCODE(lt->cfg.type,
-				       NVME_LOG_CDW10_LSP_SHIFT,
-				       NVME_LOG_CDW10_LSP_MASK);
-	cmd.cdw14 |= NVME_FIELD_ENCODE(lt->uuid_index,
-				       NVME_LOG_CDW14_UUID_SHIFT,
-				       NVME_LOG_CDW14_UUID_MASK);
+	cmd.cdw10 |= NVME_SET(lt->cfg.type, LOG_CDW10_LSP);
+	cmd.cdw14 |= NVME_SET(lt->uuid_index, LOG_CDW14_UUID);
 	err = libnvme_get_log(lt->hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (err)
 		return err;

@@ -55,9 +55,7 @@ static int get_supported_log_pages_log(struct libnvme_transport_handle *hdl, int
 	nvme_init_get_log(&cmd, NVME_NSID_ALL,
 			  NVME_LOG_LID_SUPPORTED_LOG_PAGES, NVME_CSI_NVM,
 			  supported, sizeof(*supported));
-	cmd.cdw14 |= NVME_FIELD_ENCODE(uuid_index,
-				       NVME_LOG_CDW14_UUID_SHIFT,
-				       NVME_LOG_CDW14_UUID_MASK);
+	cmd.cdw14 |= NVME_SET(uuid_index, LOG_CDW14_UUID);
 	return libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 }
 

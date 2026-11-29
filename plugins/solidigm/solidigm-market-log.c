@@ -51,9 +51,7 @@ int sldgm_get_market_log(int argc, char **argv, struct command *acmd,
 	nvme_init_get_log(&cmd, NVME_NSID_ALL,
 			  MARKET_LOG_LID, NVME_CSI_NVM,
 			  log, sizeof(log));
-	cmd.cdw14 |= NVME_FIELD_ENCODE(uuid_idx,
-				       NVME_LOG_CDW14_UUID_SHIFT,
-				       NVME_LOG_CDW14_UUID_MASK);
+	cmd.cdw14 |= NVME_SET(uuid_idx, LOG_CDW14_UUID);
 	err = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (err) {
 		nvme_show_status(err);

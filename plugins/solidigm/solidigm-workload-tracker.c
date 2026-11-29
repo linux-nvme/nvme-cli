@@ -304,9 +304,7 @@ static int wltracker_show_newer_entries(struct wltracker *wlt)
 
 	nvme_init_get_log(&cmd, NVME_NSID_NONE, LID, NVME_CSI_NVM,
 			  log, sizeof(*log));
-	cmd.cdw14 |= NVME_FIELD_ENCODE(wlt->uuid_index,
-				       NVME_LOG_CDW14_UUID_SHIFT,
-				       NVME_LOG_CDW14_UUID_MASK);
+	cmd.cdw14 |= NVME_SET(wlt->uuid_index, LOG_CDW14_UUID);
 	err = libnvme_get_log(wlt->hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (err > 0) {
 		nvme_show_status(err);
