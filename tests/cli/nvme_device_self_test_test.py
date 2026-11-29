@@ -11,11 +11,13 @@ waits for the progress of a self-test from the Device Self-test log page.
 
 Usage: python3 nvme_device_self_test_test.py <path-to-nvme-binary> <mock-lib>
 """
+import json
 import os
 import signal
 import threading
+import unittest
 
-from tests.cli.nvme_mock import NSID_ALL, MockTestCase, main
+from tests.cli.nvme_mock import HAVE_JSON, NSID_ALL, MockTestCase, main
 
 OPC_DEVICE_SELF_TEST = 0x14
 LID_DEVICE_SELF_TEST = 0x06
@@ -60,6 +62,19 @@ class DeviceSelfTestTest(MockTestCase):
                            '--self-test-code=1')
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn('started', result.stdout)
+        self.assertIn('Device self-test: NVMe status: Device Self-test In '
+                      'Progress', result.stderr)
+
+    @unittest.skipUnless(HAVE_JSON, 'built without json-c')
+    def test_failed_json(self):
+        self.server.admin[OPC_DEVICE_SELF_TEST] = 0x11d    # in progress
+        result = self.nvme('device-self-test', self.ctrl,
+                           '--self-test-code=1', '-o', 'json')
+        self.assertNotEqual(result.returncode, 0)
+        out = json.loads(result.stdout)
+        status, = out['Error: Device self-test']
+        self.assertIn('Device Self-test In Progress', status['status'])
+        self.assertEqual(status['type'], 'nvme')
 
     def test_progress(self):
         """Without a self-test code, the progress of the self-test"""
