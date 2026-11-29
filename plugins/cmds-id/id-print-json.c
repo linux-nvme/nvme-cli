@@ -128,10 +128,10 @@ static void json_nvme_id_ns(struct nvme_id_ns *ns, unsigned int nsid,
 		obj_add_int(r, "noiob", le16_to_cpu(ns->noiob));
 		obj_add_uint128(r, "nvmcap", nvmcap);
 
-		if (ns->nsfeat & 0x30) {
+		if (NVME_NS_NSFEAT_OPTPERF(ns->nsfeat)) {
 			obj_add_int(r, "npwg", le16_to_cpu(ns->npwg));
 			obj_add_int(r, "npwa", le16_to_cpu(ns->npwa));
-			if (ns->nsfeat & 0x10)
+			if (NVME_NS_NSFEAT_OPTPERF_NPDG(ns->nsfeat))
 				obj_add_int(r, "npdg", le16_to_cpu(ns->npdg));
 			obj_add_int(r, "npda", le16_to_cpu(ns->npda));
 			obj_add_int(r, "nows", le16_to_cpu(ns->nows));
@@ -330,9 +330,9 @@ static void json_nvme_id_ctrl(struct nvme_id_ctrl *ctrl,
 
 		obj_add_int(psd, "max_power", le16_to_cpu(ctrl->psd[i].mp));
 		obj_add_int(psd, "max_power_scale",
-			    ctrl->psd[i].flags & NVME_PSD_FLAGS_MXPS);
+			    NVME_PSD_FLAGS_MXPS(ctrl->psd[i].flags));
 		obj_add_int(psd, "non-operational_state",
-			    !!(ctrl->psd[i].flags & NVME_PSD_FLAGS_NOPS));
+			    NVME_PSD_FLAGS_NOPS(ctrl->psd[i].flags));
 		obj_add_uint(psd, "entry_lat", le32_to_cpu(ctrl->psd[i].enlat));
 		obj_add_uint(psd, "exit_lat", le32_to_cpu(ctrl->psd[i].exlat));
 		obj_add_int(psd, "read_tput", ctrl->psd[i].rrt);
@@ -344,23 +344,24 @@ static void json_nvme_id_ctrl(struct nvme_id_ctrl *ctrl,
 			    nvme_psd_power_scale(ctrl->psd[i].ips));
 		obj_add_int(psd, "active_power",
 			    le16_to_cpu(ctrl->psd[i].actp));
-		obj_add_int(psd, "active_power_work", ctrl->psd[i].apws & 7);
+		obj_add_int(psd, "active_power_work",
+			    NVME_PSD_APW(ctrl->psd[i].apws));
 		obj_add_int(psd, "active_scale",
 			    nvme_psd_power_scale(ctrl->psd[i].apws));
 		obj_add_int(psd, "emerg_power_fail_recover_time",
 			    ctrl->psd[i].epfrt);
 		obj_add_int(psd, "emerg_power_fail_recover_scale",
-			    ctrl->psd[i].epfr_fqv_ts & 0xf);
+			    NVME_PSD_EPFRTS(ctrl->psd[i].epfr_fqv_ts));
 		obj_add_int(psd, "force_quiesce_vault_time", ctrl->psd[i].fqvt);
 		obj_add_int(psd, "force_quiesce_vault_scale",
-			    ctrl->psd[i].epfr_fqv_ts >> 4);
+			    NVME_PSD_FQVTS(ctrl->psd[i].epfr_fqv_ts));
 		obj_add_int(psd, "emerg_power_fail_vault_time",
 			    ctrl->psd[i].epfvt);
 		obj_add_int(psd, "emerg_power_fail_vault_scale",
-			    ctrl->psd[i].epfvts & 0xf);
+			    NVME_PSD_EPFVTS(ctrl->psd[i].epfvts));
 		obj_add_int(psd, "max_bandwidth", ctrl->psd[i].mbw);
 		obj_add_int(psd, "max_bandwidth_scale",
-			    ctrl->psd[i].mbws & 0x7);
+			    NVME_PSD_MBWS(ctrl->psd[i].mbws));
 		obj_add_int(psd, "min_idle_io_exit_lat_limit",
 			    le16_to_cpu(ctrl->psd[i].miiell));
 
@@ -463,11 +464,11 @@ static void json_id_ctrl_rpmbs(__le32 ctrl_rpmbs)
 {
 	struct json_object *r = json_root();
 	__u32 rpmbs = le32_to_cpu(ctrl_rpmbs);
-	__u32 asz = (rpmbs & 0xFF000000) >> 24;
-	__u32 tsz = (rpmbs & 0xFF0000) >> 16;
-	__u32 rsvd = (rpmbs & 0xFFC0) >> 6;
-	__u32 auth = (rpmbs & 0x38) >> 3;
-	__u32 rpmb = rpmbs & 7;
+	__u32 asz = NVME_CTRL_RPMBS_ASZE(rpmbs);
+	__u32 tsz = NVME_CTRL_RPMBS_TSZE(rpmbs);
+	__u32 rsvd = NVME_CTRL_RPMBS_RSVD6(rpmbs);
+	__u32 auth = NVME_CTRL_RPMBS_AUTHM(rpmbs);
+	__u32 rpmb = NVME_CTRL_RPMBS_NRPMBU(rpmbs);
 
 	obj_add_uint_nx(r, "[31:24]: Access Size", asz);
 	obj_add_uint_nx(r, "[23:16]: Total Size", tsz);
@@ -494,8 +495,8 @@ static void json_nvme_id_ctrl_nvm(struct nvme_id_ctrl_nvm *ctrl_nvm)
 	obj_add_uint(r, "aocs", le16_to_cpu(ctrl_nvm->aocs));
 
 	if (json_verbose_mode()) {
-		__u16 rsvd = (ctrl_nvm->aocs & 0xfffe) >> 1;
-		__u8 ralbas = ctrl_nvm->aocs & 0x1;
+		__u16 rsvd = NVME_ID_CTRL_NVM_AOCS_RSVD1(ctrl_nvm->aocs);
+		__u8 ralbas = NVME_ID_CTRL_NVM_AOCS_RALBAS(ctrl_nvm->aocs);
 
 		if (rsvd)
 			obj_add_uint(r, "[15:1]: Reserved", rsvd);
@@ -528,13 +529,13 @@ static void json_nvme_nvm_id_ns(struct nvme_nvm_id_ns *nvm_ns,
 		struct json_object *elbaf = json_create_object();
 		unsigned int elbaf_val = le32_to_cpu(nvm_ns->elbaf[i]);
 
-		obj_add_uint(elbaf, "sts", elbaf_val & 0x7F);
-		obj_add_uint(elbaf, "pif", (elbaf_val >> 7) & 0x3);
-		obj_add_uint(elbaf, "qpif", (elbaf_val >> 9) & 0xF);
+		obj_add_uint(elbaf, "sts", NVME_NVM_ELBAF_STS(elbaf_val));
+		obj_add_uint(elbaf, "pif", NVME_NVM_ELBAF_PIF(elbaf_val));
+		obj_add_uint(elbaf, "qpif", NVME_NVM_ELBAF_QPIF(elbaf_val));
 
 		array_add_obj(elbafs, elbaf);
 	}
-	if (ns->nsfeat & 0x20)
+	if (NVME_NS_NSFEAT_OPTPERF_LARGE(ns->nsfeat))
 		obj_add_int(r, "npdgl", le32_to_cpu(nvm_ns->npdgl));
 
 	obj_add_uint(r, "nprg", le32_to_cpu(nvm_ns->nprg));
