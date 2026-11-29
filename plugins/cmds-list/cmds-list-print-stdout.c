@@ -118,7 +118,8 @@ static void strset_iterate_sorted_(const struct strset *set,
 	size_t i;
 
 	strset_iterate_(set, name_collect, &nc);
-	qsort(nc.names, nc.count, sizeof(*nc.names), name_natcmp_qsort);
+	if (nc.count > 1)
+		qsort(nc.names, nc.count, sizeof(*nc.names), name_natcmp_qsort);
 
 	for (i = 0; i < nc.count; i++) {
 		if (!handle(nc.names[i], (void *)data))

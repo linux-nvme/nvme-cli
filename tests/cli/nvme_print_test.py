@@ -263,6 +263,12 @@ class PrintCLITest(MockTestCase):
                         # a missing hostnqn is generated anew each run
                         self._run(cmd + fmt, compare=False)
 
+    def test_list_empty(self):
+        for cmd in _LIST:
+            for fmt in _LIST_FORMATS:
+                with self.subTest(cmd=' '.join(cmd + fmt)):
+                    self._run(cmd + fmt, compare=False)
+
     def test_persistent_event(self):
         # One event of each type. Each one has enough data for the largest
         # event (SMART / Health, 512 bytes).
