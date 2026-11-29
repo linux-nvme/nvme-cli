@@ -236,6 +236,7 @@ class SN820CLTest(WdcModel, MockTestCase):
         'wdc vs-cloud-log',
         'wdc vs-hw-rev-log',
         'wdc vs-device-waf',
+        'sndk vs-smart-add-log',
     )
 
     def test_temperature_stats_below_zero(self):
