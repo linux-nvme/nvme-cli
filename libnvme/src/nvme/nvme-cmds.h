@@ -25,10 +25,6 @@
 #include <nvme/nvme-cmds-nvm.h>
 #include <nvme/nvme-cmds-zns.h>
 
-#define NVME_FIELD_DECODE(value, shift, mask) \
-	(((value) >> (shift)) & (mask))
-
-
 /**
  * libnvme_get_log() - Get log page data
  * @hdl:	Transport handle

@@ -770,15 +770,10 @@ static void fill_scsi_rw16_cdb(struct libnvme_passthru_cmd *cmd, UCHAR cdb[16])
 	__u8 opcode = (cmd->opcode == nvme_cmd_read) ?
 			SCSIOP_READ16 : SCSIOP_WRITE16;
 	__u64 lba = ((__u64)cmd->cdw11 << 32) | cmd->cdw10;
-	__u32 transfer_len = NVME_FIELD_DECODE(cmd->cdw12,
-			NVME_IOCS_COMMON_CDW12_NLB_SHIFT,
-			NVME_IOCS_COMMON_CDW12_NLB_MASK) + 1; /* NLB + 1 */
-	__u8 prinfo = NVME_FIELD_DECODE(cmd->cdw12,
-			NVME_IOCS_COMMON_CDW12_PRINFO_SHIFT,
-			NVME_IOCS_COMMON_CDW12_PRINFO_MASK);
-	__u8 fua = NVME_FIELD_DECODE(cmd->cdw12,
-			NVME_IOCS_COMMON_CDW12_FUA_SHIFT,
-			NVME_IOCS_COMMON_CDW12_FUA_MASK);
+	__u32 transfer_len =
+	    NVME_GET(cmd->cdw12, IOCS_COMMON_CDW12_NLB) + 1; /* NLB + 1 */
+	__u8 prinfo = NVME_GET(cmd->cdw12, IOCS_COMMON_CDW12_PRINFO);
+	__u8 fua = NVME_GET(cmd->cdw12, IOCS_COMMON_CDW12_FUA);
 
 	__u8 wrrdprotect = nvme_prinfo_to_scsi_wrrdprotect(prinfo);
 
@@ -1071,9 +1066,7 @@ static int submit_io_dsm_deallocate(struct libnvme_transport_handle *hdl,
 		goto out;
 	}
 
-	nr = NVME_FIELD_DECODE(cmd->cdw10,
-			NVME_DSM_CDW10_NR_SHIFT,
-			NVME_DSM_CDW10_NR_MASK) + 1; /* NR + 1 */
+	nr = NVME_GET(cmd->cdw10, DSM_CDW10_NR) + 1; /* NR + 1 */
 
 	if (!cmd->addr || cmd->data_len < nr * sizeof(*ranges)) {
 		err = -EINVAL;
@@ -1192,15 +1185,9 @@ static int submit_io_dsm(struct libnvme_transport_handle *hdl,
 		return -ENOTSUP;
 	}
 
-	ad = NVME_FIELD_DECODE(cmd->cdw11,
-			NVME_DSM_CDW11_AD_SHIFT,
-			NVME_DSM_CDW11_AD_MASK);
-	idr = NVME_FIELD_DECODE(cmd->cdw11,
-			NVME_DSM_CDW11_IDR_SHIFT,
-			NVME_DSM_CDW11_IDR_MASK);
-	idw = NVME_FIELD_DECODE(cmd->cdw11,
-			NVME_DSM_CDW11_IDW_SHIFT,
-			NVME_DSM_CDW11_IDW_MASK);
+	ad = NVME_GET(cmd->cdw11, DSM_CDW11_AD);
+	idr = NVME_GET(cmd->cdw11, DSM_CDW11_IDR);
+	idw = NVME_GET(cmd->cdw11, DSM_CDW11_IDW);
 
 	/*
 	 * Per Microsoft StorNVMe documentation, only the Deallocate attribute
@@ -1251,9 +1238,7 @@ static int submit_admin_get_log_page(struct libnvme_transport_handle *hdl,
 	}
 
 	/* Command Set Indicator values other than NVME_CSI_NVM not supported */
-	csi = NVME_FIELD_DECODE(cmd->cdw14,
-				NVME_LOG_CDW14_CSI_SHIFT,
-				NVME_LOG_CDW14_CSI_MASK);
+	csi = NVME_GET(cmd->cdw14, LOG_CDW14_CSI);
 	if (csi != NVME_CSI_NVM) {
 		/*
 		 * IOCTL_STORAGE_QUERY_PROPERTY doesn't take a CSI-equivalent
@@ -1288,23 +1273,19 @@ static int submit_admin_get_log_page(struct libnvme_transport_handle *hdl,
 	protocol_data->ProtocolType = ProtocolTypeNvme;
 	protocol_data->DataType = NVMeDataTypeLogPage;
 
-	protocol_data->ProtocolDataRequestValue = NVME_FIELD_DECODE(cmd->cdw10,
-					NVME_LOG_CDW10_LID_SHIFT,
-					NVME_LOG_CDW10_LID_MASK);
+	protocol_data->ProtocolDataRequestValue =
+	    NVME_GET(cmd->cdw10, LOG_CDW10_LID);
 
 	protocol_data->ProtocolDataRequestSubValue = cmd->cdw12;  /* LPO[31:0]  */
 	protocol_data->ProtocolDataRequestSubValue2 = cmd->cdw13; /* LPO[63:32] */
 
-	protocol_data->ProtocolDataRequestSubValue3 = NVME_FIELD_DECODE(cmd->cdw11,
-					NVME_LOG_CDW11_LSI_SHIFT,
-					NVME_LOG_CDW11_LSI_MASK);
+	protocol_data->ProtocolDataRequestSubValue3 =
+	    NVME_GET(cmd->cdw11, LOG_CDW11_LSI);
 
-	protocol_data_subval.RetainAsynEvent = NVME_FIELD_DECODE(cmd->cdw10,
-					NVME_LOG_CDW10_RAE_SHIFT,
-					NVME_LOG_CDW10_RAE_MASK);
-	protocol_data_subval.LogSpecificField = NVME_FIELD_DECODE(cmd->cdw10,
-					NVME_LOG_CDW10_LSP_SHIFT,
-					NVME_LOG_CDW10_LSP_MASK);
+	protocol_data_subval.RetainAsynEvent =
+	    NVME_GET(cmd->cdw10, LOG_CDW10_RAE);
+	protocol_data_subval.LogSpecificField =
+	    NVME_GET(cmd->cdw10, LOG_CDW10_LSP);
 	protocol_data->ProtocolDataRequestSubValue4 = protocol_data_subval.AsUlong;
 
 	protocol_data->ProtocolDataLength = cmd->data_len;
@@ -1394,14 +1375,10 @@ static int submit_admin_identify(struct libnvme_transport_handle *hdl,
 	 * on Windows, but allow the requested command to be issued and fail
 	 * if not supported.
 	 */
-	cns = NVME_FIELD_DECODE(cmd->cdw10,
-				NVME_IDENTIFY_CDW10_CNS_SHIFT,
-				NVME_IDENTIFY_CDW10_CNS_MASK);
+	cns = NVME_GET(cmd->cdw10, IDENTIFY_CDW10_CNS);
 
 	/* Command Set Indicator values other than NVME_CSI_NVM not supported */
-	csi = NVME_FIELD_DECODE(cmd->cdw11,
-				NVME_IDENTIFY_CDW11_CSI_SHIFT,
-				NVME_IDENTIFY_CDW11_CSI_MASK);
+	csi = NVME_GET(cmd->cdw11, IDENTIFY_CDW11_CSI);
 	if (csi != NVME_CSI_NVM) {
 		err = -ENOTSUP;
 		goto out;
@@ -1800,17 +1777,13 @@ static int submit_admin_fw_commit(struct libnvme_transport_handle *hdl,
 
 	firmware_activate->Version = sizeof(STORAGE_HW_FIRMWARE_ACTIVATE);
 	firmware_activate->Size = sizeof(STORAGE_HW_FIRMWARE_ACTIVATE);
-	firmware_activate->Slot = NVME_FIELD_DECODE(cmd->cdw10,
-			NVME_FW_COMMIT_CDW10_FS_SHIFT,
-			NVME_FW_COMMIT_CDW10_FS_MASK);
+	firmware_activate->Slot = NVME_GET(cmd->cdw10, FW_COMMIT_CDW10_FS);
 
 	/* For NVMe devices, the target is the controller */
 	firmware_activate->Flags = STORAGE_HW_FIRMWARE_REQUEST_FLAG_CONTROLLER;
 
 	/* Set additional flags based on the commit action */
-	commit_action = NVME_FIELD_DECODE(cmd->cdw10,
-		NVME_FW_COMMIT_CDW10_CA_SHIFT,
-		NVME_FW_COMMIT_CDW10_CA_MASK);
+	commit_action = NVME_GET(cmd->cdw10, FW_COMMIT_CDW10_CA);
 
 	/*
 	 * Testing shows Windows only supports two commit behaviors:
@@ -2021,12 +1994,8 @@ static int submit_admin_sanitize_reinit_media(
 		goto out;
 	}
 
-	sanact = NVME_FIELD_DECODE(cmd->cdw10,
-			NVME_SANITIZE_CDW10_SANACT_SHIFT,
-			NVME_SANITIZE_CDW10_SANACT_MASK);
-	ause = NVME_FIELD_DECODE(cmd->cdw10,
-			NVME_SANITIZE_CDW10_AUSE_SHIFT,
-			NVME_SANITIZE_CDW10_AUSE_MASK);
+	sanact = NVME_GET(cmd->cdw10, SANITIZE_CDW10_SANACT);
+	ause = NVME_GET(cmd->cdw10, SANITIZE_CDW10_AUSE);
 
 	switch (sanact) {
 	case NVME_SANITIZE_SANACT_START_BLOCK_ERASE:
@@ -2301,9 +2270,7 @@ static int submit_admin_format_nvm(struct libnvme_transport_handle *hdl,
 	 * Extract the Secure Erase Settings (SES) from CDW10 and call the
 	 * appropriate implementation based on the requested erase type.
 	 */
-	ses = NVME_FIELD_DECODE(cmd->cdw10,
-			NVME_FORMAT_CDW10_SES_SHIFT,
-			NVME_FORMAT_CDW10_SES_MASK);
+	ses = NVME_GET(cmd->cdw10, FORMAT_CDW10_SES);
 
 	/*
 	 * Per Microsoft StorNVMe documentation:
@@ -2400,19 +2367,11 @@ static int submit_admin_security_send_receive(
 	 */
 	pass_through->Cdb[0] = is_send ?
 		SCSIOP_SECURITY_PROTOCOL_OUT : SCSIOP_SECURITY_PROTOCOL_IN;
-	pass_through->Cdb[1] = NVME_FIELD_DECODE(cmd->cdw10,
-			NVME_SECURITY_SECP_SHIFT,
-			NVME_SECURITY_SECP_MASK);
-	pass_through->Cdb[2] = NVME_FIELD_DECODE(cmd->cdw10,
-			NVME_SECURITY_SPSP1_SHIFT,
-			NVME_SECURITY_SPSP1_MASK);
-	pass_through->Cdb[3] = NVME_FIELD_DECODE(cmd->cdw10,
-			NVME_SECURITY_SPSP0_SHIFT,
-			NVME_SECURITY_SPSP0_MASK);
+	pass_through->Cdb[1] = NVME_GET(cmd->cdw10, SECURITY_SECP);
+	pass_through->Cdb[2] = NVME_GET(cmd->cdw10, SECURITY_SPSP1);
+	pass_through->Cdb[3] = NVME_GET(cmd->cdw10, SECURITY_SPSP0);
 	pass_through->Cdb[4] = 0;  /* Reserved */
-	pass_through->Cdb[5] = NVME_FIELD_DECODE(cmd->cdw10,
-			NVME_SECURITY_NSSF_SHIFT,
-			NVME_SECURITY_NSSF_MASK);
+	pass_through->Cdb[5] = NVME_GET(cmd->cdw10, SECURITY_NSSF);
 	/* Transfer/Allocation length (CDW11) in big-endian */
 	pass_through->Cdb[6] = (cmd->cdw11 >> 24) & 0xFF;
 	pass_through->Cdb[7] = (cmd->cdw11 >> 16) & 0xFF;
