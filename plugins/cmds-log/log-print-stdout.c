@@ -1790,45 +1790,49 @@ static struct shr_table *
 stdout_support_log_verbose_table(__u32 support, __u8 lid)
 {
 	struct shr_table *t;
-	__u16 lidsp = support >> 16;
+	__u16 lidsp = NVME_LOG_LIDS_LIDSP(support);
 
 	t = stdout_bits_table_create();
 	if (!t)
 		return NULL;
 
-	stdout_bits_add(t, "[0:0]", support & 0x1, "LSUPP is %sSupported",
-			(support & 0x1) ? "" : "Not ");
-	stdout_bits_add(t, "[1:1]", (support >> 0x1) & 0x1,
+	stdout_bits_add(t, "[0:0]", NVME_LOG_LIDS_LSUPP(support),
+			"LSUPP is %sSupported",
+			NVME_LOG_LIDS_LSUPP(support) ? "" : "Not ");
+	stdout_bits_add(t, "[1:1]", NVME_LOG_LIDS_IOS(support),
 			"IOS is %sSupported",
-			((support >> 0x1) & 0x1) ? "" : "Not ");
+			NVME_LOG_LIDS_IOS(support) ? "" : "Not ");
 
 	switch (lid) {
 	case NVME_LOG_LID_TELEMETRY_HOST:
-		stdout_bits_add(t, "[16:16]", lidsp & 0x1,
+		stdout_bits_add(t, "[16:16]", NVME_LOG_LIDS_LIDSP_MCDAS(lidsp),
 				"Maximum Created Data Area is %sSupported",
-				(lidsp & 0x1) ? "" : "Not ");
+				NVME_LOG_LIDS_LIDSP_MCDAS(lidsp) ? "" : "Not ");
 		break;
 	case NVME_LOG_LID_PERSISTENT_EVENT:
 		stdout_bits_add(
-			t, "[16:16]", lidsp & 0x1,
+			t, "[16:16]", NVME_LOG_LIDS_LIDSP_ECRH(lidsp),
 			"Establish Context and Read 512 Bytes of Header is %sSupported",
-			(lidsp & 0x1) ? "" : "Not ");
+			NVME_LOG_LIDS_LIDSP_ECRH(lidsp) ? "" : "Not ");
 		break;
 	case NVME_LOG_LID_DISCOVERY:
-		stdout_bits_add(t, "[16:16]", lidsp & 0x1,
+		stdout_bits_add(t, "[16:16]",
+			NVME_LOG_LIDS_LIDSP_EXTDLPES(lidsp),
 			"Extended Discovery Log Page Entry is %sSupported",
-			(lidsp & 0x1) ? "" : "Not ");
-		stdout_bits_add(t, "[17:17]", (lidsp >> 1) & 0x1,
+			NVME_LOG_LIDS_LIDSP_EXTDLPES(lidsp) ? "" : "Not ");
+		stdout_bits_add(t, "[17:17]", NVME_LOG_LIDS_LIDSP_PLEOS(lidsp),
 				"Port Local Entries Only is %sSupported",
-				((lidsp >> 1) & 0x1) ? "" : "Not ");
-		stdout_bits_add(t, "[18:18]", (lidsp >> 2) & 0x1,
-				"All NVM Subsystem Entries is %sSupported",
-				((lidsp >> 2) & 0x1) ? "" : "Not ");
+				NVME_LOG_LIDS_LIDSP_PLEOS(lidsp) ? "" : "Not ");
+		stdout_bits_add(t, "[18:18]",
+		    NVME_LOG_LIDS_LIDSP_ALLSUBES(lidsp),
+		    "All NVM Subsystem Entries is %sSupported",
+		    NVME_LOG_LIDS_LIDSP_ALLSUBES(lidsp) ? "" : "Not ");
 		break;
 	case NVME_LOG_LID_HOST_DISCOVERY:
-		stdout_bits_add(t, "[16:16]", lidsp & 0x1,
-				"All Host Entries is %sSupported",
-				(lidsp & 0x1) ? "" : "Not ");
+		stdout_bits_add(t, "[16:16]",
+		    NVME_LOG_LIDS_LIDSP_ALLHOSTES(lidsp),
+		    "All Host Entries is %sSupported",
+		    NVME_LOG_LIDS_LIDSP_ALLHOSTES(lidsp) ? "" : "Not ");
 		break;
 	default:
 		break;
@@ -1852,7 +1856,7 @@ static void stdout_supported_log(struct nvme_supported_log_pages *support_log,
 
 	for (lid = 0; lid < 256; lid++) {
 		support = le32_to_cpu(support_log->lid_support[lid]);
-		if (support & 0x1) {
+		if (NVME_LOG_LIDS_LSUPP(support)) {
 			char name[16];
 			int row;
 
@@ -2062,10 +2066,10 @@ static void stdout_smart_log(struct nvme_smart_log *smart, unsigned int nsid,
 	stdout_kv_add(t, "Operational Lifetime Energy Consumed", "%"PRIu64,
 		      le64_to_cpu(smart->op_lifetime_energy_consumed));
 	stdout_kv_add(t, "Interval Power Measurement Type", "%s",
-		      nvme_power_measurement_type_to_string(
-				      (ipm >> 20) & 0x3f));
+	    nvme_power_measurement_type_to_string(NVME_SMART_IPM_PMT(ipm)));
 
-	ipm_str = stdout_power_and_scale_str(ipm & 0xffff, (ipm >> 16) & 0x3);
+	ipm_str = stdout_power_and_scale_str(NVME_SMART_IPM_IPMV(ipm),
+					     NVME_SMART_IPM_IPMS(ipm));
 	stdout_kv_add(t, "Interval Power Measurement", "%s", ipm_str ?: "-");
 
 	stdout_kv_table_finish(t, "smart-log");
@@ -2165,7 +2169,7 @@ static void stdout_self_test_result(struct nvme_st_result *res)
 		return;
 	shr_table_set_indent(t, 2);
 
-	op = res->dsts & NVME_ST_RESULT_MASK;
+	op = NVME_ST_RESULT(res->dsts);
 	if (verbose)
 		stdout_kv_add(t, "Operation Result", "%#x %s", op,
 			      (op < ARRAY_SIZE(test_res) && test_res[op]) ?
@@ -2175,7 +2179,7 @@ static void stdout_self_test_result(struct nvme_st_result *res)
 		stdout_kv_add(t, "Operation Result", "%#x", op);
 
 	if (op != NVME_ST_RESULT_NOT_USED) {
-		code = res->dsts >> NVME_ST_CODE_SHIFT;
+		code = NVME_ST_CODE(res->dsts);
 		if (verbose)
 			stdout_kv_add(t, "Self Test Code", "%x %s", code,
 				      code < ARRAY_SIZE(code_desc) &&
@@ -2203,10 +2207,10 @@ static void stdout_self_test_result(struct nvme_st_result *res)
 		if (res->vdi & NVME_ST_VALID_DIAG_INFO_SC) {
 			if (verbose)
 				stdout_kv_add(t, "Status Code", "%#x %s",
-					      res->sc,
-					      libnvme_status_to_string(
-						(res->sct & 7) << 8 | res->sc,
-						false));
+				    res->sc,
+				    libnvme_status_to_string(
+					NVME_SET(res->sct, SCT) | res->sc,
+					false));
 			else
 				stdout_kv_add(t, "Status Code", "%#x",
 					      res->sc);
@@ -2849,11 +2853,13 @@ static void stdout_power_meas_log(struct nvme_power_meas_log *log, __u32 size)
 	stdout_kv_add(t, "Power Histogram Descriptor Overflow Count", "%u",
 		      le32_to_cpu(log->phdoc));
 
-	aipwr_str = stdout_power_and_scale_str(aipwr & 0xffff,
-						(aipwr >> 16) & 0x3);
+	aipwr_str =
+	    stdout_power_and_scale_str(NVME_POWER_MEAS_AIPWRV(aipwr),
+				       NVME_POWER_MEAS_AIPWRS(aipwr));
 	stdout_kv_add(t, "Average Interval Power", "%s", aipwr_str ?: "-");
-	mipwr_str = stdout_power_and_scale_str(mipwr & 0xffff,
-						(mipwr >> 16) & 0x3);
+	mipwr_str =
+	    stdout_power_and_scale_str(NVME_POWER_MEAS_MIPWRV(mipwr),
+				       NVME_POWER_MEAS_MIPWRS(mipwr));
 	stdout_kv_add(t, "Maximum Interval Power", "%s", mipwr_str ?: "-");
 
 	row = stdout_kv_add(t, "Maximum Interval Power Timestamp", "%s",
@@ -2885,7 +2891,8 @@ static void stdout_power_meas_log(struct nvme_power_meas_log *log, __u32 size)
 			stdout_kv_add(t, "Power Histogram Bin Count", "%u",
 				      le32_to_cpu(log->descs[i].phbc));
 			phblt_str = stdout_power_and_scale_str(
-				phblt & 0xffff, (phblt >> 16) & 0x3);
+			    NVME_POWER_PHD_PHBLT_PWRV(phblt),
+			    NVME_POWER_PHD_PHBLT_PWRS(phblt));
 			stdout_kv_add(t, "Power Histogram Bin Lower Threshold",
 				      "%s",
 				      phblt_str ?: "-");
