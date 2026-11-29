@@ -299,7 +299,7 @@ struct libnvmf_vendor_defaults *libnvmf_vendor_load(
 	 */
 	for (i = 0; i < nr_dirs && !r; i++)
 		r = collect_dir(dirs[i], &files, &nr);
-	if (!r)
+	if (!r && nr > 1)
 		qsort(files, nr, sizeof(*files), vendor_file_cmp);
 	for (i = 0; i < nr; i++) {
 		if (!r && !masked(files[i].path))
