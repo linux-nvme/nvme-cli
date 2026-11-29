@@ -218,20 +218,12 @@ static int get_log(int argc, char **argv, struct command *acmd, struct plugin *p
 		else
 			nvme_show_error("ISH is supported only for NVMe-MI");
 	}
-	cmd.cdw10 |= NVME_FIELD_ENCODE(cfg.lsp,
-			NVME_LOG_CDW10_LSP_SHIFT,
-			NVME_LOG_CDW10_LSP_MASK);
-	cmd.cdw11 |= NVME_FIELD_ENCODE(cfg.lsi,
-			NVME_LOG_CDW11_LSI_SHIFT,
-			NVME_LOG_CDW11_LSI_MASK);
+	cmd.cdw10 |= NVME_SET(cfg.lsp, LOG_CDW10_LSP);
+	cmd.cdw11 |= NVME_SET(cfg.lsi, LOG_CDW11_LSI);
 	cmd.cdw12 = cfg.lpo & 0xffffffff;
 	cmd.cdw13 = cfg.lpo >> 32;
-	cmd.cdw14 |= NVME_FIELD_ENCODE(cfg.uuid_index,
-			NVME_LOG_CDW14_UUID_SHIFT,
-			NVME_LOG_CDW14_UUID_MASK) |
-		     NVME_FIELD_ENCODE(cfg.ot,
-			NVME_LOG_CDW14_OT_SHIFT,
-			NVME_LOG_CDW14_OT_MASK);
+	cmd.cdw14 |= NVME_SET(cfg.uuid_index, LOG_CDW14_UUID) |
+		     NVME_SET(cfg.ot, LOG_CDW14_OT);
 
 	err = libnvme_get_log(hdl, &cmd, cfg.rae, cfg.xfer_len);
 	if (err) {
