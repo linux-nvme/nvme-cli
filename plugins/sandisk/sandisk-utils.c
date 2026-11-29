@@ -1315,10 +1315,10 @@ static void sndk_print_ext_smart_cloud_log_normal(void *data, int mask)
 		uint128_t_to_string(le128_to_cpu(
 					ext_smart_log_ptr->ext_smart_pmuws)));
 	printf("  Bad User NAND Block Count (Normalized) (Int) : %d\n",
-			le16_to_cpu(*(uint16_t *)ext_smart_log_ptr->ext_smart_bunbc));
+	       shr_get_unaligned_le16(ext_smart_log_ptr->ext_smart_bunbc));
 	printf("  Bad User NAND Block Count (Raw) (Int)	: %"PRIu64"\n",
-			le64_to_cpu(*(uint64_t *)ext_smart_log_ptr->ext_smart_bunbc &
-					0xFFFFFFFFFFFF0000));
+	       shr_get_unaligned_le64(ext_smart_log_ptr->ext_smart_bunbc) &
+	       UINT64_C(0xFFFFFFFFFFFF0000));
 	printf("  XOR Recovery Count (Int) : %"PRIu64"\n",
 			le64_to_cpu(ext_smart_log_ptr->ext_smart_xrc));
 	printf("  Uncorrectable Read Error Count (Int) : %"PRIu64"\n",
@@ -1346,15 +1346,15 @@ static void sndk_print_ext_smart_cloud_log_normal(void *data, int mask)
 	printf("  User data erase counts (Average TLC) (Int) : %"PRIu64"\n",
 			le64_to_cpu(ext_smart_log_ptr->ext_smart_avudec));
 	printf("  Program Fail Count (Normalized) (Int) : %d\n",
-			le16_to_cpu(*(uint16_t *)ext_smart_log_ptr->ext_smart_pfc));
+	       shr_get_unaligned_le16(ext_smart_log_ptr->ext_smart_pfc));
 	printf("  Program Fail Count (Raw) (Int) : %"PRIu64"\n",
-			le64_to_cpu(*(uint64_t *)ext_smart_log_ptr->ext_smart_pfc &
-					0xFFFFFFFFFFFF0000));
+	       shr_get_unaligned_le64(ext_smart_log_ptr->ext_smart_pfc) &
+	       UINT64_C(0xFFFFFFFFFFFF0000));
 	printf("  Erase Fail Count (Normalized) (Int) : %d\n",
-			le16_to_cpu(*(uint16_t *)ext_smart_log_ptr->ext_smart_efc));
+	       shr_get_unaligned_le16(ext_smart_log_ptr->ext_smart_efc));
 	printf("  Erase Fail Count (Raw) (Int) : %"PRIu64"\n",
-			le64_to_cpu(*(uint64_t *)ext_smart_log_ptr->ext_smart_efc &
-					0xFFFFFFFFFFFF0000));
+	       shr_get_unaligned_le64(ext_smart_log_ptr->ext_smart_efc) &
+	       UINT64_C(0xFFFFFFFFFFFF0000));
 	if (mask == SNDK_SCA_V1_ALL) {
 		printf("  PCIe Correctable Error Count (Int) : %"PRIu64"\n",
 			le64_to_cpu(ext_smart_log_ptr->ext_smart_pcec));
@@ -1381,10 +1381,10 @@ static void sndk_print_ext_smart_cloud_log_normal(void *data, int mask)
 			le64_to_cpu(ext_smart_log_ptr->ext_smart_rfsc));
 	}
 	printf("  Bad System NAND Block Count (Normalized) (Int) : %d\n",
-			le16_to_cpu(*(uint16_t *)ext_smart_log_ptr->ext_smart_bsnbc));
+	       shr_get_unaligned_le16(ext_smart_log_ptr->ext_smart_bsnbc));
 	printf("  Bad System NAND Block Count (Raw) (Int) : %"PRIu64"\n",
-			le64_to_cpu(*(uint64_t *)ext_smart_log_ptr->ext_smart_bsnbc &
-					0xFFFFFFFFFFFF0000));
+	       shr_get_unaligned_le64(ext_smart_log_ptr->ext_smart_bsnbc) &
+	       UINT64_C(0xFFFFFFFFFFFF0000));
 	printf("  Endurance Estimate (Total Writable Lifetime Bytes) (Bytes) :  %s\n",
 		uint128_t_to_string(
 			le128_to_cpu(ext_smart_log_ptr->ext_smart_eest)));
@@ -1443,9 +1443,10 @@ static void sndk_print_ext_smart_cloud_log_json(void *data, int mask)
 	json_object_add_value_uint128(root, "physical_media_units_bytes_slc",
 				      le128_to_cpu(ext_smart_log_ptr->ext_smart_pmuws));
 	json_object_add_value_uint(root, "bad_user_blocks_normalized",
-				   le16_to_cpu(*(uint16_t *)ext_smart_log_ptr->ext_smart_bunbc));
+		shr_get_unaligned_le16(ext_smart_log_ptr->ext_smart_bunbc));
 	json_object_add_value_uint64(root, "bad_user_blocks_raw",
-	    le64_to_cpu(*(uint64_t *)ext_smart_log_ptr->ext_smart_bunbc & 0xFFFFFFFFFFFF0000));
+		shr_get_unaligned_le64(ext_smart_log_ptr->ext_smart_bunbc) &
+		UINT64_C(0xFFFFFFFFFFFF0000));
 	json_object_add_value_uint64(root, "xor_recovery_count",
 				     le64_to_cpu(ext_smart_log_ptr->ext_smart_xrc));
 	json_object_add_value_uint64(root, "uncorrectable_read_errors",
@@ -1473,13 +1474,15 @@ static void sndk_print_ext_smart_cloud_log_json(void *data, int mask)
 	json_object_add_value_uint64(root, "avg_tlc_user_data_erase_count",
 				     le64_to_cpu(ext_smart_log_ptr->ext_smart_avudec));
 	json_object_add_value_uint(root, "program_fail_count_normalized",
-				   le16_to_cpu(*(uint16_t *)ext_smart_log_ptr->ext_smart_pfc));
+		shr_get_unaligned_le16(ext_smart_log_ptr->ext_smart_pfc));
 	json_object_add_value_uint64(root, "program_fail_count_raw",
-	    le64_to_cpu(*(uint64_t *)ext_smart_log_ptr->ext_smart_pfc & 0xFFFFFFFFFFFF0000));
+		shr_get_unaligned_le64(ext_smart_log_ptr->ext_smart_pfc) &
+		UINT64_C(0xFFFFFFFFFFFF0000));
 	json_object_add_value_uint(root, "erase_fail_count_normalized",
-				   le16_to_cpu(*(uint16_t *)ext_smart_log_ptr->ext_smart_efc));
+		shr_get_unaligned_le16(ext_smart_log_ptr->ext_smart_efc));
 	json_object_add_value_uint64(root, "erase_fail_count_raw",
-	    le64_to_cpu(*(uint64_t *)ext_smart_log_ptr->ext_smart_efc & 0xFFFFFFFFFFFF0000));
+		shr_get_unaligned_le64(ext_smart_log_ptr->ext_smart_efc) &
+		UINT64_C(0xFFFFFFFFFFFF0000));
 	if (mask == SNDK_SCA_V1_ALL) {
 		json_object_add_value_uint64(root, "pcie_correctable_errors",
 					   le64_to_cpu(ext_smart_log_ptr->ext_smart_pcec));
@@ -1504,9 +1507,10 @@ static void sndk_print_ext_smart_cloud_log_json(void *data, int mask)
 		json_object_add_value_uint64(root, "read_refresh_count",
 					     le64_to_cpu(ext_smart_log_ptr->ext_smart_rfsc));
 	json_object_add_value_uint(root, "bad_system_block_normalized",
-				      le16_to_cpu(*(uint16_t *)ext_smart_log_ptr->ext_smart_bsnbc));
+		shr_get_unaligned_le16(ext_smart_log_ptr->ext_smart_bsnbc));
 	json_object_add_value_uint64(root, "bad_system_block_raw",
-	    le64_to_cpu(*(uint64_t *)ext_smart_log_ptr->ext_smart_bsnbc & 0xFFFFFFFFFFFF0000));
+		shr_get_unaligned_le64(ext_smart_log_ptr->ext_smart_bsnbc) &
+		UINT64_C(0xFFFFFFFFFFFF0000));
 	json_object_add_value_uint128(root, "endurance_est_bytes",
 				      le128_to_cpu(ext_smart_log_ptr->ext_smart_eest));
 	if (mask == SNDK_SCA_V1_ALL) {
