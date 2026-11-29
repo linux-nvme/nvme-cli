@@ -198,6 +198,11 @@ static void test_parse(struct libnvme_global_ctx *ctx)
 	remove_in(lib_dir, "b.conf");
 	remove_in(etc_dir, "b.conf");
 	remove_in(etc_dir, "c.conf");
+
+	vd = load_all(ctx);
+	check_uint("empty directories, no defaults", libnvmf_vendor_count(vd),
+		   0);
+	libnvmf_vendor_free(vd);
 }
 
 /*
