@@ -207,18 +207,19 @@ static void json_smart_log(struct nvme_smart_log *smart, unsigned int nsid,
 
 		obj_add_int(crt, "value", smart->critical_warning);
 		obj_add_int(crt, "available_spare",
-			    smart->critical_warning & 1);
+			    NVME_SMART_CW_ASCBT(smart->critical_warning));
 		obj_add_int(crt, "temp_threshold",
-			    (smart->critical_warning & 2) >> 1);
+			    NVME_SMART_CW_TTC(smart->critical_warning));
 		obj_add_int(crt, "reliability_degraded",
-			    (smart->critical_warning & 4) >> 2);
-		obj_add_int(crt, "ro", (smart->critical_warning & 8) >> 3);
+			    NVME_SMART_CW_NDR(smart->critical_warning));
+		obj_add_int(crt, "ro",
+			    NVME_SMART_CW_AMRO(smart->critical_warning));
 		obj_add_int(crt, "vmbu_failed",
-			    (smart->critical_warning & 0x10) >> 4);
+			    NVME_SMART_CW_VMBF(smart->critical_warning));
 		obj_add_int(crt, "pmr_ro",
-			    (smart->critical_warning & 0x20) >> 5);
+			    NVME_SMART_CW_PMRRO(smart->critical_warning));
 		obj_add_int(crt, "indeterminate_personality",
-			    (smart->critical_warning & 0x40) >> 6);
+			    NVME_SMART_CW_IPS(smart->critical_warning));
 
 		obj_add_obj(r, "critical_warning", crt);
 	} else {
@@ -233,7 +234,7 @@ static void json_smart_log(struct nvme_smart_log *smart, unsigned int nsid,
 		    smart->endu_grp_crit_warn_sumry);
 	obj_add_int(r, "informative_warning", smart->informative_warning);
 	obj_add_int(r, "voltage_log_threshold_warning",
-		    smart->informative_warning & 0x1);
+		    NVME_SMART_INFW_VLTHW(smart->informative_warning));
 	obj_add_uint128(r, "data_units_read", data_units_read);
 	obj_add_uint128(r, "data_units_written", data_units_written);
 	obj_add_uint128(r, "host_read_commands", host_read_commands);
@@ -346,13 +347,14 @@ static void json_self_test_log(struct nvme_self_test_log *self_test,
 	for (i = 0; i < num_entries; i++) {
 		valid_attrs = json_create_object();
 		obj_add_int(valid_attrs, "Self test result",
-			    self_test->result[i].dsts & 0xf);
+			    NVME_ST_RESULT(self_test->result[i].dsts));
 
-		if ((self_test->result[i].dsts & 0xf) == 0xf)
+		if (NVME_ST_RESULT(self_test->result[i].dsts) ==
+		    NVME_ST_RESULT_NOT_USED)
 			goto add;
 
 		obj_add_int(valid_attrs, "Self test code",
-			self_test->result[i].dsts >> 4);
+			    NVME_ST_CODE(self_test->result[i].dsts));
 		obj_add_int(valid_attrs, "Segment number",
 			self_test->result[i].seg);
 		obj_add_int(valid_attrs, "Valid Diagnostic Information",
@@ -1655,7 +1657,7 @@ static void json_support_log(struct nvme_supported_log_pages *support_log,
 
 	for (lid = 0; lid < 256; lid++) {
 		support = le32_to_cpu(support_log->lid_support[lid]);
-		if (support & 0x1) {
+		if (NVME_LOG_LIDS_LSUPP(support)) {
 			valid_attrs = json_create_object();
 			sprintf(key, "lid_0x%x ", lid);
 			obj_add_uint(valid_attrs, key, support);
