@@ -183,7 +183,7 @@ static int get_log(int argc, char **argv, struct command *acmd, struct plugin *p
 
 	if (cfg.aen) {
 		cfg.log_len = 4096;
-		cfg.log_id = (cfg.aen >> 16) & 0xff;
+		cfg.log_id = NVME_ASYNC_EVENT_CQE_DW0_LID(cfg.aen);
 	}
 
 	if (!cfg.log_len || cfg.log_len & 0x3) {

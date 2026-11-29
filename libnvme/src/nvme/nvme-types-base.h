@@ -10655,6 +10655,28 @@ enum nvme_abort_cqe_dw0 {
 };
 
 /**
+ * enum nvme_async_event_cqe_dw0 - AER command – CQ entry Dword 0
+ * @NVME_ASYNC_EVENT_CQE_DW0_AET_SHIFT: AET shift
+ * @NVME_ASYNC_EVENT_CQE_DW0_AEI_SHIFT: AEI shift
+ * @NVME_ASYNC_EVENT_CQE_DW0_LID_SHIFT: LID shift
+ * @NVME_ASYNC_EVENT_CQE_DW0_AET_MASK: AET mask
+ * @NVME_ASYNC_EVENT_CQE_DW0_AEI_MASK: AEI mask
+ * @NVME_ASYNC_EVENT_CQE_DW0_LID_MASK: LID mask
+ */
+enum nvme_async_event_cqe_dw0 {
+	NVME_ASYNC_EVENT_CQE_DW0_AET_SHIFT	= 0,
+	NVME_ASYNC_EVENT_CQE_DW0_AEI_SHIFT	= 8,
+	NVME_ASYNC_EVENT_CQE_DW0_LID_SHIFT	= 16,
+	NVME_ASYNC_EVENT_CQE_DW0_AET_MASK	= 0x7,
+	NVME_ASYNC_EVENT_CQE_DW0_AEI_MASK	= 0xff,
+	NVME_ASYNC_EVENT_CQE_DW0_LID_MASK	= 0xff,
+};
+
+#define NVME_ASYNC_EVENT_CQE_DW0_AET(dw0) NVME_GET(dw0, ASYNC_EVENT_CQE_DW0_AET)
+#define NVME_ASYNC_EVENT_CQE_DW0_AEI(dw0) NVME_GET(dw0, ASYNC_EVENT_CQE_DW0_AEI)
+#define NVME_ASYNC_EVENT_CQE_DW0_LID(dw0) NVME_GET(dw0, ASYNC_EVENT_CQE_DW0_LID)
+
+/**
  * enum nvme_identify_cns -			Identify - CNS Values
  * @NVME_IDENTIFY_CNS_NS:			Identify Namespace data structure
  * @NVME_IDENTIFY_CNS_CTRL:			Identify Controller data structure
