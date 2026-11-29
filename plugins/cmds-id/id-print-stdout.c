@@ -2268,7 +2268,7 @@ static char *stdout_bandwidth_and_scale_str(__u8 bw, __u8 scale)
 		return s;
 	}
 
-	switch (scale & 0x7) {
+	switch (NVME_PSD_MBWS(scale)) {
 	case NVME_PSD_MBWS_1_MIB_S:
 		if (asprintf(&s, "%uMiB/s", bw) < 0)
 			s = NULL;
