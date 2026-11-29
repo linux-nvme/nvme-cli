@@ -1195,15 +1195,21 @@ enum nvme_psd_ps {
  * @NVME_PSD_MBWS_1_GIB_S:   1 GiB/second scale
  * @NVME_PSD_MBWS_10_GIB_S:  10 GiB/second scale
  * @NVME_PSD_MBWS_100_GIB_S: 100 GiB/second scale
+ * @NVME_PSD_MBWS_SHIFT: MBWS shift
+ * @NVME_PSD_MBWS_MASK: MBWS mask
  */
 enum nvme_psd_mbws {
-	NVME_PSD_MBWS_1_MIB_S		= 0,
-	NVME_PSD_MBWS_10_MIB_S		= 1,
+	NVME_PSD_MBWS_1_MIB_S	= 0,
+	NVME_PSD_MBWS_10_MIB_S	= 1,
 	NVME_PSD_MBWS_100_MIB_S	= 2,
-	NVME_PSD_MBWS_1_GIB_S		= 3,
-	NVME_PSD_MBWS_10_GIB_S		= 4,
+	NVME_PSD_MBWS_1_GIB_S	= 3,
+	NVME_PSD_MBWS_10_GIB_S	= 4,
 	NVME_PSD_MBWS_100_GIB_S	= 5,
+	NVME_PSD_MBWS_SHIFT	= 0,
+	NVME_PSD_MBWS_MASK	= 0x7,
 };
+
+#define NVME_PSD_MBWS(mbws)	NVME_GET(mbws, PSD_MBWS)
 
 /**
  * enum nvme_power_measurement_type - Power measurement types.
