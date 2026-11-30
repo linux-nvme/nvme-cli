@@ -115,9 +115,22 @@ class ConfigCreateCLITest(TestNVMeBase):
         self._create('--transport', 'tcp', '--traddr=192.168.1.21',
                      '--nqn=nqn.2024-01.com.example:data.vol2',
                      '--hostnqn=nqn.2014-08.org.nvmexpress:aaaa',
+                     '--hostid=46ba5037-7ce5-41fa-9452-48477bf00080',
                      '--host-symname=lab-host-01')
         content = self._read_output()
         self.assertIn('hostsymname = lab-host-01', content)
+
+    def test_hostid_taken_from_uuid_hostnqn(self):
+        uuid = '46ba5037-7ce5-41fa-9452-48477bf00080'
+        args = ('--transport', 'tcp', '--traddr=192.168.1.22',
+                f'--hostnqn=nqn.2014-08.org.nvmexpress:uuid:{uuid}')
+        self._create(*args, '--nqn=nqn.2024-01.com.example:data.vol7')
+        self.assertIn(f'hostid = {uuid}', self._read_output())
+        # A second create reads the first file back.
+        self._create(*args, '--nqn=nqn.2024-01.com.example:data.vol8')
+        content = self._read_output()
+        self.assertIn('nqn = nqn.2024-01.com.example:data.vol7', content)
+        self.assertIn('nqn = nqn.2024-01.com.example:data.vol8', content)
 
     def test_discovery_persistent_bare_defaults_to_auto(self):
         self._create('--transport', 'fc',
@@ -213,6 +226,13 @@ class ConfigCreateCLITest(TestNVMeBase):
 
     def test_io_controller_without_nqn_errors(self):
         self._create('--transport', 'tcp', '--traddr=192.168.1.40',
+                     expect_fail=True)
+        self.assertFalse(os.path.exists(self.output_ini))
+
+    def test_hostnqn_without_hostid_errors(self):
+        self._create('--transport', 'tcp', '--traddr=192.168.1.44',
+                     '--nqn=nqn.2024-01.com.example:data.vol9',
+                     '--hostnqn=nqn.2014-08.org.nvmexpress:aaaa',
                      expect_fail=True)
         self.assertFalse(os.path.exists(self.output_ini))
 

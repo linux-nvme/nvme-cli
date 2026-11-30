@@ -528,6 +528,64 @@ static bool test_all_dropins(struct libnvme_global_ctx *ctx, struct fixture *fx)
 	return pass;
 }
 
+/* A hostnqn without a hostid takes the UUID of a UUID-based hostnqn. */
+static bool test_hostid_from_hostnqn(struct libnvme_global_ctx *ctx,
+				     struct fixture *fx)
+{
+	struct libnvmf_config_emitter *e;
+	struct conn_list list = { 0 };
+	struct libnvmf_config *config;
+	const char *hostid;
+	char hostnqn[96];
+	bool pass = true;
+
+	printf("test_hostid_from_hostnqn:\n");
+
+	snprintf(hostnqn, sizeof(hostnqn),
+		 "nqn.2014-08.org.nvmexpress:uuid:%s", g_hostid);
+
+	e = libnvmf_config_emit_new(ctx);
+	shr_assert(e);
+	shr_assert(add(e, false, "10.0.0.9", "nqn.2014-08.org.nvmexpress:a",
+		   hostnqn, NULL, NULL, NULL, NULL) == 0);
+	if (libnvmf_config_emit_install(e, fx->main_path, false)) {
+		printf(" - install failed [FAIL]\n");
+		libnvmf_config_emit_free(e);
+		return false;
+	}
+	libnvmf_config_emit_free(e);
+
+	if (libnvmf_config_read(ctx, fx->main_path, &config)) {
+		printf(" - written config not readable [FAIL]\n");
+		return false;
+	}
+	libnvmf_config_conn_for_each(config, collect, &list);
+	hostid = list.n == 1 ?
+		libnvmf_config_conn_get_hostid(list.conn[0]) : NULL;
+	if (!hostid || strcmp(hostid, g_hostid)) {
+		printf(" - hostid not taken from the hostnqn [FAIL]\n");
+		pass = false;
+	} else {
+		printf(" - hostid taken from the hostnqn, read back [PASS]\n");
+	}
+	libnvmf_config_free(config);
+
+	/* No UUID in the hostnqn: nothing to take the hostid from. */
+	e = libnvmf_config_emit_new(ctx);
+	shr_assert(e);
+	if (add(e, false, "10.0.0.9", "nqn.v",
+		"nqn.2014-08.org.nvmexpress:host-a", NULL, NULL,
+		NULL, NULL) != -EINVAL) {
+		printf(" - non-UUID hostnqn without hostid accepted [FAIL]\n");
+		pass = false;
+	} else {
+		printf(" - non-UUID hostnqn without hostid rejected [PASS]\n");
+	}
+	libnvmf_config_emit_free(e);
+
+	return pass;
+}
+
 static bool test_add_validation(struct libnvme_global_ctx *ctx)
 {
 	struct libnvmf_config_emitter *e;
@@ -663,6 +721,8 @@ int main(void)
 	pass &= test_file_mode(ctx, &fx);
 	fixture_wipe(&fx);
 	pass &= test_all_dropins(ctx, &fx);
+	fixture_wipe(&fx);
+	pass &= test_hostid_from_hostnqn(ctx, &fx);
 	fixture_wipe(&fx);
 	pass &= test_add_validation(ctx);
 	pass &= test_params_set_validation();

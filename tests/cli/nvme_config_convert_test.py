@@ -151,6 +151,7 @@ class ConfigConvertCLITest(TestNVMeBase):
     def test_convert_legacy_bare_array_format(self):
         self._write_json([{
             'hostnqn': 'nqn.2014-08.org.nvmexpress:2222',
+            'hostid': '22222222-2222-4222-8222-222222222222',
             'subsystems': [{
                 'nqn': 'nqn.2024-01.com.example:data.vol2',
                 'ports': [{
@@ -169,6 +170,7 @@ class ConfigConvertCLITest(TestNVMeBase):
         self._write_json({
             'hosts': [{
                 'hostnqn': 'nqn.2014-08.org.nvmexpress:3333',
+            'hostid': '33333333-3333-4333-8333-333333333333',
                 'dhchap_key': 'DHHC-1:00:host-default-key:',
                 'subsystems': [{
                     'nqn': 'nqn.2024-01.com.example:data.vol3',
@@ -187,6 +189,7 @@ class ConfigConvertCLITest(TestNVMeBase):
         self._write_json({
             'hosts': [{
                 'hostnqn': 'nqn.2014-08.org.nvmexpress:4444',
+            'hostid': '44444444-4444-4444-8444-444444444444',
                 'dhchap_key': 'DHHC-1:00:host-default-key:',
                 'subsystems': [{
                     'nqn': 'nqn.2024-01.com.example:data.vol4',
@@ -300,6 +303,23 @@ class ConfigConvertCLITest(TestNVMeBase):
             f.write('{not valid json')
         self._convert(expect_fail=True)
         self.assertFalse(os.path.exists(self.output_ini))
+
+    def test_hostnqn_without_hostid_is_skipped(self):
+        self._write_json({
+            'hosts': [{
+                'hostnqn': 'nqn.2014-08.org.nvmexpress:5555',
+                'subsystems': [{
+                    'nqn': 'nqn.2024-01.com.example:data.vol5',
+                    'ports': [{
+                        'transport': 'tcp',
+                        'traddr': '10.0.0.8',
+                    }],
+                }],
+            }],
+        })
+        result = self._convert()
+        self.assertIn('requires a hostid', result.stderr)
+        self.assertNotIn('data.vol5', self._read_output())
 
     def test_missing_hosts_array_errors(self):
         self._write_json({'not-hosts': []})
