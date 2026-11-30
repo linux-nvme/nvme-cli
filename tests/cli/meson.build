@@ -410,6 +410,10 @@ if python3.found()
         subdir('wdc')
     endif
 
+    if 'sandisk' in selected_plugins
+        subdir('sandisk')
+    endif
+
     if 'samsung' in selected_plugins
         subdir('samsung')
     endif
