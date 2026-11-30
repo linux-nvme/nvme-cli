@@ -1293,9 +1293,9 @@ static void on_job_done(const char *unit_name, bool success,
 		e->ncc_stopped = false;
 
 		/*
-		 * The device's add event is soaked for about a second and
-		 * can be processed before ExecStartPost= wrote the state
-		 * file. The job completes only after ExecStartPost=.
+		 * nvme connect returns once the controller is identified,
+		 * and the job completes after ExecStartPost= wrote the
+		 * state file: sysfs and the device name are ready here.
 		 */
 		if (e->is_dc) {
 			__cleanup_free char *devname =
@@ -1317,23 +1317,6 @@ static void on_job_done(const char *unit_name, bool success,
 	if (schedule_retry(e) < 0)
 		log_err("%s - failed to schedule retry",
 			libnvmf_tid_str(e->tid));
-}
-
-static void on_dc_add(const char *devname,
-		      void *user_data __attribute__((unused)))
-{
-	struct active_ctrl *e;
-	char *unit_name;
-
-	// Only a DC that nvme-discoverd connected has a state file.
-	unit_name = state_read_unit(devname);
-	if (!unit_name)
-		return;
-
-	e = ctrl_find_by_unit(unit_name);
-	free(unit_name);
-	if (e)
-		dc_connected(e, devname);
 }
 
 /*
@@ -1386,22 +1369,6 @@ static void on_dc_changed(const char *devname, const struct dc_addr *addr,
 	log_dbg("%s | %s: discovery log changed, re-fetching",
 		libnvmf_tid_str(e->tid), devname);
 	dlp_fetch(e);
-}
-
-static void on_ioc_add(const char *devname,
-		       void *user_data __attribute__((unused)))
-{
-	struct active_ctrl *e;
-	char *unit_name;
-
-	unit_name = state_read_unit(devname);
-	if (!unit_name)
-		return;
-
-	e = ctrl_find_by_unit(unit_name);
-	if (e && !e->devname)
-		e->devname = strdup(devname);
-	free(unit_name);
 }
 
 static bool sysfs_ctrl_deleting(const char *devname)
@@ -2046,9 +2013,7 @@ static int apply_test_base_dir(const char *dir)
 int main(int argc, char **argv)
 {
 	static const struct events_callbacks callbacks = {
-		.dc_add       = on_dc_add,
 		.dc_changed   = on_dc_changed,
-		.ioc_add      = on_ioc_add,
 		.nvme_remove  = on_nvme_remove,
 		.fc_discovery = on_fc_discovery,
 	};
