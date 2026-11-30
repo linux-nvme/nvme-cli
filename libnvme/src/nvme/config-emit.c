@@ -29,6 +29,7 @@
 
 #include <shared/compiler-attributes-util.h>
 #include <shared/fs-util.h>
+#include <shared/nqn-util.h>
 #include <nvme/config.h>
 #include <nvme/nvme-types-fabrics.h>
 
@@ -187,6 +188,7 @@ __shr_public int libnvmf_config_emit_add(
 		const char *hostnqn, const char *hostid,
 		const struct libnvmf_params *params, const char *hostsymname)
 {
+	__cleanup_free char *derived = NULL;
 	struct emit_persona *persona;
 	struct emit_conn *conn;
 	int ret;
@@ -203,6 +205,18 @@ __shr_public int libnvmf_config_emit_add(
 		emit_err(emitter->ctx,
 			 "config emit: an I/O controller requires a subsysnqn");
 		return -EINVAL;
+	}
+
+	/* The reader rejects a hostnqn without a hostid */
+	if (hostnqn && !hostid) {
+		derived = libnvme_hostid_from_hostnqn(hostnqn);
+		if (!derived || !shr_hostid_valid(derived)) {
+			emit_err(emitter->ctx,
+				 "config emit: hostnqn %s requires a hostid",
+				 hostnqn);
+			return -EINVAL;
+		}
+		hostid = derived;
 	}
 
 	ret = check_persona_identity(emitter, hostnqn, hostid);

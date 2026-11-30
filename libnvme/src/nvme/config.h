@@ -451,7 +451,8 @@ void libnvmf_config_emit_free(struct libnvmf_config_emitter *emitter);
  * @host_traddr: Host transport address, or NULL.
  * @host_iface:  Host interface, or NULL.
  * @hostnqn:     Host NQN, or NULL.
- * @hostid:      Host identifier, or NULL.
+ * @hostid:      Host identifier, or NULL. If NULL and @hostnqn is set,
+ *               the UUID of a UUID-based @hostnqn is used.
  * @params:      Connection parameters, or NULL.
  * @hostsymname: Host symbolic name, or NULL.
  *
@@ -459,8 +460,9 @@ void libnvmf_config_emit_free(struct libnvmf_config_emitter *emitter);
  *
  * Return:
  * * 0 on success.
- * * -EINVAL if a required parameter is missing or if @hostsymname
- *   conflicts with an existing persona.
+ * * -EINVAL if a required parameter is missing, if @hostnqn is given
+ *   without @hostid and is not UUID-based, or if @hostsymname conflicts
+ *   with an existing persona.
  * * -ENOMEM if memory allocation fails.
  */
 int libnvmf_config_emit_add(struct libnvmf_config_emitter *emitter,
