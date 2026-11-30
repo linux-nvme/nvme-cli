@@ -39,8 +39,6 @@ extern char NO_ATTR[];
 	"nqn.2014-08.org.nvmexpress:uuid:00000000-0000-0000-0000-000000000000"
 #define NVME_DEFAULT_HOSTID "00000000-0000-0000-0000-000000000000"
 
-char *libnvme_hostid_from_hostnqn(const char *hostnqn);
-
 /**
  * libnvme_parse_src_addr - Extract the source address from an address string
  * @ctx:		libnvme global context

@@ -841,20 +841,6 @@ __shr_public int libnvmf_context_set_connection(
 	return 0;
 }
 
-static const char *hostid_from_hostnqn(const char *hostnqn)
-{
-	const char *match;
-
-	if (!hostnqn)
-		return NULL;
-
-	match = strstr(hostnqn, "uuid:");
-	if (!match)
-		return NULL;
-
-	return match + strlen("uuid:");
-}
-
 __shr_public int libnvmf_context_set_hostnqn(struct libnvmf_context *fctx,
 		const char *hostnqn, const char *hostid)
 {
@@ -868,18 +854,18 @@ __shr_public int libnvmf_context_set_hostnqn(struct libnvmf_context *fctx,
 	if (!hnqn)
 		return -ENOMEM;
 
-	if (!hostid)
-		hostid = hostid_from_hostnqn(hostnqn);
-
 	if (!hostid) {
-		free(hnqn);
-		return -EINVAL;
-	}
-
-	hid = strdup(hostid);
-	if (!hid) {
-		free(hnqn);
-		return -ENOMEM;
+		hid = libnvme_hostid_from_hostnqn(hostnqn);
+		if (!hid) {
+			free(hnqn);
+			return -EINVAL;
+		}
+	} else {
+		hid = strdup(hostid);
+		if (!hid) {
+			free(hnqn);
+			return -ENOMEM;
+		}
 	}
 
 	free(fctx->hostnqn);

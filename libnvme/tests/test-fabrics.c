@@ -75,32 +75,32 @@ static bool test_sanitize_discovery_log_entry(struct libnvme_global_ctx *ctx)
 }
 
 /* -------------------------------------------------------------------------
- * hostid_from_hostnqn — extract UUID from a hostnqn string
+ * libnvme_hostid_from_hostnqn — extract UUID from a hostnqn string
  * -------------------------------------------------------------------------
  */
 static bool test_hostid_from_hostnqn(void)
 {
-	const char *id;
+	char *id;
 	bool pass = true;
 
 	printf("\ntest_hostid_from_hostnqn:\n");
 
-	id = hostid_from_hostnqn(NULL);
-	pass = (id == NULL);
-	CHECK(pass, "NULL input → NULL");
-
-	id = hostid_from_hostnqn("nqn.2014-08.org.nvmexpress:no-uuid-here");
+	id = libnvme_hostid_from_hostnqn(
+		"nqn.2014-08.org.nvmexpress:no-uuid-here");
 	pass = (id == NULL);
 	CHECK(pass, "no uuid: tag → NULL");
+	free(id);
 
-	id = hostid_from_hostnqn(
+	id = libnvme_hostid_from_hostnqn(
 		"nqn.2014-08.org.nvmexpress:uuid:9ba1651a-ed36-11f0-9858-6c1ff71ba506");
 	pass = (id && !strcmp(id, "9ba1651a-ed36-11f0-9858-6c1ff71ba506"));
 	CHECK(pass, "valid NQN → UUID \"%s\"", id ? id : "(null)");
+	free(id);
 
-	id = hostid_from_hostnqn("prefix:uuid:abc-123");
+	id = libnvme_hostid_from_hostnqn("prefix:uuid:abc-123");
 	pass = (id && !strcmp(id, "abc-123"));
 	CHECK(pass, "arbitrary prefix → \"abc-123\"");
+	free(id);
 
 	return pass;
 }
