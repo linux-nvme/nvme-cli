@@ -474,17 +474,12 @@ static void outfiles_free(struct outfile *out, size_t n, bool rollback)
 	size_t i;
 
 	for (i = 0; i < n; i++) {
-		if (rollback) {
-			/*
-			 * Roll back a partial install: each entry was either
-			 * already renamed into place (only @final exists) or
-			 * never got that far (only @tmp exists). Removing
-			 * both is safe -- whichever one isn't there just
-			 * fails with a harmless ENOENT.
-			 */
-			unlink(out[i].final);
+		/*
+		 * Remove only the temp files. A final path may hold a file
+		 * from before this install, which must not be lost.
+		 */
+		if (rollback)
 			unlink(out[i].tmp);
-		}
 		free(out[i].tmp);
 		free(out[i].final);
 	}
