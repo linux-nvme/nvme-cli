@@ -387,6 +387,7 @@ static bool test_malformed_entry(struct libnvme_global_ctx *ctx)
 		"nqn=",
 		"subsysnqn=nqn.example",
 		"transport=tcp;traddr=dc.example.com",
+		"traddr=dc.example.com",
 	};
 	struct libnvmf_tid *tid;
 	char path[512];
