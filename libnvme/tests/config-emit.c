@@ -416,6 +416,68 @@ static bool test_force_overwrite(struct libnvme_global_ctx *ctx,
 	return pass;
 }
 
+/*
+ * A failed force install keeps the files it did not replace. The main
+ * file's name leaves no room for the temp-file suffix: its temp file
+ * cannot be created, after the drop-in's temp file was.
+ */
+static bool test_force_failure_keeps_files(struct libnvme_global_ctx *ctx,
+					   struct fixture *fx)
+{
+	char name[251], main_path[300], ddir[304], dropin[324], buf[16];
+	struct libnvmf_config_emitter *e;
+	bool pass = true;
+	FILE *f;
+
+	printf("test_force_failure_keeps_files:\n");
+
+	memset(name, 'c', sizeof(name) - 1);
+	name[sizeof(name) - 1] = '\0';
+	snprintf(main_path, sizeof(main_path), "%s/%s", fx->dir, name);
+	snprintf(ddir, sizeof(ddir), "%s.d", main_path);
+	snprintf(dropin, sizeof(dropin), "%s/100-persona.conf", ddir);
+
+	/* An existing configuration: a main file and one drop-in. */
+	shr_assert(mkdir(ddir, 0755) == 0);
+	f = fopen(main_path, "w");
+	shr_assert(f);
+	shr_assert(fclose(f) == 0);
+	f = fopen(dropin, "w");
+	shr_assert(f);
+	shr_assert(fputs("old\n", f) >= 0);
+	shr_assert(fclose(f) == 0);
+
+	e = libnvmf_config_emit_new(ctx);
+	shr_assert(e);
+	shr_assert(add(e, false, "10.0.0.9", "nqn.2014-08.org.nvmexpress:a",
+		   "nqn.2014-08.org.nvmexpress:host-a", g_hostid, NULL,
+		   NULL, NULL) == 0);
+	if (!libnvmf_config_emit_install(e, main_path, true)) {
+		printf(" - install did not fail [FAIL]\n");
+		pass = false;
+	}
+	libnvmf_config_emit_free(e);
+
+	f = fopen(dropin, "r");
+	if (!f || !fgets(buf, sizeof(buf), f) || strcmp(buf, "old\n")) {
+		printf(" - existing drop-in lost or changed [FAIL]\n");
+		pass = false;
+	} else if (access(main_path, F_OK)) {
+		printf(" - existing main file lost [FAIL]\n");
+		pass = false;
+	} else {
+		printf(" - failed install keeps existing files [PASS]\n");
+	}
+	if (f)
+		fclose(f);
+
+	unlink(dropin);
+	rmdir(ddir);
+	unlink(main_path);
+
+	return pass;
+}
+
 static bool install_one(struct libnvme_global_ctx *ctx, const char *path,
 			bool force)
 {
@@ -717,6 +779,8 @@ int main(void)
 	pass &= test_refuse_existing(ctx, &fx);
 	fixture_wipe(&fx);
 	pass &= test_force_overwrite(ctx, &fx);
+	fixture_wipe(&fx);
+	pass &= test_force_failure_keeps_files(ctx, &fx);
 	fixture_wipe(&fx);
 	pass &= test_file_mode(ctx, &fx);
 	fixture_wipe(&fx);

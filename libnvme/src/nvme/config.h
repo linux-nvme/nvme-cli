@@ -483,9 +483,11 @@ int libnvmf_config_emit_add(struct libnvmf_config_emitter *emitter,
  * named persona is written to a separate drop-in file.
  *
  * The generated configuration is validated by reading it back through the
- * standard parser before it is installed. Files are written atomically
- * (temporary file followed by rename). If any step fails, no configuration
- * is installed.
+ * standard parser before it is installed. Each file is written to a
+ * temporary file, and all of them are renamed into place only after every
+ * temporary file was written. If writing fails, existing files are left
+ * unchanged. If a rename fails, the files renamed before it hold the new
+ * configuration.
  *
  * Return:
  * * 0 on success.
