@@ -19,8 +19,8 @@ the entries of that one list.
 
 An entry that can never match is marked '# invalid: never matches'.  An
 entry is invalid when it uses an unknown key, a token without '=', an
-empty value, or a hostname where the transport requires a numeric
-address.  Add --verbose to log the reason for each one.
+empty value, or a hostname instead of a numeric address.  Add --verbose
+to log the reason for each one.
 
 This command is read-only and does not require root.
 

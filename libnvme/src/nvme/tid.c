@@ -120,6 +120,50 @@ static bool fc_wwn_is_valid(const char *in)
 	return (size_t)len == strlen(in);
 }
 
+static int sanitize_ip_addr(char **addr)
+{
+	char *canon;
+	int rc;
+
+	if (!*addr)
+		return 0;
+
+	rc = canon_ip(*addr, &canon);
+	if (rc)
+		return rc;
+
+	free(*addr);
+	*addr = canon;
+
+	return 0;
+}
+
+static int sanitize_fc_addr(char *addr)
+{
+	if (!addr)
+		return 0;
+
+	fc_wwn_normalize(addr);
+
+	return fc_wwn_is_valid(addr) ? 0 : -EINVAL;
+}
+
+/*
+ * An address of a partial TID with no transport, e.g. an exclusion entry:
+ * accept a numeric IP or an FC WWN pair. A hostname is rejected, since it
+ * never matches a connect TID.
+ */
+static int sanitize_any_addr(char **addr)
+{
+	int rc;
+
+	rc = sanitize_ip_addr(addr);
+	if (rc != -EINVAL)
+		return rc;
+
+	return sanitize_fc_addr(*addr);
+}
+
 /*
  * Sanitize the addressing fields once the transport is known.  IP
  * transports: canonicalize a numeric traddr/host_traddr via canon_ip(); a
@@ -133,45 +177,30 @@ static bool fc_wwn_is_valid(const char *in)
  */
 static int tid_sanitize_addr(struct libnvmf_tid *t)
 {
-	char *canon;
 	int rc;
 
-	if (!t->transport)
-		return 0;
+	if (!t->transport) {
+		rc = sanitize_any_addr(&t->traddr);
+		if (rc)
+			return rc;
+		return sanitize_any_addr(&t->host_traddr);
+	}
 
 	if (streq(t->transport, "fc")) {
-		if (t->traddr)
-			fc_wwn_normalize(t->traddr);
-		if (t->host_traddr)
-			fc_wwn_normalize(t->host_traddr);
-
-		if (t->traddr && !fc_wwn_is_valid(t->traddr))
-			return -EINVAL;
-		if (t->host_traddr && !fc_wwn_is_valid(t->host_traddr))
-			return -EINVAL;
-		return 0;
+		rc = sanitize_fc_addr(t->traddr);
+		if (rc)
+			return rc;
+		return sanitize_fc_addr(t->host_traddr);
 	}
 
 	if (!streq(t->transport, "tcp") && !streq(t->transport, "rdma"))
 		return 0;
 
-	if (t->traddr) {
-		rc = canon_ip(t->traddr, &canon);
-		if (rc)
-			return rc;
-		free(t->traddr);
-		t->traddr = canon;
-	}
+	rc = sanitize_ip_addr(&t->traddr);
+	if (rc)
+		return rc;
 
-	if (t->host_traddr) {
-		rc = canon_ip(t->host_traddr, &canon);
-		if (rc)
-			return rc;
-		free(t->host_traddr);
-		t->host_traddr = canon;
-	}
-
-	return 0;
+	return sanitize_ip_addr(&t->host_traddr);
 }
 
 __shr_public int libnvmf_tid_from_fields(

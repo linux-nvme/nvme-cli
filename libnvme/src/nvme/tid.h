@@ -27,10 +27,11 @@ struct libnvme_global_ctx;
  * Convenience constructor.  NULL fields are stored as NULL.  For an IP
  * transport (tcp, rdma) a numeric traddr/host_traddr is canonicalized; a
  * hostname is rejected -- resolving it is the caller's job, not libnvme's.
+ * Without a transport, an address must be a numeric IP or an FC WWN pair.
  *
  * Return: 0 on success (*@out is the allocated TID); -EINVAL if @out is
- * NULL or traddr/host_traddr is not numeric on an IP transport; -ENOMEM on
- * allocation failure.
+ * NULL or traddr/host_traddr is not numeric on an IP transport or without
+ * a transport; -ENOMEM on allocation failure.
  */
 int libnvmf_tid_from_fields(const char *transport, const char *traddr,
 			    const char *trsvcid, const char *subsysnqn,

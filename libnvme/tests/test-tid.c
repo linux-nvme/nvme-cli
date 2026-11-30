@@ -688,6 +688,35 @@ static bool test_tid_sanitize(void)
 	pass &= p;
 	libnvmf_tid_free(t);
 
+	/*
+	 * Without a transport (a partial TID, e.g. an exclusion entry), an
+	 * address must still be a numeric IP or an FC WWN pair: a hostname
+	 * would never match a connect TID.
+	 */
+	p = libnvmf_tid_parse(ctx, "traddr=array.example.com", &t) == -EINVAL &&
+	    t == NULL;
+	CHECK(p, "no transport: hostname traddr rejected");
+	pass &= p;
+	libnvmf_tid_free(t);
+
+	p = libnvmf_tid_parse(ctx, "host-traddr=myhost", &t) == -EINVAL &&
+	    t == NULL;
+	CHECK(p, "no transport: hostname host_traddr rejected");
+	pass &= p;
+	libnvmf_tid_free(t);
+
+	p = libnvmf_tid_parse(ctx, "traddr=::ffff:10.0.0.5", &t) == 0 &&
+	    streq(libnvmf_tid_get_traddr(t), "10.0.0.5");
+	CHECK(p, "no transport: numeric traddr canonicalized");
+	pass &= p;
+	libnvmf_tid_free(t);
+
+	p = libnvmf_tid_parse(ctx, "traddr=nn-0x1,pn-0x2", &t) == 0 &&
+	    streq(libnvmf_tid_get_traddr(t), "nn-0x1:pn-0x2");
+	CHECK(p, "no transport: fc traddr normalized");
+	pass &= p;
+	libnvmf_tid_free(t);
+
 	/* loop has no addressing shape at all: truly untouched. */
 	libnvmf_tid_from_fields("loop", "anything goes", NULL, "nqn.t",
 				NULL, NULL, NULL, NULL, &t);
