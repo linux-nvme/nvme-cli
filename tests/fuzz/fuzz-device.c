@@ -452,6 +452,17 @@ static const struct {
 	{ { "ocp", "telemetry-string-log", "--print-only" },
 	  .opts = { {}, { "--no-uuid" } } },
 	{ { "feat", "voltage-meas" }, "--sel" },
+	/*
+	 * The netapp commands take a namespace device and decode the
+	 * vendor data it returns: the E-Series labels, or the ONTAP nsinfo
+	 * log with its length-delimited TLVs. They enumerate /dev without a
+	 * device, but with the one the target passes they skip that and
+	 * read the mock, see LLVMFuzzerInitialize().
+	 */
+	{ { "netapp", "smdevices" },
+	  .opts = { {}, { "--output-format=column" } } },
+	{ { "netapp", "ontapdevices" },
+	  .opts = { {}, { "--output-format=column" } } },
 };
 
 #define NR_COMMANDS ARRAY_SIZE(commands)
@@ -809,6 +820,13 @@ int LLVMFuzzerInitialize(int *argc, char ***argv)
 	check_commands();
 	pci_setup();
 	fw_setup();
+	/*
+	 * Commands which take a device argument stat() it before opening
+	 * it, e.g. nvme netapp smdevices /dev/nvme0n1. Make that stat
+	 * succeed for the namespace device the inputs pass, so they reach
+	 * what reads the device; open() already maps it to the mock.
+	 */
+	setenv("MOCK_NVME_STAT_PATH", "/dev/nvme0n1", 1);
 	return 0;
 }
 
