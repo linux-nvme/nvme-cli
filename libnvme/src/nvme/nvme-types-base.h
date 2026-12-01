@@ -11,6 +11,7 @@
  */
 #pragma once
 
+#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -40,6 +41,26 @@
 #define NVME_UUID_LEN 16
 #define NVME_UUID_LEN_STRING 37 /* 1b4e28ba-2fa1-11d2-883f-0016d3cca427 + \0 */
 
+#ifdef __cplusplus
+#define NVME_STATIC_CHECK_ZERO(cond, msg) \
+	((int)(sizeof(char[((cond) && (msg)) ? 1 : -1]) - 1))
+#else /* __cplusplus */
+#define NVME_STATIC_CHECK_ZERO(cond, msg) \
+	((int)(sizeof(struct { _Static_assert(cond, msg); char c_; }) - 1))
+#endif /* __cplusplus */
+
+#define NVME_MASK(name) NVME_##name##_MASK
+#define NVME_SHIFT(name) NVME_##name##_SHIFT
+
+#define NVME_MASK_CHECK(name)                                                  \
+	(NVME_STATIC_CHECK_ZERO(NVME_MASK(name), #name ": MASK is 0") +        \
+	 NVME_STATIC_CHECK_ZERO(!(NVME_MASK(name) & (NVME_MASK(name) + 1ULL)), \
+				#name ": MASK is not contiguous low bits"))
+
+#define NVME_FIELD_CHECK(value, name) (NVME_MASK_CHECK(name) +                 \
+	NVME_STATIC_CHECK_ZERO(NVME_SHIFT(name) < sizeof(value) * CHAR_BIT,    \
+			       #name ": SHIFT exceeds value width"))
+
 /**
  * NVME_GET() - extract field from complex value
  * @value: The original value of a complex field
@@ -51,8 +72,8 @@
  *
  * Return: The 'name' field from 'value'
  */
-#define NVME_GET(value, name) \
-	(((value) >> NVME_##name##_SHIFT) & NVME_##name##_MASK)
+#define NVME_GET(value, name) (NVME_FIELD_CHECK(value, name) + \
+	(((value) >> NVME_SHIFT(name)) & NVME_MASK(name)))
 
 /**
  * NVME_SET() - set field into complex value
@@ -61,8 +82,8 @@
  *
  * Return: The 'name' field from 'value'
  */
-#define NVME_SET(value, name) \
-	(((__u32)(value) & NVME_##name##_MASK) << NVME_##name##_SHIFT)
+#define NVME_SET(value, name) (NVME_MASK_CHECK(name) + \
+	(((__u32)(value) & NVME_MASK(name)) << NVME_SHIFT(name)))
 
 /**
  * NVMF_GET() - extract field from complex value
@@ -104,7 +125,7 @@
  *
  * Return: The mask value shifted
  */
-#define NVME_VAL(name) ((__u32)NVME_##name##_MASK << NVME_##name##_SHIFT)
+#define NVME_VAL(name) ((__u32)NVME_MASK(name) << NVME_SHIFT(name))
 
 /**
  * enum nvme_constants - A place to stash various constant nvme values
@@ -591,7 +612,7 @@ enum nvme_aqa {
 enum nvme_asq {
 	NVME_ASQ_ASQB_SHIFT		= 12,
 };
-static const __u64 NVME_ASQ_ASQB_MASK = 0xfffffffffffffull;
+#define NVME_ASQ_ASQB_MASK		0xfffffffffffffull
 
 #define NVME_ASQ_ASQB(asq)		NVME_GET(asq, ASQ_ASQB)
 
@@ -602,7 +623,7 @@ static const __u64 NVME_ASQ_ASQB_MASK = 0xfffffffffffffull;
 enum nvme_acq {
 	NVME_ACQ_ACQB_SHIFT		= 12,
 };
-static const __u64 NVME_ACQ_ACQB_MASK = 0xfffffffffffffull;
+#define NVME_ACQ_ACQB_MASK		0xfffffffffffffull
 
 #define NVME_ACQ_ACQB(acq)		NVME_GET(acq, ACQ_ACQB)
 
@@ -780,7 +801,7 @@ enum nvme_bprsel {
 enum nvme_bpmbl {
 	NVME_BPMBL_BMBBA_SHIFT		= 12,
 };
-static const __u64 NVME_BPMBL_BMBBA_MASK = 0xfffffffffffffull;
+#define NVME_BPMBL_BMBBA_MASK		0xfffffffffffffull
 
 #define NVME_BPMBL_BMBBA(bpmbl)		NVME_GET(bpmbl, BPMBL_BMBBA)
 
@@ -799,7 +820,7 @@ enum nvme_cmbmsc {
 	NVME_CMBMSC_CRE_MASK		= 0x1,
 	NVME_CMBMSC_CMSE_MASK		= 0x1,
 };
-static const __u64 NVME_CMBMSC_CBA_MASK = 0xfffffffffffffull;
+#define NVME_CMBMSC_CBA_MASK		0xfffffffffffffull
 
 #define NVME_CMBMSC_CRE(cmbmsc)		NVME_GET(cmbmsc, CMBMSC_CRE)
 #define NVME_CMBMSC_CMSE(cmbmsc)	NVME_GET(cmbmsc, CMBMSC_CMSE)
@@ -1084,7 +1105,7 @@ enum nvme_pmrmsc {
 	NVME_PMRMSC_CBA_SHIFT	= 12,
 	NVME_PMRMSC_CMSE_MASK	= 0x1,
 };
-static const __u64 NVME_PMRMSC_CBA_MASK = 0xfffffffffffffull;
+#define NVME_PMRMSC_CBA_MASK	0xfffffffffffffULL
 
 #define NVME_PMRMSC_CMSE(pmrmsc)	NVME_GET(pmrmsc, PMRMSC_CMSE)
 #define NVME_PMRMSC_CBA(pmrmsc)		NVME_GET(pmrmsc, PMRMSC_CBA)
