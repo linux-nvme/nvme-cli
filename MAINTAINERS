@@ -94,7 +94,6 @@ F:	plugins/memblaze/
 
 MICRON PLUGIN
 M:	Broc Going <bgoing@micron.com> (@brgoing)
-M:	Jim Munn <jlmunn@micron.com> (@jimmunn)
 S:	Supported
 F:	plugins/micron/
 F:	tests/cli/micron/
