@@ -33,7 +33,7 @@ class TestNVMeCopy(TestNVMe):
     Provides shared setUp/tearDown and helper methods used by all copy test
     subclasses.
         - Attributes:
-              - ocfs          : optional copy formats supported (from id ctrl)
+              - cdfs          : copy descriptor formats supported (from id ctrl)
               - original_cdfe : saved cdfe value restored in tearDown, or None
               - mcl           : Maximum Copy Length (blocks)
               - mssrl         : Maximum Single Source Range Length (blocks)
@@ -44,7 +44,7 @@ class TestNVMeCopy(TestNVMe):
     def setUp(self):
         """ Pre Section for TestNVMeCopy """
         super().setUp()
-        self.ocfs = self.get_ocfs()
+        self.cdfs = self.get_cdfs()
         self.original_cdfe = None
         self._refresh_ns_copy_limits()
         get_ns_id_cmd = f"{self.nvme_bin} ns get-id {self.ns1}"
@@ -73,7 +73,7 @@ class TestNVMeCopy(TestNVMe):
 
     def _check_format_supported(self, desc_format):
         """ Skip test if the given copy descriptor format is not supported """
-        if not self.ocfs & (1 << desc_format):
+        if not self.cdfs & (1 << desc_format):
             self.skipTest(f"descriptor format {desc_format} is not supported")
 
     def _check_ns_copy_limits(self):

@@ -667,14 +667,14 @@ class TestNVMe(TestNVMeBase):
                         f"ERROR : reading field '{field}' failed")
         return str(json_output[field])
 
-    def get_ocfs(self):
-        """ Wrapper for extracting optional copy formats supported
+    def get_cdfs(self):
+        """ Wrapper for extracting copy descriptor formats supported
             - Args:
                 - None
             - Returns:
-                - Optional Copy Formats Supported
+                - Copy Descriptor Formats Supported
         """
-        return to_decimal(self.get_id_ctrl_field_value("ocfs"))
+        return to_decimal(self.get_id_ctrl_field_value("cdfs"))
 
     def delete_all_ns(self):
         """ Wrapper for deleting all the namespaces.
