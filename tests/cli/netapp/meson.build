@@ -8,4 +8,12 @@ if have_mock_nvme
          env: cli_test_env,
          depends: nvme_runtime + [mock_nvme_lib],
          suite: 'mock')
+
+    test('netapp - device-info',
+         python3,
+         args: [files('netapp_device_info_mock_test.py'), nvme_exe,
+                mock_nvme_lib],
+         env: cli_test_env,
+         depends: nvme_runtime + [mock_nvme_lib],
+         suite: 'mock')
 endif
