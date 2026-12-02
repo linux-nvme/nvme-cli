@@ -86,30 +86,6 @@
 	(((__u32)(value) & NVME_MASK(name)) << NVME_SHIFT(name)))
 
 /**
- * NVMF_GET() - extract field from complex value
- * @value: The original value of a complex field
- * @name: The name of the sub-field within an nvme value
- *
- * By convention, this library defines _SHIFT and _MASK such that mask can be
- * applied after the shift to isolate a specific set of bits that decode to a
- * sub-field.
- *
- * Returns: The 'name' field from 'value'
- */
-#define NVMF_GET(value, name) \
-	(((value) >> NVMF_##name##_SHIFT) & NVMF_##name##_MASK)
-
-/**
- * NVMF_SET() - set field into complex value
- * @value: The value to be set in its completed position
- * @name: The name of the sub-field within an nvme value
- *
- * Returns: The 'name' field from 'value'
- */
-#define NVMF_SET(value, name) \
-	(((__u32)(value) & NVMF_##name##_MASK) << NVMF_##name##_SHIFT)
-
-/**
  * NVME_CHECK() - check value to compare field value
  * @value: The value to be checked
  * @name: The name of the sub-field within an nvme value
