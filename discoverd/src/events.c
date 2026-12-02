@@ -6,13 +6,10 @@
  * Authors: Martin Belanger <martin.belanger@dell.com>
  */
 
-#include <errno.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
-#include <unistd.h>
 #include <systemd/sd-device.h>
 #include <systemd/sd-event.h>
 
@@ -24,18 +21,8 @@
 #include "sysfs.h"
 #include "tid.h"
 
-/* Sysfs soak delay: kernel sysfs attributes settle ~1 s after the add uevent. */
-#define SOAK_DELAY_USEC (UINT64_C(1000000))
-
 /* NVMe AEN for "Discovery Log Page Changed" (NVMe Base Spec §5.2.4.2). */
 #define NVME_AEN_DLP_CHANGED "0x70f002"
-
-struct soak_entry {
-	struct soak_entry *next;
-	char *devname;
-	sd_event_source *timer;
-	struct events_ctx *ctx;
-};
 
 struct events_ctx {
 	sd_event *event;
@@ -43,101 +30,7 @@ struct events_ctx {
 	void *user_data;
 	sd_device_monitor *nvme_monitor;
 	sd_device_monitor *fc_monitor;
-	struct soak_entry *soaking;
-	uint64_t soak_usec;
 };
-
-static void soak_entry_free(struct soak_entry *e)
-{
-	if (!e)
-		return;
-	sd_event_source_unref(e->timer);
-	free(e->devname);
-	free(e);
-}
-
-static void soak_unlink(struct events_ctx *ctx, struct soak_entry *entry)
-{
-	struct soak_entry **ep;
-
-	for (ep = &ctx->soaking; *ep; ep = &(*ep)->next) {
-		if (*ep == entry) {
-			*ep = entry->next;
-			return;
-		}
-	}
-}
-
-static int soak_timeout(sd_event_source *src __attribute__((unused)),
-			  uint64_t usec __attribute__((unused)),
-			  void *user_data)
-{
-	struct soak_entry *e = user_data;
-	struct events_ctx *ctx = e->ctx;
-	__cleanup_free char *cntrltype = NULL;
-	__cleanup_free char *path = sysfs_nvme_path(e->devname);
-
-	if (!path)
-		goto out;
-
-	if (access(path, F_OK) < 0) {
-		// Device disappeared during soak — treat as removal.
-		if (ctx->callbacks.nvme_remove)
-			ctx->callbacks.nvme_remove(e->devname, ctx->user_data);
-		goto out;
-	}
-
-	cntrltype = sysfs_nvme_attr(e->devname, "cntrltype");
-
-	if (shr_streq0(cntrltype, "discovery")) {
-		if (ctx->callbacks.dc_add)
-			ctx->callbacks.dc_add(e->devname, ctx->user_data);
-	} else if (shr_streq0(cntrltype, "io")) {
-		if (ctx->callbacks.ioc_add)
-			ctx->callbacks.ioc_add(e->devname, ctx->user_data);
-	}
-
-out:
-	soak_unlink(ctx, e);
-	soak_entry_free(e);
-	return 0;
-}
-
-static int schedule_soak(struct events_ctx *ctx, const char *devname)
-{
-	struct soak_entry *e;
-	uint64_t now;
-	int r;
-
-	e = calloc(1, sizeof(*e));
-	if (!e)
-		return -ENOMEM;
-
-	e->devname = strdup(devname);
-	e->ctx = ctx;
-	if (!e->devname) {
-		soak_entry_free(e);
-		return -ENOMEM;
-	}
-
-	r = sd_event_now(ctx->event, CLOCK_BOOTTIME, &now);
-	if (r < 0) {
-		soak_entry_free(e);
-		return r;
-	}
-
-	r = sd_event_add_time(ctx->event, &e->timer, CLOCK_BOOTTIME,
-			      now + ctx->soak_usec, 0,
-			      soak_timeout, e);
-	if (r < 0) {
-		soak_entry_free(e);
-		return r;
-	}
-
-	e->next = ctx->soaking;
-	ctx->soaking = e;
-	return 0;
-}
 
 static const char *uevent_get(const struct uevent *ev, const char *key)
 {
@@ -148,13 +41,6 @@ static void handle_nvme(struct events_ctx *ctx, const struct uevent *ev)
 {
 	__cleanup_free char *cntrltype = NULL;
 	const char *nvme_event, *nvme_aen;
-
-	if (shr_streq0(ev->action, "add")) {
-		// Schedule a soak timer; the soak callback reads cntrltype
-		// and calls the appropriate add handler.
-		schedule_soak(ctx, ev->devname);
-		return;
-	}
 
 	if (shr_streq0(ev->action, "remove")) {
 		if (ctx->callbacks.nvme_remove)
@@ -305,13 +191,9 @@ struct events_ctx *events_start(sd_event *event,
 	ctx->callbacks = *callbacks;
 	ctx->user_data = user_data;
 
-	/*
-	 * Without udev, a test sends the uevents through events_dispatch()
-	 * after it has written the sysfs attributes: nothing to soak.
-	 */
+	// Without udev, a test sends the uevents through events_dispatch().
 	if (!udev)
 		return ctx;
-	ctx->soak_usec = SOAK_DELAY_USEC;
 
 	// nvme subsystem monitor
 	r = sd_device_monitor_new(&ctx->nvme_monitor);
@@ -352,15 +234,8 @@ err:
 
 void events_stop(struct events_ctx *ctx)
 {
-	struct soak_entry *e, *next;
-
 	if (!ctx)
 		return;
-
-	for (e = ctx->soaking; e; e = next) {
-		next = e->next;
-		soak_entry_free(e);
-	}
 
 	sd_device_monitor_unref(ctx->nvme_monitor);
 	sd_device_monitor_unref(ctx->fc_monitor);

@@ -40,12 +40,6 @@ struct uevent {
  */
 struct events_callbacks {
 	/*
-	 * nvmeX device appeared with cntrltype=="discovery".
-	 * Called after the ~1 s sysfs soak.
-	 */
-	void (*dc_add)(const char *devname, void *user_data);
-
-	/*
 	 * DC sent NVME_AEN=="0x70f002" (DLP changed) or was rediscovered
 	 * after a ctrl-loss (NVME_EVENT=="rediscover"). Caller should
 	 * re-fetch the DLP for the named device. @addr is the DC's address
@@ -53,14 +47,6 @@ struct events_callbacks {
 	 */
 	void (*dc_changed)(const char *devname, const struct dc_addr *addr,
 			   void *user_data);
-
-	/*
-	 * nvmeX device appeared with cntrltype=="io".
-	 * The event can be processed before ExecStartPost= of the transient
-	 * unit wrote the state directory; the unit's job completion links
-	 * the device then.
-	 */
-	void (*ioc_add)(const char *devname, void *user_data);
 
 	/*
 	 * nvmeX device was removed by the kernel.
