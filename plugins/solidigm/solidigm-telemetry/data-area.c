@@ -35,14 +35,23 @@ static void reverse_string(char *buff, size_t len)
 	}
 }
 
+// Build a JSON path for an array element from its parent path and index.
+// Reserve 13 bytes for the brackets, up to 10 digits, and the terminating NUL.
+static void telemetry_json_path_index(char *path, size_t path_size,
+				      const char *parent_path, uint32_t index)
+{
+	snprintf(path, path_size, "%.*s[%u]",
+		 (int)(path_size - 13), parent_path, index);
+}
+
 static bool telemetry_log_get_value(const struct telemetry_log *tl,
 				    uint64_t offset_bit, uint32_t size_bit,
 				    bool is_signed, struct json_object **val_obj)
 {
-	uint32_t offset_bit_from_byte;
-	uint32_t additional_size_byte;
-	uint32_t offset_byte;
-	uint64_t val;
+	uint32_t offset_bit_from_byte = 0;
+	uint64_t offset_byte = 0;
+	uint32_t size_byte = 0;
+	uint64_t val = 0;
 
 	if (!size_bit) {
 		char err_msg[MAX_WARNING_SIZE];
@@ -53,34 +62,38 @@ static bool telemetry_log_get_value(const struct telemetry_log *tl,
 
 		return false;
 	}
-	additional_size_byte = (size_bit - 1) ? (size_bit - 1) / NUM_BITS_IN_BYTE : 0;
-	offset_byte = (uint32_t)offset_bit / NUM_BITS_IN_BYTE;
-
-	if (offset_byte > (tl->log_size - additional_size_byte)) {
+	offset_byte = offset_bit / NUM_BITS_IN_BYTE;
+	offset_bit_from_byte = offset_bit % NUM_BITS_IN_BYTE;
+	if (size_bit > sizeof(uint64_t) * NUM_BITS_IN_BYTE -
+		       offset_bit_from_byte) {
 		char err_msg[MAX_WARNING_SIZE];
 
 		snprintf(err_msg, MAX_WARNING_SIZE,
-			"Value offset greater than binary size (%u + %u > %zu).",
-			 offset_byte, additional_size_byte, tl->log_size);
+			"Value crossing 64 bit, byte aligned boundary, not supported. size_bit=%u, offset_bit_from_byte=%u.",
+			size_bit, offset_bit_from_byte);
 		*val_obj = json_object_new_string(err_msg);
 
 		return false;
 	}
 
-	offset_bit_from_byte = (uint32_t) (offset_bit - ((uint64_t)offset_byte * NUM_BITS_IN_BYTE));
-
-	if ((size_bit + offset_bit_from_byte) > (sizeof(uint64_t) * NUM_BITS_IN_BYTE)) {
+	size_byte = (size_bit + offset_bit_from_byte + NUM_BITS_IN_BYTE - 1) /
+		    NUM_BITS_IN_BYTE;
+	if (offset_byte > tl->log_size ||
+	    size_byte > tl->log_size - offset_byte) {
 		char err_msg[MAX_WARNING_SIZE];
 
 		snprintf(err_msg, MAX_WARNING_SIZE,
-		    "Value crossing 64 bit, byte aligned boundary, not supported. size_bit=%u, offset_bit_from_byte=%u.",
-		    size_bit, offset_bit_from_byte);
+			 "Value offset greater than binary size (%llu + %u > %zu).",
+			 (unsigned long long)offset_byte, size_byte,
+			 tl->log_size);
 		*val_obj = json_object_new_string(err_msg);
 
 		return false;
 	}
 
-	val = *(uint64_t *)(((char *)tl->log) + offset_byte);
+	for (uint32_t i = 0; i < size_byte; i++)
+		val |= (uint64_t)((const uint8_t *)tl->log)[offset_byte + i] <<
+		       (i * 8);
 	val >>= offset_bit_from_byte;
 	if (size_bit < 64)
 		val &= (1ULL << size_bit) - 1;
@@ -95,11 +108,12 @@ static bool telemetry_log_get_value(const struct telemetry_log *tl,
 	return true;
 }
 
-int sldm_telemetry_structure_parse(const struct telemetry_log *tl,
-				   struct json_object *struct_def,
-				   uint64_t parent_offset_bit,
-				   struct json_object *output,
-				   struct json_object *metadata)
+static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
+					       struct json_object *struct_def,
+					       uint64_t parent_offset_bit,
+					       struct json_object *output,
+					       struct json_object *metadata,
+					       const char *parent_path)
 {
 	struct json_object *obj_arraySizeArray = NULL;
 	struct json_object *obj = NULL;
@@ -111,6 +125,7 @@ int sldm_telemetry_structure_parse(const struct telemetry_log *tl,
 	bool has_member_list;
 	const char *type = "";
 	const char *name;
+	char json_path[MAX_WARNING_SIZE];
 	size_t array_rank;
 	uint64_t offset_bit;
 	uint32_t size_bit;
@@ -130,6 +145,14 @@ int sldm_telemetry_structure_parse(const struct telemetry_log *tl,
 				     json_object_to_json_string(struct_def));
 		return  -1;
 	}
+
+	if (json_object_is_type(output, json_type_array))
+		snprintf(json_path, sizeof(json_path), "%s", parent_path);
+	else if (parent_path[0])
+		snprintf(json_path, sizeof(json_path), "%s.%s",
+			 parent_path, name);
+	else
+		snprintf(json_path, sizeof(json_path), "$.%s", name);
 
 	if (metadata) {
 		json_object_get(obj);
@@ -265,12 +288,16 @@ int sldm_telemetry_structure_parse(const struct telemetry_log *tl,
 		for (unsigned int i = 0 ; i < outer_size; i++) {
 			struct json_object *sub_array = json_create_array();
 			uint64_t offset;
+			char element_path[MAX_WARNING_SIZE];
 
 			offset = parent_offset_bit + prev_index_offset_bit;
 
 			json_object_array_add(dimension_output, sub_array);
-			if (sldm_telemetry_structure_parse(tl, struct_def,
-						       offset, sub_array, NULL))
+			telemetry_json_path_index(element_path,
+						  sizeof(element_path),
+						  json_path, i);
+			if (telemetry_structure_parse_with_path(tl, struct_def,
+				offset, sub_array, NULL, element_path))
 				break;
 			prev_index_offset_bit += linear_pos_per_index * size_bit;
 		}
@@ -305,8 +332,15 @@ int sldm_telemetry_structure_parse(const struct telemetry_log *tl,
 					sizeof(SIGNED_INT_PREFIX)-1);
 			struct json_object *val_obj;
 			uint64_t offset;
+			char element_path[MAX_WARNING_SIZE];
 
 			offset = parent_offset_bit + offset_bit + linear_array_pos_bit;
+			if (json_object_is_type(sub_output, json_type_array))
+				telemetry_json_path_index(element_path,
+					sizeof(element_path), json_path, j);
+			else
+				snprintf(element_path, sizeof(element_path),
+					 "%s", json_path);
 			if (telemetry_log_get_value(tl, offset, size_bit, is_signed, &val_obj)) {
 				if (json_object_is_type(sub_output,
 							json_type_array))
@@ -315,9 +349,9 @@ int sldm_telemetry_structure_parse(const struct telemetry_log *tl,
 					json_object_object_add(sub_output, name, val_obj);
 			} else {
 				SOLIDIGM_LOG_WARNING(
-				    "Warning: %s From property '%s', array index %u, structure definition: %s",
-				    json_object_get_string(val_obj), name, j,
-				    json_object_to_json_string(struct_def));
+					"Warning: %s From JSON path '%s'",
+					json_object_get_string(val_obj),
+					element_path);
 				json_free_object(val_obj);
 			}
 		} else {
@@ -332,16 +366,38 @@ int sldm_telemetry_structure_parse(const struct telemetry_log *tl,
 			for (int k = 0; k < num_members; k++) {
 				struct json_object *member = json_object_array_get_idx(obj_memberList, k);
 				uint64_t offset;
+				char element_path[MAX_WARNING_SIZE];
 
 				offset = parent_offset_bit + offset_bit + linear_array_pos_bit;
-				if (sldm_telemetry_structure_parse(tl, member, offset,
-								  sub_sub_output, NULL))
+				if (json_object_is_type(sub_output,
+							json_type_array))
+					telemetry_json_path_index(element_path,
+						sizeof(element_path),
+						json_path, j);
+				else
+					snprintf(element_path,
+						 sizeof(element_path), "%s",
+						 json_path);
+				if (telemetry_structure_parse_with_path(tl,
+					member, offset, sub_sub_output, NULL,
+					element_path))
 					break;
 			}
 		}
 		linear_array_pos_bit += size_bit;
 	}
 	return 0;
+}
+
+int sldm_telemetry_structure_parse(const struct telemetry_log *tl,
+				   struct json_object *struct_def,
+				   uint64_t parent_offset_bit,
+				   struct json_object *output,
+				   struct json_object *metadata)
+{
+	return telemetry_structure_parse_with_path(tl, struct_def,
+						   parent_offset_bit, output,
+						   metadata, "");
 }
 
 static int telemetry_log_data_area_get_offset(const struct telemetry_log *tl,
