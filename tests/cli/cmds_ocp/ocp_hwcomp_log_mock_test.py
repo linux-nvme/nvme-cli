@@ -20,6 +20,9 @@ Tests in this module verify:
   * Every descriptor field decodes to the value in the page in text and
     JSON, a field of size 0 is absent, and each Component Identifier is
     named as the CITYPE table describes it.
+  * The Additional Information of Country of Origin and Born on Date
+    decodes as a string less its right padding, that of every other
+    identifier as a little-endian number.
   * --comp-id selects the descriptors of one identifier and --list prints
     only their names.
   * A descriptor that does not fit into the log is not decoded, a log
@@ -56,13 +59,25 @@ NAND = Descriptor(layout.ID_NAND, mfg=0x0102030405060708,
                   rev=0x090A0B0C0D0E0F10, mfg_code=0x1A1B1C1D1E1F2021,
                   date_lot=bytes(range(0x61, 0x65)))
 SERIAL = Descriptor(layout.ID_SN, add_info=b'SN0123456789ABCD')
-DESCRIPTORS = (ASIC, NAND, SERIAL)
+# Space padded, as NVMe Base 2.1 section 1.4.2 pads a string. Reversed, the
+# date would read 52025170.
+COUNTRY = Descriptor(layout.ID_COUNTRY, add_info=b'UNITED KINGDOM  ')
+BORN_ON_DATE = Descriptor(layout.ID_BORN_ON_DATE, add_info=b'07152025')
+DESCRIPTORS = (ASIC, NAND, SERIAL, COUNTRY, BORN_ON_DATE)
 
 
 def le_hex(data, upper):
     """A field as both printers show it: a little-endian number."""
     text = data[::-1].hex()
     return '0x' + (text.upper() if upper else text)
+
+
+def add_info_text(d, text):
+    """The Additional Information of @d as the text (@text) or JSON report
+    shows it."""
+    if d.ident in layout.STRING_IDS:
+        return d.add_info.rstrip(b' \0').decode()
+    return le_hex(d.add_info, upper=text)
 
 
 def expected_fields(d, text):
@@ -74,10 +89,11 @@ def expected_fields(d, text):
         'Revision': f'0x{d.rev:016x}',
         'Manufacture Code': f'0x{d.mfg_code:016x}',
     }
-    for label, value in (('Date/Lot Code', d.date_lot),
-                         ('Additional Information', d.add_info)):
+    for label, value, shown in (
+            ('Date/Lot Code', d.date_lot, le_hex(d.date_lot, upper=text)),
+            ('Additional Information', d.add_info, add_info_text(d, text))):
         if value:
-            fields[label] = le_hex(value, upper=text)
+            fields[label] = shown
         elif not text:
             fields[label] = NO_INFORMATION
     return fields
@@ -174,11 +190,14 @@ class TestHwcompLogReads(HwcompLogTestBase):
             [0, 0])
 
     def test_version_1_size_counts_dwords(self):
-        """HWCLOG-4 is in dwords in log page version 1 (OCP 2.5)."""
-        self.serve(layout.pack(DESCRIPTORS, version=1))
+        """HWCLOG-4 is in dwords in log page version 1 (OCP 2.5), which
+        does not define 000Ch."""
+        descriptors = [d for d in DESCRIPTORS
+                       if d.ident != layout.ID_BORN_ON_DATE]
+        self.serve(layout.pack(descriptors, version=1))
         _, components = self.text_log()
         self.assertEqual([c['name'] for c in components],
-                         [layout.id_name(d.ident) for d in DESCRIPTORS])
+                         [layout.id_name(d.ident) for d in descriptors])
         reads = self.server.log_reads(layout.LID)
         self.assertEqual(reads[-1].data_len,
                          len(self.page) - layout.HEADER_SIZE)
@@ -306,6 +325,37 @@ class TestHwcompLogFields(HwcompLogTestBase):
         self.serve(layout.pack([ASIC, *(Descriptor(i) for i in idents)]))
         self.assertNames([layout.VENDOR_NAME] * len(idents),
                          '--comp-id', 'vendor', '--list')
+
+
+class TestHwcompLogStrings(HwcompLogTestBase):
+    """Additional Information that CITYPE defines as a string."""
+
+    def add_info(self):
+        """The Additional Information of the first component, by mode."""
+        _, components = self.text_log()
+        return {'text': components[0].get('Additional Information'),
+                'json': json_components(self.json_log())[0][
+                    'Additional Information']}
+
+    def test_string_padding(self):
+        """NVMe Base 2.1 section 1.4.2 pads a string with spaces, or a
+        null-terminated one with nulls."""
+        for padded in (b'JAPAN   ', b'JAPAN\0\0\0'):
+            self.serve(layout.pack([Descriptor(layout.ID_COUNTRY,
+                                               add_info=padded)]))
+            for mode, value in self.add_info().items():
+                with self.subTest(padded=padded, mode=mode):
+                    self.assertEqual(value, 'JAPAN')
+
+    def test_empty_string_field_is_absent(self):
+        """COMPD-2: size 0h means the field does not exist."""
+        descriptors = [Descriptor(i) for i in sorted(layout.STRING_IDS)]
+        self.serve(layout.pack(descriptors))
+        result = self.assertOk(self.run_c6())
+        self.assertNotIn('Additional Information:', result.stdout)
+        components = json_components(self.json_log())
+        self.assertEqual([c['Additional Information'] for c in components],
+                         [NO_INFORMATION] * len(descriptors))
 
 
 class TestHwcompLogBounds(HwcompLogTestBase):

@@ -14,7 +14,8 @@ The Hardware Component Log Size (HWCLOG-4) counts dwords in log page
 version 1 (OCP 2.5) and bytes from version 2 (OCP 2.6 and 2.7). The
 Date/Lot Size and Additional Information Size of a descriptor (COMPD-1,
 COMPD-2) count dwords in every version. Born on Date (000Ch) is defined
-from OCP 2.6.
+from OCP 2.6. The Additional Information of Country of Origin and Born on
+Date is a string; that of every other identifier is hex.
 """
 
 from __future__ import annotations
@@ -76,6 +77,10 @@ ID_NAMES = {
     ID_HW_REV: 'Global Device Hardware Revision',
     ID_BORN_ON_DATE: 'Born on Date',
 }
+# The identifiers whose Additional Information is a string: UTF-8 for
+# CITYPE-11, ASCII MMDDYYYY for CITYPE-15. The rest are hex (COMPD-8).
+STRING_IDS = frozenset({ID_COUNTRY, ID_BORN_ON_DATE})
+
 RESERVED_NAME = 'Reserved'
 VENDOR_NAME = 'Vendor Unique Component'
 
