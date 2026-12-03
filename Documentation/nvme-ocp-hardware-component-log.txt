@@ -44,7 +44,8 @@ OPTIONS
 |0x0009 \| 'sn'| Device Serial Number
 |0x000A \| 'country'| Country of Origin
 |0x000B \| 'hw-rev'| Global Device Hardware Revision
-|0x000C-0x7FFF| Reserved
+|0x000C \| 'born-on-date'| Born on Date
+|0x000D-0x7FFF| Reserved
 |0x8000 \| 'vendor'| Vendor Unique Component
 |0x8001-0xFFFF| Vendor Unique Component
 |=================
