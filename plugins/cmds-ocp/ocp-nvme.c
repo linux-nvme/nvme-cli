@@ -31,7 +31,7 @@
 #include "plugins/cmds-feat/feat-print.h"
 #include "plugin.h"
 
-#define OCP_PLUGIN_VERSION   "3.2.0"
+#define OCP_PLUGIN_VERSION   "3.3.0"
 
 #include "ocp-clear-features.h"
 #include "ocp-fw-activation-history.h"
