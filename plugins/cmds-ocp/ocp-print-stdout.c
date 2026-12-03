@@ -38,7 +38,7 @@ static void print_hwcomp_desc(struct hwcomp_desc_entry *e, bool list, int num)
 	printf("    Revision: 0x%016"PRIx64"\n", le64_to_cpu(e->desc->rev));
 	printf("    Manufacture Code: 0x%016"PRIx64"\n", le64_to_cpu(e->desc->mfg_code));
 	print_array("    Date/Lot Code", e->date_lot_code, e->date_lot_size);
-	if (le32_to_cpu(e->desc->id) == HWCOMP_ID_COUNTRY) {
+	if (hwcomp_add_info_is_string(e)) {
 		hw_comp_id = shr_buf2str((const char *)e->add_info, e->add_info_size);
 		printf("    Additional Information: %s\n", hw_comp_id);
 	} else {

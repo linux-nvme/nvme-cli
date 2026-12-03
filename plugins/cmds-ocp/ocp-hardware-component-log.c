@@ -176,6 +176,18 @@ const char *hwcomp_id_to_string(__u32 id)
 }
 
 /*
+ * CITYPE-11 and CITYPE-15 define these as strings; any other Additional
+ * Information is hex (COMPD-8).
+ */
+bool hwcomp_add_info_is_string(struct hwcomp_desc_entry *e)
+{
+	__u32 id = le32_to_cpu(e->desc->id);
+
+	return e->add_info &&
+		(id == HWCOMP_ID_COUNTRY || id == HWCOMP_ID_BORN_ON_DATE);
+}
+
+/*
  * The descriptor at offset of the descriptors of log. Returns false at the
  * end, and when the descriptor does not fit into the rest of the log.
  */
