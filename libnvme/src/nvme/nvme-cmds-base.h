@@ -47,7 +47,6 @@ enum {
 	NVME_LOG_CDW14_OT_MASK					= 0x1,
 	NVME_LOG_CDW14_UUID_MASK				= 0x7f,
 
-
 	/* Identify - Admin Opcode 0x06 */
 	NVME_IDENTIFY_CDW10_CNS_SHIFT				= 0,
 	NVME_IDENTIFY_CDW10_CNTID_SHIFT				= 16,
@@ -66,13 +65,11 @@ enum {
 	NVME_IDENTIFY_CDW11_FIDX_MASK				= 0xffff,
 	NVME_IDENTIFY_CDW14_UUID_MASK				= 0x7f,
 
-
 	/* Abort - Admin Opcode 0x08 */
 	NVME_ABORT_CDW10_SQID_SHIFT				= 0,
 	NVME_ABORT_CDW10_CID_SHIFT				= 16,
 	NVME_ABORT_CDW10_SQID_MASK				= 0xffff,
 	NVME_ABORT_CDW10_CID_MASK				= 0xffff,
-
 
 	/* Set Features - Admin Opcode 0x09 */
 	NVME_SET_FEATURES_CDW10_FID_SHIFT			= 0,
@@ -84,7 +81,6 @@ enum {
 	NVME_SET_FEATURES_CDW11_NUM_MASK			= 0x3f,
 	NVME_SET_FEATURES_CDW14_UUID_MASK			= 0x7f,
 
-
 	/* Get Features - Admin Opcode 0x0a */
 	NVME_GET_FEATURES_CDW10_FID_SHIFT			= 0,
 	NVME_GET_FEATURES_CDW10_SEL_SHIFT			= 8,
@@ -93,13 +89,11 @@ enum {
 	NVME_GET_FEATURES_CDW10_SEL_MASK			= 0x7,
 	NVME_GET_FEATURES_CDW14_UUID_MASK			= 0x7f,
 
-
 	/* Namespace Management - Admin Opcode 0x0d */
 	NVME_NAMESPACE_MGMT_CDW10_SEL_SHIFT			= 0,
 	NVME_NAMESPACE_MGMT_CDW11_CSI_SHIFT			= 24,
 	NVME_NAMESPACE_MGMT_CDW10_SEL_MASK			= 0xf,
 	NVME_NAMESPACE_MGMT_CDW11_CSI_MASK			= 0xff,
-
 
 	/* Firmware Commit - Admin Opcode 0x10 */
 	NVME_FW_COMMIT_CDW10_BPID_SHIFT				= 31,
@@ -109,11 +103,9 @@ enum {
 	NVME_FW_COMMIT_CDW10_CA_MASK				= 0x7,
 	NVME_FW_COMMIT_CDW10_FS_MASK				= 0x7,
 
-
 	/* Namespace Attachment - Admin Opcode 0x15 */
 	NVME_NAMESPACE_ATTACH_CDW10_SEL_SHIFT			= 0,
 	NVME_NAMESPACE_ATTACH_CDW10_SEL_MASK			= 0xf,
-
 
 	/* Directive Send/Receive - Admin Opcode 0x19/0x1a */
 	NVME_DIRECTIVE_CDW11_DOPER_SHIFT			= 0,
@@ -129,11 +121,9 @@ enum {
 	NVME_DIRECTIVE_SEND_IDENTIFY_CDW12_DTYPE_MASK		= 0x1,
 	NVME_DIRECTIVE_SEND_IDENTIFY_CDW12_ENDIR_MASK		= 0x1,
 
-
 	/* Device Self-test - Admin Opcode 0x1c */
 	NVME_DEVICE_SELF_TEST_CDW10_STC_SHIFT			= 0,
 	NVME_DEVICE_SELF_TEST_CDW10_STC_MASK			= 0xf,
-
 
 	/* Virtualization Management - Admin Opcode 0x1d */
 	NVME_VIRT_MGMT_CDW10_ACT_SHIFT				= 0,
@@ -145,7 +135,6 @@ enum {
 	NVME_VIRT_MGMT_CDW10_RT_MASK				= 0x7,
 	NVME_VIRT_MGMT_CDW11_NR_MASK				= 0xffff,
 
-
 	/* Capacity Management - Admin Opcode 0x20 */
 	NVME_CAPACITY_MGMT_CDW10_ELID_SHIFT			= 16,
 	NVME_CAPACITY_MGMT_CDW10_OPER_SHIFT			= 0,
@@ -155,7 +144,6 @@ enum {
 	NVME_CAPACITY_MGMT_CDW10_OPER_MASK			= 0xf,
 	NVME_CAPACITY_MGMT_CDW11_CAPL_MASK			= 0xffffffff,
 	NVME_CAPACITY_MGMT_CDW12_CAPU_MASK			= 0xffffffff,
-
 
 	/* Lockdown - Admin Opcode 0x24 */
 	NVME_LOCKDOWN_CDW10_IFC_SHIFT				= 5,
@@ -173,7 +161,6 @@ enum {
 	NVME_LOCKDOWN_CDW14_UIDX_MASK				= 0x7f,
 	NVME_LOCKDOWN_CDW14_CSS_MASK				= 0xffff,
 
-
 	/* Format NVM - Admin Opcode 0x80 */
 	NVME_FORMAT_CDW10_LBAFL_SHIFT				= 0,
 	NVME_FORMAT_CDW10_LBAFU_SHIFT				= 12,
@@ -188,7 +175,6 @@ enum {
 	NVME_FORMAT_CDW10_PI_MASK				= 0x7,
 	NVME_FORMAT_CDW10_SES_MASK				= 0x7,
 
-
 	/* Security Send/Receive - Admin Opcode 0x81/0x82 */
 	NVME_SECURITY_NSSF_SHIFT				= 0,
 	NVME_SECURITY_SECP_SHIFT				= 24,
@@ -198,7 +184,6 @@ enum {
 	NVME_SECURITY_SECP_MASK					= 0xffff,
 	NVME_SECURITY_SPSP0_MASK				= 0xff,
 	NVME_SECURITY_SPSP1_MASK				= 0xff,
-
 
 	/* Sanitize - Admin Opcode 0x84 */
 	NVME_SANITIZE_CDW10_AUSE_SHIFT				= 3,
@@ -219,7 +204,6 @@ enum {
 	/* Sanitize Namespace - Admin Opcode 0x8c */
 	NVME_SANITIZE_NS_CDW10_PREQ_SHIFT			= 4,
 	NVME_SANITIZE_NS_CDW10_PREQ_MASK			= 0x1,
-
 
 	/* Get LBA Status - Admin Opcode 0x86 */
 	NVME_GET_LBA_STATUS_CDW13_ATYPE_SHIFT			= 24,
@@ -312,7 +296,6 @@ enum {
 	NVME_DSM_CDW11_IDR_MASK					= 0x1,
 	NVME_DSM_CDW11_IDW_MASK					= 0x1,
 
-
 	/* Reservation Register - I/O Opcode 0x0d */
 	NVME_RESV_REGISTER_CDW10_CPTPL_SHIFT			= 30,
 	NVME_RESV_REGISTER_CDW10_DISNSRS_SHIFT			= 4,
@@ -323,13 +306,11 @@ enum {
 	NVME_RESV_REGISTER_CDW10_IEKEY_MASK			= 0x1,
 	NVME_RESV_REGISTER_CDW10_RREGA_MASK			= 0x7,
 
-
 	/* Reservation Report - I/O Opcode 0x0e */
 	NVME_RESV_REPORT_CDW11_DISNSRS_SHIFT			= 1,
 	NVME_RESV_REPORT_CDW11_EDS_SHIFT			= 0,
 	NVME_RESV_REPORT_CDW11_DISNSRS_MASK			= 0x1,
 	NVME_RESV_REPORT_CDW11_EDS_MASK				= 0x1,
-
 
 	/* Reservation Acquire - I/O Opcode 0x11 */
 	NVME_RESV_ACQUIRE_CDW10_DISNSRS_SHIFT			= 4,
@@ -341,13 +322,11 @@ enum {
 	NVME_RESV_ACQUIRE_CDW10_RACQA_MASK			= 0x7,
 	NVME_RESV_ACQUIRE_CDW10_RTYPE_MASK			= 0xff,
 
-
 	/* I/O Management Receive - I/O Opcode 0x12 */
 	NVME_IO_MGMT_RECV_CDW10_MOS_SHIFT			= 16,
 	NVME_IO_MGMT_RECV_CDW10_MO_SHIFT			= 0,
 	NVME_IO_MGMT_RECV_CDW10_MOS_MASK			= 0xffff,
 	NVME_IO_MGMT_RECV_CDW10_MO_MASK				= 0xff,
-
 
 	/* Reservation Release - I/O Opcode 0x15 */
 	NVME_RESV_RELEASE_CDW10_DISNSRS_SHIFT			= 4,
@@ -359,7 +338,6 @@ enum {
 	NVME_RESV_RELEASE_CDW10_RRELA_MASK			= 0x7,
 	NVME_RESV_RELEASE_CDW10_RTYPE_MASK			= 0xff,
 
-
 	/* Cancel - I/O Opcode 0x18 */
 	NVME_CANCEL_CDW10_SQID_SHIFT				= 0,
 	NVME_CANCEL_CDW10_SQID_MASK				= 0xffff,
@@ -367,7 +345,6 @@ enum {
 	NVME_CANCEL_CDW10_CID_MASK				= 0xffff,
 	NVME_CANCEL_CDW11_ACODE_SHIFT				= 0,
 	NVME_CANCEL_CDW11_ACODE_MASK				= 0x3,
-
 
 	/* Copy - I/O Opcode 0x19 */
 	NVME_COPY_CDW10_SDLBAL_SHIFT				= 0,
@@ -403,7 +380,6 @@ enum {
 	NVME_COPY_CDW15_LBAT_MASK				= 0xffff,
 	NVME_COPY_CDW3_LBTU_MASK				= 0xffffffff,
 
-
 	/* I/O Management Send - I/O Opcode 0x1d */
 	NVME_IO_MGMT_SEND_CDW10_MOS_SHIFT			= 16,
 	NVME_IO_MGMT_SEND_CDW10_MO_SHIFT			= 0,
@@ -422,7 +398,6 @@ enum {
 	NVME_ZNS_MGMT_SEND_ZM_MASK				= 0xff,
 	NVME_ZNS_MGMT_SEND_ZSASO_MASK				= 0x1,
 	NVME_ZNS_MGMT_SEND_ZSA_MASK				= 0xff,
-
 
 	/* Zone Management Receive - I/O Opcode 0x7a */
 	NVME_ZNS_MGMT_RECV_ZRASPF_SHIFT				= 16,
@@ -5544,4 +5519,3 @@ nvme_init_ctrl_list(struct nvme_ctrl_list *cntlist, __u16 num_ctrls,
 	for (i = 0; i < num_ctrls; i++)
 		cntlist->identifier[i] = htole16(ctrlist[i]);
 }
-
