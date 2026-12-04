@@ -1,10 +1,10 @@
 ##### Storage arrays
 
 #### Set iopolicy for NVMe-oF
-### iopolicy: numa (default), round-robin (>=5.1), or queue-depth (>=6.11)
+### numa (default), round-robin (>= 5.1), or queue-depth (>= 6.11)
 
 #### Set ctrl_loss_tmo for NVMe/TCP
-### ctrl_loss_tmo: default is 600 seconds
+### < 0 reconnect indefinitely; 0–2147483647 timeout in seconds (600 default)
 
 ## Dell EMC
 # PowerFlex
