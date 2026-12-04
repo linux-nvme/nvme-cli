@@ -197,9 +197,11 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 		struct json_object *offset_obj = NULL;
 		struct json_object *size_obj = NULL;
 		struct json_object *description_obj = NULL;
+		struct json_object *type_name_obj = NULL;
 		uint32_t offset = 0;
 		uint32_t size = 0;
 		char *description_str = NULL;
+		const char *type_name = NULL;
 
 		// Get segment info from the parsed JSON structure
 		descriptor_obj = json_object_array_get_idx(descriptors_obj, i);
@@ -211,7 +213,7 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 		}
 
 		if (json_object_object_get_ex(descriptor_obj, "nOffset", &offset_obj))
-			offset = json_object_get_int(offset_obj);
+			offset = json_object_get_uint64(offset_obj);
 		else {
 			SOLIDIGM_LOG_WARNING("Warning: nOffset not found for segment %d", i);
 			json_object_put(descriptor);
@@ -250,19 +252,29 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 			continue;
 		}
 
-		struct json_object *type_name_obj = NULL;
-
 		if (json_object_object_get_ex(descriptor_obj, "nTypeName",
 					      &type_name_obj) &&
 		    json_object_get_type(type_name_obj) == json_type_array) {
 			char *type_name_alloc =
 				json_byte_array_to_string(type_name_obj);
 
+			if (!type_name_alloc) {
+				SOLIDIGM_LOG_WARNING(
+					"Cannot allocate type name for segment %u",
+					i);
+				free(description_str);
+				json_object_put(descriptor);
+				continue;
+			}
 			json_object_object_add(descriptor_obj, "nTypeName",
 					       json_object_new_string(
 							type_name_alloc));
 			free(type_name_alloc);
+			json_object_object_get_ex(descriptor_obj, "nTypeName",
+						  &type_name_obj);
 		}
+		if (json_object_is_type(type_name_obj, json_type_string))
+			type_name = json_object_get_string(type_name_obj);
 
 		if (description_str == 0) {
 			SOLIDIGM_LOG_WARNING(
@@ -281,21 +293,60 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 			// parse the tracker data
 			sldm_tracker_parse(tl, NVME_LOG_TELEM_BLOCK_SIZE + offset,
 					size, tracker_obj);
-		}
-		if (strncmp(description_str, "UART_LOG_INFO",
+		} else if (strncmp(description_str, "UART_LOG_INFO",
 				sizeof("UART_LOG_INFO") - 1) == 0) {
 			json_object_object_add(tl->root, description_str,
 				json_object_new_string(
 						(char *)tl->log + NVME_LOG_TELEM_BLOCK_SIZE
 						+ offset));
-		}
-		if (strncmp(description_str, "DEBUG_INFO",
+		} else if (strncmp(description_str, "DEBUG_INFO",
 				sizeof("DEBUG_INFO") - 1) == 0) {
 			struct json_object *debug_info_obj = json_object_new_object();
 
 			json_object_object_add(tl->root, description_str, debug_info_obj);
 			sldm_debug_info_parse(tl, NVME_LOG_TELEM_BLOCK_SIZE + offset,
 					size, debug_info_obj);
+		} else if (type_name && *type_name) {
+			struct json_object *definition = NULL;
+			uint64_t segment_offset =
+				(uint64_t)NVME_LOG_TELEM_BLOCK_SIZE + offset;
+
+			if (sldm_config_get_struct_by_key_version(
+					tl->configuration,
+					type_name, SKT_VER_MAJOR, SKT_VER_MINOR,
+					&definition) && definition) {
+				struct telemetry_log segment_tl = *tl;
+				struct json_object *parsed;
+
+				if (segment_offset <= tl->log_size &&
+				    size <= tl->log_size - segment_offset) {
+					segment_tl.log =
+						(struct nvme_telemetry_log *)
+						((uint8_t *)tl->log +
+						 segment_offset);
+					segment_tl.log_size = size;
+					parsed = json_object_new_object();
+					if (sldm_telemetry_structure_parse(
+						    &segment_tl, definition,
+						    0, parsed, NULL)) {
+						SOLIDIGM_LOG_WARNING(
+							"Failed to parse segment %s type %s",
+							description_str,
+							type_name);
+						json_object_put(parsed);
+					} else if (!strcmp(description_str,
+							   "SegmentHeader")) {
+						SOLIDIGM_LOG_WARNING(
+							"Segment description conflicts with SegmentHeader");
+						json_object_put(parsed);
+					} else {
+						json_object_object_add(
+							tl->root,
+							description_str,
+							parsed);
+					}
+				}
+			}
 		}
 		free(description_str);
 	}
