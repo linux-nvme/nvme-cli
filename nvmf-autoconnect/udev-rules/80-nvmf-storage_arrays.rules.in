@@ -1,7 +1,10 @@
 ##### Storage arrays
 
 #### Set iopolicy for NVMe-oF
-### iopolicy: numa (default), round-robin (>=5.1), or queue-depth (>=6.11)
+### numa (default), round-robin (>= 5.1), or queue-depth (>= 6.11)
+
+#### Set ctrl_loss_tmo for NVMe/TCP
+### < 0 reconnect indefinitely; 0–2147483647 timeout in seconds (600 default)
 
 ## Dell EMC
 # PowerFlex
@@ -52,7 +55,7 @@ ACTION=="add", SUBSYSTEM=="nvme-subsystem", ATTR{subsystype}=="nvm", ATTR{model}
 ## VAST Data
 # Block Subsystem
 ACTION=="add", SUBSYSTEM=="nvme-subsystem", ATTR{subsystype}=="nvm", ATTR{model}=="VASTData", ATTR{iopolicy}="queue-depth"
-ACTION!="remove", SUBSYSTEM=="nvme", KERNEL=="nvme*", ATTR{model}=="VASTData", ATTR{ctrl_loss_tmo}="-1"
+ACTION!="remove", SUBSYSTEM=="nvme", KERNEL=="nvme*", ATTR{transport}=="tcp", ATTR{model}=="VASTData", ATTR{ctrl_loss_tmo}="-1"
 
 ## Western Digital
 # OpenFlex

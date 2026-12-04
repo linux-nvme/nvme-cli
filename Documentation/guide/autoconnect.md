@@ -123,18 +123,14 @@ that behavior change.
 
 ## Vendor tuning rules
 
-Three more udev rules ship regardless of which autoconnect mechanism, if any, is
-in use. They set the native NVMe multipath I/O policy and disable the
-controller-loss timeout for specific storage arrays:
+One more udev rule file ships regardless of which autoconnect mechanism,
+if any, is in use. It sets the native NVMe multipath I/O policy and disables
+the controller-loss timeout for specific storage arrays.
 
-- `71-nvmf-hpe.rules`: HPE Alletra Storage MP
-- `71-nvmf-netapp.rules`: NetApp ONTAP and NetApp E-Series
-- `71-nvmf-vastdata.rules`: VAST Data
-
-For example, `71-nvmf-netapp.rules` sets `iopolicy=queue-depth` on an ONTAP
-subsystem and `ctrl_loss_tmo=-1` (never give up on a lost controller) on its TCP
-controllers. Adjust or copy these rules if you need similar tuning for another
-array.
+For example, `80-nvmf-storage_arrays.rules` sets `iopolicy=queue-depth` (how
+to distribute I/O across controllers) for ONTAP arrays and `ctrl_loss_tmo=-1`
+(never give up on lost TCP controllers). Adjust or copy these rules if you
+need similar tuning for another array.
 
 ## TLS keys
 
