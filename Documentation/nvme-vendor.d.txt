@@ -41,7 +41,7 @@ its transport (any, if not given). Both match as ATTR{model}== and
 ATTR{transport}== in a udev rule do: alternatives separated by '|',
 each a shell glob ('{asterisk}', '?', '[...]'), against the value without its
 trailing whitespace. So 'model = NetApp{asterisk}' or 'transport = tcp|rdma'
-work as in a rule, and the udev rules 71-nvmf-<vendor>.rules translate
+work as in a rule, and the udev rules 80-nvmf-storage_arrays.rules translate
 one to one.
 
 VALUES
@@ -91,7 +91,7 @@ FILES
 
 THE UDEV RULES
 --------------
-The rules 71-nvmf-<vendor>.rules set the same values after the kernel
+The rules 80-nvmf-storage_arrays.rules set the same values after the kernel
 added a controller, also on one whose connection asked for another
 ctrl_loss_tmo. While nvme-discoverd runs, its service masks them in
 /run/udev/rules.d, so that a connection's own ctrl_loss_tmo stays.
