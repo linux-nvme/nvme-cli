@@ -19,6 +19,7 @@
 #include <nvme/lib.h>
 #include <nvme/nvme-types-fabrics.h>
 #include <nvme/tree.h>
+#include <nvme/util.h>
 
 #include "dlp.h"
 #include "sysfs.h"
@@ -185,6 +186,9 @@ static void read_log(void *data)
 		j->failed = "scan_ctrl";
 	else
 		j->ret = libnvmf_get_discovery_log(ctrl, NULL, &j->log);
+	// A positive value is the NVMe status of a failed command.
+	if (j->ret > 0)
+		j->ret = -libnvme_status_to_errno(j->ret, true);
 	if (j->ret < 0 && !j->failed)
 		j->failed = "get_discovery_log";
 

@@ -38,8 +38,11 @@ from pathlib import Path
 
 from tests.cli.nvme_fabrics_mock_test import _pack_disc_log_entry
 from tests.cli.nvme_mock import (CNS_CTRL, MOCK_LIB, NVME_BIN,
-                                 MockController, id_ctrl)
+                                 MockController, Reply, id_ctrl)
 from tests.cli.nvme_mock_ipc import make_mock_env, run_nvme
+
+# The status of a command to a controller that is not live.
+SC_HOST_PATH_ERROR = 0x370
 
 DISCOVERD_BIN = os.environ.get('NVME_DISCOVERD', 'nvme-discoverd')
 # The host's own identity, /etc/nvme/hostnqn and hostid. dracut copies
@@ -75,6 +78,8 @@ class Target:
         self.nqn = nqn
         self.host_traddr = host_traddr  # FC: the local port that sees it
         self.reachable = True
+        # A DC: the NVMe status its Discovery Log Page reads fail with.
+        self.dlp_status = 0
         # The entries of a DC's Discovery Log Page, as for
         # _pack_disc_log_entry().
         self.dlp = dlp or []
@@ -226,6 +231,8 @@ class Fabric(MockController):
     def discovery_log(self, cmd):
         opts = self.ctrls.get(cmd.instance, {})
         target = self.lookup_target(opts)
+        if target and target.dlp_status:
+            return Reply(status=target.dlp_status)
         entries = target.dlp if target else []
         header = struct.pack('<QQH', 1, len(entries), 0) + b'\0' * 1006
         log = header + b''.join(_pack_disc_log_entry(i + 1, e)
