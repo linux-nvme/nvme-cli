@@ -311,7 +311,8 @@ struct libnvmf_uri;
  * Issues the three-phase Get Log Page protocol against @ctrl, validates
  * generation-counter atomicity, and normalises each log entry.
  *
- * Return: 0 on success, negative error code otherwise.
+ * Return: 0 on success, the nvme command status if a response was
+ * received (see &enum nvme_status_field) or a negative error otherwise.
  */
 int libnvmf_get_discovery_log(struct libnvme_ctrl *ctrl,
 			   const struct libnvmf_discovery_args *args,
