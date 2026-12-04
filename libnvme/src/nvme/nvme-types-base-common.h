@@ -26,6 +26,9 @@
  * - Helper Macros: NVME_GET, NVME_SET, NVME_CHECK, NVME_VAL
  */
 
+#define NVME_UUID_LEN 16
+#define NVME_UUID_LEN_STRING 37 /* 1b4e28ba-2fa1-11d2-883f-0016d3cca427 + \0 */
+
 #ifdef __cplusplus
 #define NVME_STATIC_CHECK_ZERO(cond, msg) \
 	((int)(sizeof(char[((cond) && (msg)) ? 1 : -1]) - 1))
