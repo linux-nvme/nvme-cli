@@ -10,7 +10,7 @@
 #include "args.h"
 #include "plugin.h"
 
-#define SOLIDIGM_PLUGIN_VERSION "1.27"
+#define SOLIDIGM_PLUGIN_VERSION "1.28"
 
 #include "plugins/cmds-id/id.h"
 #include "plugins/cmds-ocp/ocp-clear-features.h"
