@@ -25,7 +25,7 @@ Usage: NVME_DISCOVERD=<nvme-discoverd> python3 test_handover.py <nvme>
 import time
 import unittest
 
-from handover import DISC_NQN, Host
+from handover import DISC_NQN, SC_HOST_PATH_ERROR, Host
 from tests.cli.nvme_mock import main
 
 # NBFT-static-ipv4: one TCP boot subsystem, and the firmware's host.
@@ -438,6 +438,21 @@ class HandoverTest(unittest.TestCase):
         self.host.lose(dev)
         (dev,) = self.host.find(IO_NQN)
         self.assertEqual(self.host.owner(dev), 'discoverd')
+
+    def test_b8_dlp_read_status(self):
+        """A Discovery Log Page read that fails with an NVMe status is a
+        failed read: the DLP is read again at the next AEN."""
+        self.configure_fc('persistent = force\n')
+        dc = self.host.fabric.lookup_target(
+            {'transport': 'fc', 'traddr': FC_DC, 'nqn': DISC_NQN})
+        dc.dlp_status = SC_HOST_PATH_ERROR
+        self.host.start()
+        (dev,) = self.host.find(DISC_NQN)
+        self.assertEqual(self.host.find(IO_NQN), [])
+        dc.dlp_status = 0
+        self.host.aen(dev)
+        (io,) = self.host.find(IO_NQN)
+        self.assertEqual(self.host.owner(io), 'discoverd')
 
     def test_b1_retry_over_restart(self):
         """A pre-OS path that fails to connect is retried, also after a
