@@ -59,6 +59,7 @@ headers = [
     'nvme/nvme-types-base-common.h',
     'nvme/nvme-types-base-id.h',
     'nvme/nvme-types-base-feat.h',
+    'nvme/nvme-types-base-log.h',
     'nvme/nvme-types-fabrics.h',
     'nvme/nvme-types-mi.h',
     'nvme/nvme-types-nvm.h',
