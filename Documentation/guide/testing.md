@@ -419,10 +419,34 @@ use the libFuzzer interface, so AFL++ can run them too (`afl-clang-fast` with
 
 The nightly workflow (`.github/workflows/nightly-tests.yml`) runs
 blktests, the end-to-end tests and the daemon tests in a VM with the
-latest mainline kernel. A kernel bug can make a blktests test fail for
-weeks. To keep the nightly run meaningful in the meantime, such a test is
-marked as a known failure: it still runs and its result is reported, but
-its failure does not fail the run.
+latest mainline kernel.
+
+A maintainer can run it on a pull request before merging it, e.g. one
+which changes these tests:
+
+```bash
+gh workflow run nightly-tests.yml -f pr=<number>
+```
+
+The run is named "Nightly tests (PR #<number>)". Its code runs on the
+self-hosted runners, so review the pull request first. Its results do
+not go to the status page or to Codecov. The workflow itself comes from
+master: changes the pull request makes to it are not used. To test those
+too, push the pull request to a branch of this repository and run the
+workflow from it:
+
+```bash
+git fetch upstream pull/<number>/head
+git push upstream FETCH_HEAD:refs/heads/test/pr-<number>
+gh workflow run nightly-tests.yml --ref test/pr-<number>
+```
+
+The status page only shows runs of master. Delete the branch afterwards.
+
+A kernel bug can make a blktests test fail for weeks. To keep the
+nightly run meaningful in the meantime, such a test is marked as a known
+failure: it still runs and its result is reported, but its failure does
+not fail the run.
 
 Each known failure is tracked in an issue with the label
 `blktests-known-failure`. Only maintainers can set labels, so only they
