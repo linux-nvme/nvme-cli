@@ -124,6 +124,8 @@ NVME_CONF_DIR_CREATED=false
 
 DISCOVERD_UNIT=discoverd-wringer.service
 TRADDR=127.0.0.1
+# Seconds to wait for a release: the unit stop, the owner and the log.
+RELEASE_TIMEOUT=10
 
 # Reached through the Discovery Log Page of the DC on DISC_PORT.
 TARGET_NQN=nqn.2026-09.org.nvmexpress.discoverd-wringer:target1
@@ -714,7 +716,7 @@ dev_unit() {
 assert_released() {
 	local desc="$1" nqn="$2" dev="$3" unit="$4" waited=0
 
-	while [ "${waited}" -lt 10 ]; do
+	while [ "${waited}" -lt "${RELEASE_TIMEOUT}" ]; do
 		if ! systemctl is-active --quiet "${unit}" &&
 		   [ "$(cat "${REGISTRY_DIR}/${dev}/owner" 2>/dev/null)" != \
 		     discoverd ]; then
@@ -1180,7 +1182,8 @@ systemctl reload "${DISCOVERD_UNIT}"
 assert_released "the configured IOC" "${CONF_NQN}" "${P_DEV}" \
 	"${P_UNIT}"
 assert_journal_has "the release was logged" \
-	"${P_START}" "${P_DEV} - no longer desired, released"
+	"${P_START}" "${P_DEV} - no longer desired, released" \
+	"${RELEASE_TIMEOUT}"
 
 phase "a changed log page releases the entry it dropped"
 #
@@ -1214,7 +1217,8 @@ assert_connected "connects the subsystem added to the DLP" "${REL2_NQN}" 30
 assert_released "the dropped entry" "${REL_NQN}" "${P_DEV}" \
 	"${P_UNIT}"
 assert_journal_has "the release was logged" \
-	"${P_START}" "${P_DEV} - no longer desired, released"
+	"${P_START}" "${P_DEV} - no longer desired, released" \
+	"${RELEASE_TIMEOUT}"
 
 phase "a restart releases what was removed while down"
 #
@@ -1231,7 +1235,8 @@ discoverd_start
 assert_released "the IOC of the removed DC" "${V6_NQN}" \
 	"${P_DEV}" "${P_UNIT}"
 assert_journal_has "the release was logged" "${P_START}" \
-	"${P_DEV} - no longer desired since the last run, released"
+	"${P_DEV} - no longer desired since the last run, released" \
+	"${RELEASE_TIMEOUT}"
 
 phase "a reload releases a newly excluded IOC"
 P_DEV=$(connected_dev "${TARGET_NQN}")
@@ -1243,7 +1248,8 @@ systemctl reload "${DISCOVERD_UNIT}"
 assert_released "the excluded IOC" "${TARGET_NQN}" "${P_DEV}" \
 	"${P_UNIT}"
 assert_journal_has "the release was logged" \
-	"${P_START}" "${P_DEV} - excluded, released"
+	"${P_START}" "${P_DEV} - excluded, released" \
+	"${RELEASE_TIMEOUT}"
 : > "${ETC_NVME_DIR}/exclusions.conf"
 
 phase "a restart adopts a DC that is not live"
