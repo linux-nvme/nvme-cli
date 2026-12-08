@@ -1190,8 +1190,9 @@ phase "a changed log page releases the entry it dropped"
 # persistent=force keeps the DC connected, so the kernel reports log page
 # changes. Unlinking a subsystem from a port would also delete its
 # controllers, so the entry is removed from the log page by disallowing
-# the host instead. nvmet sends that change only to allowed hosts, so a
-# second subsystem, linked to the same port, triggers the fetch.
+# the host instead. nvmet may report that change already, or only once a
+# second subsystem is linked to the same port, so the journal is searched
+# from before the host loses access.
 nvmet_add_subsystem "${REL_NQN}"
 nvmet_add_port "${REL_PORT_ID}" "${REL_PORT}" "${REL_NQN}"
 discoverd_stop_daemon_only
@@ -1206,10 +1207,10 @@ assert_connected "connects the subsystem listed in the DC's DLP" \
 	"${REL_NQN}" 30
 P_DEV=$(connected_dev "${REL_NQN}")
 P_UNIT=$(dev_unit "${P_DEV}")
+P_START=$(journal_cursor)
 log "nvmet: ${REL_NQN} no longer allows any host"
 echo 0 > "/sys/kernel/config/nvmet/subsystems/${REL_NQN}/attr_allow_any_host"
 nvmet_add_subsystem "${REL2_NQN}"
-P_START=$(journal_cursor)
 log "nvmet: port ${REL_PORT} also serves ${REL2_NQN}"
 ln -s "/sys/kernel/config/nvmet/subsystems/${REL2_NQN}" \
 	"/sys/kernel/config/nvmet/ports/${REL_PORT_ID}/subsystems/${REL2_NQN}"
