@@ -3695,7 +3695,7 @@ static int micron_internal_logs(int argc, char **argv, struct command *acmd,
 	char strOSDirName[1024];
 	char strCtrlDirName[1024];
 	char strMainDirName[256];
-	unsigned int *puiIDDBuf;
+	unsigned int puiIDDBuf[sizeof(struct nvme_id_ctrl)];
 	unsigned int uiMask;
 	struct nvme_id_ctrl ctrl;
 	struct libnvme_passthru_cmd cmd;
@@ -4002,7 +4002,7 @@ static int micron_internal_logs(int argc, char **argv, struct command *acmd,
 			break;
 		case 0xE6:
 		case 0xE7:
-			puiIDDBuf = (unsigned int *)&ctrl;
+			memcpy(puiIDDBuf, &ctrl, sizeof(struct nvme_id_ctrl));
 			uiMask = puiIDDBuf[1015];
 			if (!uiMask || (aVendorLogs[i].ucLogPage == 0xE6 && uiMask == 2) ||
 			    (aVendorLogs[i].ucLogPage == 0xE7 && uiMask == 1))
