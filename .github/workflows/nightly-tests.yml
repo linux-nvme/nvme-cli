@@ -263,7 +263,7 @@ jobs:
 
             sudo dnf install -y gcc meson git kmod iproute systemd \
             systemd-devel json-c-devel openssl-devel keyutils-libs-devel \
-            dbus-devel gcovr avahi avahi-tools ktls-utils python3
+            dbus-devel gcovr avahi avahi-tools dbus-daemon ktls-utils python3
 
             # The KMS for the KMIP phases of the nvme-keysd wringer.
             python3 -m venv "$HOME/pykmip"
@@ -286,23 +286,16 @@ jobs:
                 -Dnvme-keysd=enabled -Dkmip=enabled -Db_coverage=true
             meson compile -C .build-ci
 
-            # Test link for the mDNS phases. The mDNS traffic stays on
-            # this host: avahi and systemd-resolved both run here.
-            # 192.0.2.0/24 is TEST-NET-1 (RFC 5737), which real networks
-            # do not use, so it does not overlap the VM's own network.
-            sudo ip link add wmd0 type veth peer name wmd1
-            sudo ip addr add 192.0.2.1/24 dev wmd0
-            sudo ip link set wmd1 up
-            sudo ip link set wmd0 up
-            # avahi-publish needs avahi-daemon; the wringer needs
-            # systemd-resolved. The wringer restarts systemd-resolved, so
-            # its debug level is set in a drop-in.
+            # The wringer creates the link for its mDNS phases and runs
+            # its own avahi-daemon, but needs systemd-resolved. The wringer
+            # restarts systemd-resolved, so its debug level is set in a
+            # drop-in.
             resolved_dropin=/etc/systemd/system/systemd-resolved.service.d
             sudo mkdir -p "${resolved_dropin}"
             printf '[Service]\nEnvironment=SYSTEMD_LOG_LEVEL=debug\n' |
                 sudo tee "${resolved_dropin}/debug.conf"
             sudo systemctl daemon-reload
-            sudo systemctl start avahi-daemon systemd-resolved
+            sudo systemctl start systemd-resolved
             journal_start=$(sudo journalctl -n 0 --show-cursor |
                 sed -n 's/^-- cursor: //p')
 
@@ -310,7 +303,7 @@ jobs:
             set +e
             set -o pipefail
             sudo env BUILD_DIR="$PWD/.build-ci" \
-                discoverd/tests/wringer.sh -y wmd0 2>&1 |
+                discoverd/tests/wringer.sh -y -m 2>&1 |
                 tee daemon-results/discoverd-wringer.log
             discoverd_status=$?
             sudo env BUILD_DIR="$PWD/.build-ci" \
@@ -321,7 +314,7 @@ jobs:
             sudo journalctl --after-cursor "${journal_start}" \
                 -t nvme-discoverd > daemon-results/discoverd-journal.log
             sudo journalctl --after-cursor "${journal_start}" \
-                -u systemd-resolved -u avahi-daemon \
+                -u systemd-resolved -u discoverd-wringer-mdns-avahi \
                 > daemon-results/mdns-journal.log
             set -e
 

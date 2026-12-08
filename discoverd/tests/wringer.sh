@@ -15,15 +15,16 @@
 # nvmet-tcp, nvme-tcp, dummy). Invoke directly, after building with
 # -Dnvme-discoverd=enabled:
 #
-#   sudo "$0" [-y] [<iface>]
+#   sudo "$0" [-y] [-m]
 #
 # It asks for confirmation first. -y skips the question.
 #
-# With <iface>, the mDNS (TP8009) phases run too. They advertise DCs with
-# avahi-publish (package avahi-utils) and need an nvme-discoverd built with
-# mDNS support. <iface> must be up, multicast-capable, not loopback, and
-# have an IPv4 address. The test sends real mDNS traffic on it, so use a
-# test link, not a production one. The test enables mDNS in
+# With -m, the mDNS (TP8009) phases run too. They need an nvme-discoverd
+# built with mDNS support, avahi-daemon and avahi-publish (packages avahi
+# and avahi-tools) and dbus-daemon. systemd-resolved ignores mDNS packets
+# from the addresses of its own host, so the DCs are advertised from a
+# network namespace: the test creates a veth pair with one end in it, and
+# runs its own avahi-daemon there. The test enables mDNS in
 # systemd-resolved and restarts it, and restores the setting at the end.
 #
 # Run it on a test host only. Cleanup stops every nvme-discoverd-*.service
@@ -37,14 +38,17 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 ASSUME_YES=false
-if [ "${1:-}" = "-y" ]; then
-	ASSUME_YES=true
-	shift
-fi
-
-IFACE="${1:-}"
-if [ -n "${IFACE}" ] && ! ip link show "${IFACE}" >/dev/null 2>&1; then
-	echo "No such interface: ${IFACE}" >&2
+MDNS=false
+while getopts ym opt; do
+	case "${opt}" in
+	y) ASSUME_YES=true ;;
+	m) MDNS=true ;;
+	*) echo "usage: $0 [-y] [-m]" >&2; exit 1 ;;
+	esac
+done
+shift $((OPTIND - 1))
+if [ $# -ne 0 ]; then
+	echo "usage: $0 [-y] [-m]" >&2
 	exit 1
 fi
 
@@ -56,9 +60,11 @@ This test changes the state of this machine:
   - It creates nvmet-tcp subsystems and ports on ${TRADDR} and on "::".
   - It creates the dummy interface ${LL_IFACE}.
 EOF
-	if [ -n "${IFACE}" ]; then
+	if [ "${MDNS}" = true ]; then
 		cat <<EOF
-  - It sends mDNS traffic on ${IFACE}, and nvmet listens on its address.
+  - It creates the network namespace ${MDNS_NETNS} and the veth pair
+    ${MDNS_IFACE}/${MDNS_PEER_IFACE} on ${MDNS_TRADDR}/${MDNS_PREFIX}, and runs
+    avahi-daemon in the namespace.
   - It enables mDNS in systemd-resolved and restarts it several times.
 EOF
 	fi
@@ -80,7 +86,8 @@ EOF
 }
 
 TOOLS="systemd-run modprobe"
-[ -n "${IFACE}" ] && TOOLS="${TOOLS} avahi-publish resolvectl"
+[ "${MDNS}" = true ] &&
+	TOOLS="${TOOLS} avahi-daemon avahi-publish dbus-daemon resolvectl"
 for tool in ${TOOLS}; do
 	if ! command -v "${tool}" >/dev/null 2>&1; then
 		echo "Missing required tool: ${tool}" >&2
@@ -195,17 +202,29 @@ UO3_NQN=nqn.2026-10.org.nvmexpress.discoverd-wringer:unowned3
 UO_PORT=8019
 UO_PORT_ID=12
 
-# mDNS phases only. Advertised through mDNS, on ${IFACE}'s address. The
-# port is opened and closed per phase, so a phase can advertise a DC whose
-# port is not open yet.
+# mDNS phases only. nvmet listens on MDNS_IFACE. The publisher runs in
+# MDNS_NETNS, on the other end of the veth pair, and advertises
+# MDNS_HOST with MDNS_TRADDR as its address. The port is opened and closed
+# per phase, so a phase can advertise a DC whose port is not open yet.
+# 192.0.2.0/24 is TEST-NET-1 (RFC 5737), which real networks do not use.
 MDNS_NQN=nqn.2026-09.org.nvmexpress.discoverd-wringer:mdns
 MDNS_PORT=8010
 MDNS_PORT_ID=4
-MDNS_TRADDR=
-MDNS_DC_REQUESTED=
+MDNS_IFACE=wringer-md0
+MDNS_PEER_IFACE=wringer-md1
+MDNS_NETNS=discoverd-wringer-mdns
+MDNS_TRADDR=192.0.2.1
+MDNS_PEER_ADDR=192.0.2.2
+MDNS_PREFIX=24
+MDNS_HOST=discoverd-wringer-dc.local
+MDNS_DIR=
+MDNS_CREATED=false
+MDNS_DC_REQUESTED="${MDNS_TRADDR}, ${MDNS_PORT}, .*requested DC unit"
+DBUS_UNIT=discoverd-wringer-mdns-dbus.service
+AVAHI_UNIT=discoverd-wringer-mdns-avahi.service
+HOST_RECORD_UNIT=discoverd-wringer-mdns-host.service
 PUBLISHER_UNIT=discoverd-wringer-mdns-publisher.service
 RESOLVED_DROPIN=/run/systemd/resolved.conf.d/99-discoverd-wringer.conf
-RESOLVED_MDNS_WAS=
 
 confirm
 
@@ -772,13 +791,11 @@ disconnect_out_of_band() {
 # ---------------------------------------------------------------------------
 
 resolved_mdns_link_enable() {
-	resolvectl mdns "${IFACE}" yes
+	resolvectl mdns "${MDNS_IFACE}" yes
 }
 
 resolved_mdns_enable() {
-	log "systemd-resolved: enable mDNS globally and on ${IFACE}"
-	RESOLVED_MDNS_WAS=$(resolvectl mdns "${IFACE}" 2>/dev/null \
-		| awk -F': ' '{print $2}')
+	log "systemd-resolved: enable mDNS globally and on ${MDNS_IFACE}"
 	mkdir -p "$(dirname "${RESOLVED_DROPIN}")"
 	printf '[Resolve]\nMulticastDNS=yes\n' > "${RESOLVED_DROPIN}"
 	systemctl restart systemd-resolved
@@ -792,23 +809,113 @@ resolved_mdns_restore() {
 	rm -f "${RESOLVED_DROPIN}"
 	systemctl restart systemd-resolved
 	sleep 1
-	if [ -n "${RESOLVED_MDNS_WAS}" ]; then
-		resolvectl mdns "${IFACE}" "${RESOLVED_MDNS_WAS}" \
-			>/dev/null 2>&1
-	fi
+}
+
+# The private D-Bus of the avahi-daemon in MDNS_NETNS. avahi-daemon and
+# avahi-publish use it as their system bus, so the host's avahi-daemon,
+# if any, is not touched.
+mdns_bus_config() {
+	cat <<EOF
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+  <type>system</type>
+  <listen>unix:path=${MDNS_DIR}/bus</listen>
+  <auth>EXTERNAL</auth>
+  <policy context="default">
+    <allow user="*"/>
+    <allow own="*"/>
+    <allow send_type="method_call"/>
+    <allow send_type="signal"/>
+    <allow send_type="method_return"/>
+    <allow send_type="error"/>
+    <allow receive_type="method_call"/>
+    <allow receive_type="signal"/>
+    <allow receive_type="method_return"/>
+    <allow receive_type="error"/>
+  </policy>
+</busconfig>
+EOF
+}
+
+mdns_avahi_config() {
+	cat <<EOF
+[server]
+host-name=discoverd-wringer-publisher
+use-ipv4=yes
+use-ipv6=no
+allow-interfaces=${MDNS_PEER_IFACE}
+enable-dbus=yes
+
+[publish]
+publish-workstation=no
+EOF
+}
+
+# Run "$@" against the private D-Bus of MDNS_NETNS, as transient unit $1.
+mdns_run() {
+	local unit="$1"
+
+	shift
+	systemctl reset-failed "${unit}" >/dev/null 2>&1
+	systemd-run --unit="${unit}" --collect \
+		--setenv="DBUS_SYSTEM_BUS_ADDRESS=unix:path=${MDNS_DIR}/bus" \
+		"$@" >"${SCRATCH}" 2>&1 || cat "${SCRATCH}"
 }
 
 mdns_setup() {
-	MDNS_TRADDR=$(ip -4 -o addr show "${IFACE}" | awk '{print $4}' \
-		| cut -d/ -f1 | head -n1)
-	if [ -z "${MDNS_TRADDR}" ]; then
-		echo "${IFACE} has no IPv4 address" >&2
+	log "mDNS: ${MDNS_IFACE} on ${MDNS_TRADDR}, publisher in ${MDNS_NETNS}"
+	MDNS_DIR=$(mktemp -d /run/discoverd-wringer-mdns.XXXXXX)
+	mkdir "${MDNS_DIR}/run"
+	mdns_bus_config > "${MDNS_DIR}/bus.conf"
+	mdns_avahi_config > "${MDNS_DIR}/avahi-daemon.conf"
+
+	ip netns add "${MDNS_NETNS}" || exit 1
+	MDNS_CREATED=true
+	ip link add "${MDNS_IFACE}" type veth peer name "${MDNS_PEER_IFACE}" \
+		netns "${MDNS_NETNS}" || exit 1
+	ip addr add "${MDNS_TRADDR}/${MDNS_PREFIX}" dev "${MDNS_IFACE}"
+	ip link set "${MDNS_IFACE}" up
+	ip -n "${MDNS_NETNS}" addr add "${MDNS_PEER_ADDR}/${MDNS_PREFIX}" \
+		dev "${MDNS_PEER_IFACE}"
+	ip -n "${MDNS_NETNS}" link set "${MDNS_PEER_IFACE}" up
+
+	mdns_run "${DBUS_UNIT}" \
+		dbus-daemon --config-file="${MDNS_DIR}/bus.conf" --nofork \
+		--nopidfile
+	sleep 1
+	# avahi-daemon keeps its PID file and socket in /run/avahi-daemon:
+	# give it its own, so it does not collide with the host's daemon.
+	mdns_run "${AVAHI_UNIT}" \
+		--property="NetworkNamespacePath=/run/netns/${MDNS_NETNS}" \
+		--property="BindPaths=${MDNS_DIR}/run:/run/avahi-daemon" \
+		avahi-daemon -f "${MDNS_DIR}/avahi-daemon.conf" \
+		--no-drop-root --no-chroot --no-rlimits
+	sleep 2
+	if ! systemctl is-active "${AVAHI_UNIT}" >/dev/null 2>&1; then
+		echo "avahi-daemon in ${MDNS_NETNS} failed to start" >&2
+		echo "check: journalctl -u ${AVAHI_UNIT}" >&2
 		exit 1
 	fi
-	# The connect request logged for the mDNS DC, whatever its transport.
-	MDNS_DC_REQUESTED="${MDNS_TRADDR}, ${MDNS_PORT}, .*requested DC unit"
+	mdns_run "${HOST_RECORD_UNIT}" \
+		avahi-publish -a -R "${MDNS_HOST}" "${MDNS_TRADDR}"
+
 	nvmet_add_subsystem "${MDNS_NQN}"
 	resolved_mdns_enable
+}
+
+mdns_teardown() {
+	local unit
+
+	[ "${MDNS_CREATED}" = true ] || return 0
+	for unit in "${PUBLISHER_UNIT}" "${HOST_RECORD_UNIT}" \
+		    "${AVAHI_UNIT}" "${DBUS_UNIT}"; do
+		systemctl stop "${unit}" >/dev/null 2>&1
+		systemctl reset-failed "${unit}" >/dev/null 2>&1
+	done
+	ip link del "${MDNS_IFACE}" 2>/dev/null
+	ip netns del "${MDNS_NETNS}" 2>/dev/null
+	rm -rf "${MDNS_DIR}"
 }
 
 # Open the mDNS DC's port, if not open yet.
@@ -838,10 +945,9 @@ mdns_port_close() {
 # Advertise the mDNS DC. Arguments are TXT record strings, e.g. "p=tcp".
 publish_start() {
 	log "avahi-publish: _nvme-disc._tcp ${MDNS_PORT} $*"
-	systemctl reset-failed "${PUBLISHER_UNIT}" >/dev/null 2>&1
-	systemd-run --unit="${PUBLISHER_UNIT}" --collect \
-		avahi-publish -s WRINGER _nvme-disc._tcp "${MDNS_PORT}" "$@" \
-		>"${SCRATCH}" 2>&1 || cat "${SCRATCH}"
+	mdns_run "${PUBLISHER_UNIT}" \
+		avahi-publish -s -H "${MDNS_HOST}" WRINGER _nvme-disc._tcp \
+		"${MDNS_PORT}" "$@"
 	sleep 1
 }
 
@@ -904,7 +1010,7 @@ disconnect_foreign() {
 
 cleanup() {
 	log "Cleanup"
-	if [ -n "${IFACE}" ]; then
+	if [ "${MDNS}" = true ]; then
 		publish_stop
 	fi
 	discoverd_stop
@@ -913,7 +1019,8 @@ cleanup() {
 	if [ "${LL_IFACE_CREATED}" = true ]; then
 		ip link del "${LL_IFACE}" 2>/dev/null
 	fi
-	if [ -n "${IFACE}" ]; then
+	if [ "${MDNS}" = true ]; then
+		mdns_teardown
 		resolved_mdns_restore
 	fi
 	rm -rf "${ETC_NVME_DIR}" "${BACKING_DIR}"
@@ -1502,8 +1609,8 @@ countdown 5 "give a connect-all time to run"
 assert_not_connected "does not connect the subsystem" "${UO3_NQN}"
 disconnect_unowned
 
-if [ -z "${IFACE}" ]; then
-	log "No <iface> given: mDNS phases not run"
+if [ "${MDNS}" = false ]; then
+	log "No -m given: mDNS phases not run"
 	results
 	exit
 fi
@@ -1520,8 +1627,8 @@ else
 	fail "systemctl reload completes"
 fi
 sleep 2
-assert_journal_has "the reload started mDNS on ${IFACE}" \
-	"${P_START}" "mdns: browsing ${IFACE} for _nvme-disc._tcp"
+assert_journal_has "the reload started mDNS on ${MDNS_IFACE}" \
+	"${P_START}" "mdns: browsing ${MDNS_IFACE} for _nvme-disc._tcp"
 publish_start "p=tcp"
 assert_connected "connects the subsystem behind the advertised DC" \
 	"${MDNS_NQN}" 30
@@ -1605,7 +1712,7 @@ sleep 5
 assert_journal_has "the browse failed when systemd-resolved restarted" \
 	"${P_START}" "browsing _nvme-disc._tcp failed"
 assert_journal_has "the browse restarted" \
-	"${P_START}" "mdns: browsing ${IFACE} for _nvme-disc._tcp again"
+	"${P_START}" "mdns: browsing ${MDNS_IFACE} for _nvme-disc._tcp again"
 publish_start "p=tcp"
 assert_connected "connects a DC advertised after the restart" \
 	"${MDNS_NQN}" 30
