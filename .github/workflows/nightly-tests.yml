@@ -7,11 +7,24 @@
 # Authors: Daniel Wagner <dwagner@suse.de>
 
 name: Nightly tests
+run-name: ${{ inputs.pr && format('Nightly tests (PR #{0})', inputs.pr) || 'Nightly tests' }}
 
 on:
   workflow_dispatch:
+    inputs:
+      pr:
+        description: >-
+          Pull request to test instead of master. Only for a reviewed pull
+          request: its code runs on the self-hosted runners.
+        type: number
+        required: false
   schedule:
     - cron: '17 21 * * *'
+
+# The code under test: the head of the pull request, or the commit the run
+# started on.
+env:
+  NVME_CLI_REF: ${{ inputs.pr && format('refs/pull/{0}/head', inputs.pr) || github.sha }}
 
 permissions:
   actions: read
@@ -83,7 +96,8 @@ jobs:
 
             git clone https://github.com/${{ github.repository }} nvme-cli
             cd nvme-cli
-            git checkout ${{ github.sha }}
+            git fetch origin ${{ env.NVME_CLI_REF }}
+            git checkout FETCH_HEAD
 
             # Built by the ci-deps workflow, see scripts/ci-deps.sh.
             scripts/ci-deps.sh install mdadm ktls-utils
@@ -144,7 +158,7 @@ jobs:
                 --meta run_url=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} \
                 --meta date="$(date -u '+%F %T')" \
                 --meta kernel="$(uname -r)" \
-                --meta nvme_cli=${{ github.sha }} \
+                --meta nvme_cli="$(git -C ../nvme-cli rev-parse HEAD)" \
                 --meta blktests="$(git rev-parse HEAD)" \
                 -o results/blktests-summary.json || blktests_status=$?
 
@@ -181,7 +195,8 @@ jobs:
             git clone https://github.com/${{ github.repository }} /nvme-cli
             git config --global --add safe.directory /nvme-cli
             cd /nvme-cli
-            git checkout ${{ github.sha }}
+            git fetch origin ${{ env.NVME_CLI_REF }}
+            git checkout FETCH_HEAD
             CONTROLLER=$(echo "${BDEV0}" | sed 's/n[0-9]*$//')
 
             # Copy the report also when a test fails. The kernel has
@@ -256,7 +271,8 @@ jobs:
 
             git clone https://github.com/${{ github.repository }} nvme-cli
             cd nvme-cli
-            git checkout ${{ github.sha }}
+            git fetch origin ${{ env.NVME_CLI_REF }}
+            git checkout FETCH_HEAD
 
             # Built by the ci-deps workflow, see scripts/ci-deps.sh.
             scripts/ci-deps.sh install ktls-utils
@@ -333,6 +349,8 @@ jobs:
       FUZZ_SECONDS: 0
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ env.NVME_CLI_REF }}
       - name: Mark repo as safe for git
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Run the test suite
@@ -368,9 +386,10 @@ jobs:
             .build-ci/meson-logs/testlog-fuzz.json
 
   # One upload per report, each with its flag, so that Codecov shows what
-  # each kind of test reaches.
+  # each kind of test reaches. Not for a pull request: Codecov would count
+  # its coverage for master.
   codecov-upload:
-    if: ${{ always() && (github.event_name == 'workflow_dispatch' || github.repository == 'linux-nvme/nvme-cli') }}
+    if: ${{ always() && !inputs.pr && (github.event_name == 'workflow_dispatch' || github.repository == 'linux-nvme/nvme-cli') }}
     needs: [nightly-tests, test-coverage]
     runs-on: ubuntu-latest
     timeout-minutes: 10
