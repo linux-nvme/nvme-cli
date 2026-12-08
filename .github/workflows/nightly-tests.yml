@@ -279,8 +279,16 @@ jobs:
             sudo ip link set wmd1 up
             sudo ip link set wmd0 up
             # avahi-publish needs avahi-daemon; the wringer needs
-            # systemd-resolved.
+            # systemd-resolved. The wringer restarts systemd-resolved, so
+            # its debug level is set in a drop-in.
+            resolved_dropin=/etc/systemd/system/systemd-resolved.service.d
+            sudo mkdir -p "${resolved_dropin}"
+            printf '[Service]\nEnvironment=SYSTEMD_LOG_LEVEL=debug\n' |
+                sudo tee "${resolved_dropin}/debug.conf"
+            sudo systemctl daemon-reload
             sudo systemctl start avahi-daemon systemd-resolved
+            journal_start=$(sudo journalctl -n 0 --show-cursor |
+                sed -n 's/^-- cursor: //p')
 
             mkdir -p daemon-results
             set +e
@@ -294,6 +302,11 @@ jobs:
                 keysd/tests/wringer.sh -y 2>&1 |
                 tee daemon-results/keysd-wringer.log
             keysd_status=$?
+            sudo journalctl --after-cursor "${journal_start}" \
+                -t nvme-discoverd > daemon-results/discoverd-journal.log
+            sudo journalctl --after-cursor "${journal_start}" \
+                -u systemd-resolved -u avahi-daemon \
+                > daemon-results/mdns-journal.log
             set -e
 
             sudo find .build-ci -name '*.gcda' -exec chown "$(id -u):$(id -g)" {} +
