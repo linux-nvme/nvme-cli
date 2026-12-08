@@ -7,7 +7,7 @@
 # Authors: Daniel Wagner <dwagner@suse.de>
 
 name: Nightly tests
-run-name: ${{ inputs.pr && format('Nightly tests (PR #{0})', inputs.pr) || 'Nightly tests' }}
+run-name: "${{ inputs.pr && format('Nightly tests (PR #{0})', inputs.pr) || 'Nightly tests' }}"
 
 on:
   workflow_dispatch:
