@@ -80,7 +80,9 @@ struct amzn_latency_log_page_base {
 	__u64 ec2_instance_performance_exceeded_tp;
 	__u64 volume_queue_length;
 	__u8 volume_attachment_health_check;
-	__u8 reserved1[415];
+	__u8 reserved1a[31];
+	__u64 trim_ops;
+	__u8 reserved1b[376];
 
 	struct amzn_latency_histogram read_io_latency_histogram;
 	struct amzn_latency_histogram write_io_latency_histogram;
@@ -223,6 +225,8 @@ static void amzn_print_io_stats(struct amzn_latency_log_page *log_page)
 		       (base->volume_attachment_health_check & 0x1) ?
 		       "unhealthy" : "healthy");
 
+	printf("Trim Operations: %" PRIu64 "\n\n",
+	       (uint64_t)base->trim_ops);
 }
 
 static void amzn_print_detail_io(struct amzn_latency_log_page *log)
@@ -371,6 +375,7 @@ static void amzn_json_add_io_stats(struct json_object *root,
 	obj_add_uint64(root, "volume_queue_length", base->volume_queue_length);
 
 	if (!is_local_storage(log))
+		obj_add_uint64(root, "trim_ops", base->trim_ops);
 	if (!is_local_storage(log))
 		json_object_add_value_string(root, "volume_attachment_health_check",
 					     (base->volume_attachment_health_check & 0x1) ?
@@ -617,6 +622,8 @@ static void amzn_compute_stats_diff(struct amzn_latency_log_page *diff,
 	/* health check is point-in-time, not cumulative */
 	d->volume_attachment_health_check = c->volume_attachment_health_check;
 
+	/* trim_ops is cumulative */
+	d->trim_ops = c->trim_ops - p->trim_ops;
 
 	amzn_compute_histogram_diff(&d->read_io_latency_histogram,
 				    &c->read_io_latency_histogram,
