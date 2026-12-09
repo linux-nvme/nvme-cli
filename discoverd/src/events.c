@@ -51,6 +51,15 @@ static void handle_nvme(struct events_ctx *ctx, const struct uevent *ev)
 	if (!shr_streq0(ev->action, "change"))
 		return;
 
+	nvme_event = uevent_get(ev, "NVME_EVENT");
+
+	if (shr_streq0(nvme_event, "connected")) {
+		if (ctx->callbacks.ctrl_connected)
+			ctx->callbacks.ctrl_connected(ev->devname,
+						      ctx->user_data);
+		return;
+	}
+
 	/*
 	 * Two relevant CHANGE events:
 	 *   NVME_AEN=="0x70f002"      — DLP changed AEN
@@ -58,7 +67,6 @@ static void handle_nvme(struct events_ctx *ctx, const struct uevent *ev)
 	 * Both are handled the same way: re-fetch the DLP.
 	 */
 	nvme_aen = uevent_get(ev, "NVME_AEN");
-	nvme_event = uevent_get(ev, "NVME_EVENT");
 
 	if (!shr_streq0(nvme_aen, NVME_AEN_DLP_CHANGED)) {
 		if (!shr_streq0(nvme_event, "rediscover"))

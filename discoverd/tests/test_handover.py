@@ -454,6 +454,21 @@ class HandoverTest(unittest.TestCase):
         (io,) = self.host.find(IO_NQN)
         self.assertEqual(self.host.owner(io), 'discoverd')
 
+    def test_b9_fc_dc_live_after_connect(self):
+        """An FC connect can succeed before the DC is live: the kernel
+        connects it later and sends "connected". nvme-discoverd reads the
+        DLP then."""
+        self.configure_fc('persistent = force\n')
+        dc = self.host.fabric.lookup_target(
+            {'transport': 'fc', 'traddr': FC_DC, 'nqn': DISC_NQN})
+        dc.connect_not_live = True
+        self.host.start()
+        (dev,) = self.host.find(DISC_NQN)
+        self.assertEqual(self.host.find(IO_NQN), [])
+        self.host.connected(dev)
+        (io,) = self.host.find(IO_NQN)
+        self.assertEqual(self.host.owner(io), 'discoverd')
+
     def test_b1_retry_over_restart(self):
         """A pre-OS path that fails to connect is retried, also after a
         restart of nvme-discoverd while it still fails."""

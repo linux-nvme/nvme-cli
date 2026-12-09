@@ -49,6 +49,12 @@ struct events_callbacks {
 			   void *user_data);
 
 	/*
+	 * nvmeX is live after a connect or a reconnect by the kernel
+	 * (NVME_EVENT=="connected").
+	 */
+	void (*ctrl_connected)(const char *devname, void *user_data);
+
+	/*
 	 * nvmeX device was removed by the kernel.
 	 * Caller is responsible for state cleanup and reconnect decisions.
 	 */

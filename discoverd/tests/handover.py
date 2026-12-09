@@ -80,6 +80,9 @@ class Target:
         self.reachable = True
         # A DC: the NVMe status its Discovery Log Page reads fail with.
         self.dlp_status = 0
+        # FC: the connect succeeds before the controller is live, as when
+        # the kernel's first connect attempt fails (once).
+        self.connect_not_live = False
         # The entries of a DC's Discovery Log Page, as for
         # _pack_disc_log_entry().
         self.dlp = dlp or []
@@ -175,6 +178,9 @@ class Fabric(MockController):
                              opts.get('nqn') == DISC_NQN)
         self.ctrls[inst] = opts
         self.write_ctrl(inst, opts)
+        if target.connect_not_live:
+            target.connect_not_live = False
+            self.set_state(inst, 'connecting')
         self.send_response(conn, 0, payload=f'instance={inst}\n'.encode())
 
     def write_ctrl(self, inst, opts):
@@ -209,6 +215,14 @@ class Fabric(MockController):
         (subsys / 'subsysnqn').write_text(f"{opts['nqn']}\n", encoding='utf-8')
         (subsys / f'nvme{inst}').mkdir(exist_ok=True)
 
+    def set_state(self, inst, state):
+        (self._nvme_dir() / f'nvme{inst}' / 'state').write_text(
+            f'{state}\n', encoding='utf-8')
+
+    def live(self, inst):
+        state = self._nvme_dir() / f'nvme{inst}' / 'state'
+        return state.read_text(encoding='utf-8').strip() == 'live'
+
     def handle_delete(self, conn, instance):
         """A write to delete_controller: the kernel deletes the
         controller before the write returns."""
@@ -229,6 +243,9 @@ class Fabric(MockController):
         return id_ctrl(vid=0x105b, mn='Handover Target', subnqn=nqn)
 
     def discovery_log(self, cmd):
+        # The kernel fails commands to a controller that is not live.
+        if not self.live(cmd.instance):
+            return Reply(status=SC_HOST_PATH_ERROR)
         opts = self.ctrls.get(cmd.instance, {})
         target = self.lookup_target(opts)
         if target and target.dlp_status:
@@ -527,6 +544,13 @@ class Host:
                  f"NVME_HOST_TRADDR={c.get('host_traddr') or 'none'}",
                  f"NVME_HOST_IFACE={c.get('host_iface') or 'none'}"]
         self.uevent(f'nvme change {devname} ' + ' '.join(props))
+        self.settle()
+
+    def connected(self, devname):
+        """The kernel connected the controller, e.g. after its first
+        connect attempt failed."""
+        self.fabric.set_state(int(devname[4:]), 'live')
+        self.uevent(f'nvme change {devname} NVME_EVENT=connected')
         self.settle()
 
     def fc_discovery(self, traddr, host_traddr):

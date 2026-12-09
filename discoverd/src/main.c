@@ -102,6 +102,9 @@ struct active_ctrl {
 	// A DC whose DLP was fetched since nvme-discoverd started.
 	bool dlp_fetched;
 
+	// A DC not live at its job completion: fetch its DLP when it is.
+	bool dlp_on_connected;
+
 	struct dmn_work *dlp_read; // NULL when no DLP read runs
 	bool dlp_again;            // read the DLP again when this read ends
 };
@@ -1254,10 +1257,18 @@ static int fc_kickstart_timeout(sd_event_source *src,
 	return 0;
 }
 
+static bool sysfs_ctrl_live(const char *devname)
+{
+	__cleanup_free char *state = sysfs_nvme_attr(devname, "state");
+
+	return shr_streq0(state, "live");
+}
+
 /*
- * Link a newly connected DC to its device and fetch its DLP. Both the
- * device's add event and the unit's job completion call this, in either
- * order. Only the first call does the work.
+ * Link a newly connected DC to its device and fetch its DLP. Only the
+ * first call does the work. An FC connect can succeed before the
+ * controller is live: the kernel connects it later and sends
+ * "connected", and on_ctrl_connected() fetches the DLP then.
  */
 static void dc_connected(struct active_ctrl *e, const char *devname)
 {
@@ -1265,6 +1276,13 @@ static void dc_connected(struct active_ctrl *e, const char *devname)
 		return;
 
 	e->devname = strdup(devname);
+
+	if (!sysfs_ctrl_live(devname)) {
+		log_dbg("%s | %s - not live yet, waiting for \"connected\"",
+			libnvmf_tid_str(e->tid), devname);
+		e->dlp_on_connected = true;
+		return;
+	}
 
 	/*
 	 * DLP entries inherit host-side fields from the DC's TID. Use the
@@ -1371,6 +1389,21 @@ static void on_dc_changed(const char *devname, const struct dc_addr *addr,
 	dlp_fetch(e);
 }
 
+static void on_ctrl_connected(const char *devname,
+			      void *user_data __attribute__((unused)))
+{
+	struct active_ctrl *e;
+
+	e = ctrl_find_by_devname(devname);
+	if (!e || !e->dlp_on_connected)
+		return;
+
+	e->dlp_on_connected = false;
+	log_dbg("%s | %s - connected, fetching the discovery log",
+		libnvmf_tid_str(e->tid), devname);
+	dlp_fetch(e);
+}
+
 static bool sysfs_ctrl_deleting(const char *devname)
 {
 	__cleanup_free char *state = sysfs_nvme_attr(devname, "state");
@@ -1405,6 +1438,7 @@ static void on_nvme_remove(const char *devname,
 
 	free(e->devname);
 	e->devname = NULL;
+	e->dlp_on_connected = false;
 
 	/*
 	 * Both checks must pass before reconnecting: a matching exclusion
@@ -2014,6 +2048,7 @@ int main(int argc, char **argv)
 {
 	static const struct events_callbacks callbacks = {
 		.dc_changed   = on_dc_changed,
+		.ctrl_connected = on_ctrl_connected,
 		.nvme_remove  = on_nvme_remove,
 		.fc_discovery = on_fc_discovery,
 	};
