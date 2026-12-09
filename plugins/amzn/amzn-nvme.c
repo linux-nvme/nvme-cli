@@ -514,9 +514,9 @@ static void amzn_print_json_maz_health(struct amzn_maz_health_status *health)
 	__u8 failover = health->status_bits & 0x1;
 	__u8 replication = (health->status_bits >> 1) & 0x3;
 
-	json_object_add_value_string(root, "VolumeFailoverReadiness",
+	json_object_add_value_string(root, "volume_failover_readiness",
 				     amzn_maz_failover_readiness_str(failover));
-	json_object_add_value_string(root, "VolumeDataReplicationState",
+	json_object_add_value_string(root, "volume_data_replication_state",
 				     amzn_maz_replication_state_str(replication));
 
 	json_print_object(root, NULL);
