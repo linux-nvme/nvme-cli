@@ -783,7 +783,7 @@ done:
 static int get_multi_az_health(int argc, char **argv, struct command *acmd,
 			       struct plugin *plugin)
 {
-	const char *desc = "Display multi-AZ volume health metrics such as "
+	const char *desc = "Display multi-AZ volume health stats such as "
 		"volume failover readiness and data replication state";
 	__cleanup_nvme_transport_handle struct libnvme_transport_handle *hdl = NULL;
 	__cleanup_nvme_global_ctx struct libnvme_global_ctx *ctx = NULL;
@@ -833,8 +833,8 @@ static struct command get_stats_cmd = {
 };
 
 static struct command get_multi_az_health_cmd = {
-	.name = "multi-az-volume-health-metrics",
-	.help = "Get multi-AZ volume health metrics",
+	.name = "multi-az-volume-health-stats",
+	.help = "Get multi-AZ volume health stats",
 	.fn = get_multi_az_health,
 };
 
