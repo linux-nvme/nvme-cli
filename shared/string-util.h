@@ -49,20 +49,16 @@ static inline char *shr_strsep(char **stringp, const char *delim)
  */
 static inline bool shr_streq0(const char *s1, const char *s2)
 {
-	if (s1 == s2)
-		return true;
 	if (!s1 || !s2)
-		return false;
+		return s1 == s2;
 	return !strcmp(s1, s2);
 }
 
 /* Case-insensitive sibling of shr_streq0(). */
 static inline bool shr_streqcase0(const char *s1, const char *s2)
 {
-	if (s1 == s2)
-		return true;
 	if (!s1 || !s2)
-		return false;
+		return s1 == s2;
 	return !strcasecmp(s1, s2);
 }
 
