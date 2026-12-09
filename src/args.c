@@ -25,6 +25,7 @@ struct nvme_args nvme_args = {
 	.output_format = "normal",
 	.output_format_ver = 2,
 	.timeout = 0,
+	.retry_count = 10,
 	.supported_output_formats = DEFAULT_OUTPUT_FORMATS,
 };
 

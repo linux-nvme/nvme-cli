@@ -135,7 +135,7 @@ void nvme_submit_exit(struct libnvme_transport_handle *hdl,
 bool nvme_decide_retry(struct libnvme_transport_handle *hdl,
 		struct libnvme_passthru_cmd *cmd, int err)
 {
-	if (nvme_args.no_retries)
+	if (nvme_args.no_retries || !nvme_args.retry_count--)
 		return false;
 
 	if (err != -EAGAIN &&
@@ -143,6 +143,9 @@ bool nvme_decide_retry(struct libnvme_transport_handle *hdl,
 		return false;
 
 	nvme_log_retry(-err);
+
+	usleep(100000);
+
 	return true;
 }
 
