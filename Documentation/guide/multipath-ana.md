@@ -66,10 +66,11 @@ numa
 | `round-robin` | Spread requests evenly across all optimized paths. |
 | `queue-depth` | Send each request down the optimized path with the fewest requests in flight. |
 
-Set it by writing to the same file, or with a udev rule if you want it applied
-automatically for a specific array.
-[How to set up NVMe-oF autoconnect](autoconnect.md) shows
-real examples of the second approach, in its "Vendor tuning rules" section.
+Set it by writing to the same file. To apply it automatically for a specific
+array, add a file to `/etc/nvme/vendor.d`. libnvme applies it after it
+connects a controller of that array. See
+[`nvme-vendor.d(5)`](man:nvme-vendor.d) and the "Vendor tuning rules" section
+of [How to set up NVMe-oF autoconnect](autoconnect.md).
 
 ## Watching multipath live with `nvme top`
 
@@ -117,8 +118,9 @@ Windows and FreeBSD.
 ## See also
 
 - [nvme-mcp](mcp.md) to watch multipath I/O with an AI agent.
-- [How to set up NVMe-oF autoconnect](autoconnect.md) for the
-  vendor udev rules that set I/O policy automatically.
+- [How to set up NVMe-oF autoconnect](autoconnect.md) and
+  [`nvme-vendor.d(5)`](man:nvme-vendor.d) for the vendor defaults that set
+  the I/O policy automatically.
 - [How to configure NVMe-oF connections](fabrics-config.md)
   for setting up the multiple paths (`controller =` lines) that make multipath
   possible in the first place.

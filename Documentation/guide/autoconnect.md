@@ -129,8 +129,15 @@ the controller-loss timeout for specific storage arrays.
 
 For example, `80-nvmf-storage_arrays.rules` sets `iopolicy=queue-depth` (how
 to distribute I/O across controllers) for ONTAP arrays and `ctrl_loss_tmo=-1`
-(never give up on lost TCP controllers). Adjust or copy these rules if you
-need similar tuning for another array.
+(never give up on lost TCP controllers).
+
+Since nvme-cli 3.3, libnvme applies the same defaults itself right after it
+connects a controller. They come from INI files in `vendor.d`, see
+[`nvme-vendor.d(5)`](man:nvme-vendor.d). nvme-cli ships one file per vendor
+in `/usr/lib/nvme/vendor.d`. A file of the same name in `/etc/nvme/vendor.d`
+replaces it. While nvme-discoverd runs, its service masks
+`80-nvmf-storage_arrays.rules`. Put the tuning for another array in
+`/etc/nvme/vendor.d`, not in a udev rule.
 
 ## TLS keys
 

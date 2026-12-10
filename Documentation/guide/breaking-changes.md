@@ -8,9 +8,79 @@ and bug fixes are not listed here. The full list of changes is in
 
 Read the sections of every release between your old and your new version.
 
+- [nvme-cli 3.3](#nvme-cli-33)
 - [nvme-cli 3.2](#nvme-cli-32)
 - [nvme-cli 3.1](#nvme-cli-31)
 - [nvme-cli 3.0](#nvme-cli-30)
+
+## nvme-cli 3.3
+
+Released 2026-11-25.
+
+### Commands
+
+- `nvme disconnect` honors the [ownership
+  registry](registry-exclusions.md), as `disconnect-all` does. This applies
+  to `--device`, `--nqn` and a disconnect by address. A controller with an
+  owner is disconnected only with `--owner` of its owner, or with `--force`.
+  A controller without an owner is disconnected as before.
+- `nvme copy` sends the 80 bit Expected Logical Block Tags of the source
+  range formats 1h and 3h in little endian, with the reference tag in the
+  low bytes. 3.2 and earlier sent them in big endian. `--expected-ref-tags`
+  with `--format=1` or `--format=3` is affected. See
+  [issue #4278](https://github.com/linux-nvme/nvme-cli/issues/4278).
+
+### Output
+
+- The JSON output keeps integers wider than 32 bits. Before, a 48 or 64 bit
+  counter above 2^31 - 1 was truncated, and an unsigned 32 bit value above
+  2^31 - 1 was negative.
+
+### Fabrics and the ownership registry
+
+- The owner of the connections of the pre-OS environment (the firmware and
+  the initrd) is `pre-os`. nvme-cli 3.0 to 3.2 record `nbft`. `--owner nbft`
+  records `pre-os`, and an `nbft` entry matches `pre-os`. A script that
+  reads the owner from `nvme registry list` or `nvme list -v` sees `pre-os`.
+- A connection with the owner `pre-os` gets `ctrl_loss_tmo=-1` unless
+  `--ctrl-loss-tmo` is given.
+- libnvme no longer installs the udev rule `70-nvmf-registry.rules` and no
+  longer writes the `seqnum` attribute of a registry entry. The entry of a
+  removed controller stays until a new controller gets the same name. A
+  host that connects controllers with both libnvme 1 and libnvme 3 is not
+  supported.
+- After a connect, libnvme applies the I/O policy and `ctrl_loss_tmo` of the
+  storage vendor from `vendor.d`. See
+  [`nvme-vendor.d(5)`](man:nvme-vendor.d). A `ctrl_loss_tmo` on the command
+  line or in `nvme-fabrics.conf` wins.
+
+### Autoconnect and nvme-discoverd
+
+- The `[Global]` key `nbft` of `nvme-discoverd.conf` is now `pre-os`. `nbft`
+  still works as the old name.
+- nvme-discoverd connects the pre-OS connections with the owner `pre-os` and
+  does not disconnect them. The initrd must pass `--owner=pre-os`: update
+  dracut and rebuild the initrd together with nvme-cli. With an older dracut,
+  nvme-discoverd adopts these connections and disconnects them at the
+  shutdown, as before.
+- While it runs, `nvme-discoverd.service` masks the udev rules
+  `70-nvmf-autoconnect.rules` and `80-nvmf-storage_arrays.rules` with links
+  in `/run/udev/rules.d`. A local change to `80-nvmf-storage_arrays.rules`
+  does not apply then. Put it in `/etc/nvme/vendor.d` instead.
+- `nvmf-autoconnect.service` stays active. When it stops, it disconnects the
+  controllers with the owner `autoconnect`.
+
+### Build
+
+- nvme loads libarchive and libkmod at runtime instead of linking them. A
+  package can make them weak dependencies. Without libarchive, the plugin
+  options that create an archive fail. Without libkmod, nvme does not load
+  the `nvme-fabrics` module. Static builds still link them.
+- The plugins and the top-level commands are modules in
+  `<libdir>/nvme-cli/<version>/plugins`, controlled by the new
+  `plugin-modules` option. An initramfs must contain the modules of the
+  commands it runs, for example `cmds-fabrics.so` for `nvme connect-all`
+  and `cmds-nbft.so` for `nvme nbft show`. See [Building](building.md).
 
 ## nvme-cli 3.2
 

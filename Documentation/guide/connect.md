@@ -130,10 +130,11 @@ Disconnect all controllers of a subsystem:
 nvme disconnect --nqn=nqn.2024-01.com.example:storage.vol1
 ```
 
-`nvme disconnect-all` disconnects only the controllers without an owner in
-the [ownership registry](registry-exclusions.md). A
+`nvme disconnect` and `nvme disconnect-all` disconnect only the controllers
+without an owner in the [ownership registry](registry-exclusions.md). A
 controller that nvme-discoverd or nvme-stas manages has an owner. Because of
-this, `disconnect-all` does not remove it.
+this, they do not remove it. Give `--owner` of its owner, or `--force`, to
+disconnect it.
 
 ## Options you may need
 
