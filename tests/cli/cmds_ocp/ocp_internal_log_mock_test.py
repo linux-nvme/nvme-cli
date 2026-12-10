@@ -574,8 +574,10 @@ class TestInternalLogHeaders(OCPInternalLogTestBase):
         'Telemetry Controller-Initiated Data Generation Number': '0x44',
     }
 
+    # OCP 2.8 decodes bytes 7:0 of the 64 overlaid as the Error ID
+    # (TELRI-1) and leaves bytes 63:8 Reserved (TELRI-7).
     _REASON_EXPECTED = {
-        'Error ID': '0x' + layout.hex_upper(bytes(range(64))),
+        'Error ID': f'0x{int.from_bytes(bytes(range(8)), "little"):x}',
         'File ID': '0x102030405',
         'Line Number': '0x1234',
         'Valid Flags': '0x07',
@@ -670,6 +672,18 @@ class TestInternalLogHeaders(OCPInternalLogTestBase):
                 self.assertSubset(expected, da1)
                 for key in OCP_2_8_DA1_FIELDS:
                     self.assertNotIn(key, da1)
+
+    def test_log_before_ocp_2_8_has_a_64_byte_error_id(self):
+        """A Major Version below 4 decodes bytes 63:0 of the Reason
+        Identifier as the Error ID."""
+        telemetry = self._telemetry(major_version=3)
+        expected = {**self._REASON_EXPECTED,
+                    'Error ID': '0x' + layout.hex_upper(bytes(range(64)))}
+        for mode in MODES:
+            with self.subTest(mode=mode):
+                reason = self._sections(self.decode(telemetry, string_log(),
+                                                    mode=mode))[1]
+                self.assertSubset(expected, reason)
 
     def test_controller_log_sections(self):
         telemetry = self._telemetry(layout.LID_TELEMETRY_CTRL)
