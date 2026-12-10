@@ -219,7 +219,7 @@ class KeysCLITest(unittest.TestCase):
     def test_gen_dhchap_key_alias_keeps_other_options(self):
         # Dropping '--nqn' must not swallow the global options that also
         # start with an 'n'.
-        for opt in ('--no-retries', '--no-ioctl-probing'):
+        for opt in ('--no-ioctl-probing',):
             with self.subTest(opt=opt):
                 result = self._run_alias('gen-dhchap-key',
                                          '--secret=pin:1234', opt)

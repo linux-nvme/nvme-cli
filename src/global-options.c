@@ -51,8 +51,6 @@ static struct argconfig_commandline_options global_options[] = {
 		 "timeout value, in milliseconds", nvme_timeout_values),
 	OPT_FLAG("dry-run", 0, &nvme_args.dry_run,
 		 "show command instead of executing"),
-	OPT_FLAG("no-retries", 0, &nvme_args.no_retries,
-		 "disable retry logic on errors"),
 	OPT_FLAG("no-ioctl-probing", 0, &nvme_args.no_ioctl_probing,
 		 "disable 64-bit IOCTL support probing"),
 	OPT_UINT("output-format-version", 0, &nvme_args.output_format_ver,

@@ -11,9 +11,6 @@ and are available to this subcommand:
 --no-ioctl-probing::
 	Disable probing for 64-bit IOCTL support.
 
---no-retries::
-	Disable retry logic on transient errors.
-
 -o <fmt>::
 --output-format=<fmt>::
 	Set the reporting format to 'normal', 'tabular, 'json', or 'binary'.

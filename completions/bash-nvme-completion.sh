@@ -165,7 +165,7 @@ nvme_list_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"admin-passthru")
-			opts+=" --cdw10= -4 --cdw11= -5 --cdw12= -6 --cdw13= -7 --cdw14= -8 --cdw15= -9 --cdw2= -2 --cdw3= -3 --data-len= -l --dry-run --flags= -f --input-file= -i --latency -T --metadata= -M --metadata-len= -m --namespace-id= -n --no-ioctl-probing --no-retries --opcode= -O --output-format= -o --output-format-version= --prefill= -p --quiet --raw-binary -b --read -r --rsvd= -R --set-options= --show-command -s --timeout= --verbose -v --write -w"
+			opts+=" --cdw10= -4 --cdw11= -5 --cdw12= -6 --cdw13= -7 --cdw14= -8 --cdw15= -9 --cdw2= -2 --cdw3= -3 --data-len= -l --dry-run --flags= -f --input-file= -i --latency -T --metadata= -M --metadata-len= -m --namespace-id= -n --no-ioctl-probing --opcode= -O --output-format= -o --output-format-version= --prefill= -p --quiet --raw-binary -b --read -r --rsvd= -R --set-options= --show-command -s --timeout= --verbose -v --write -w"
 			valopts+=" --cdw10 -4 --cdw11 -5 --cdw12 -6 --cdw13 -7 --cdw14 -8 --cdw15 -9 --cdw2 -2 --cdw3 -3 --data-len -l --flags -f --input-file -i --metadata -M --metadata-len -m --namespace-id -n --opcode -O --output-format -o --output-format-version --prefill -p --rsvd -R --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -176,7 +176,7 @@ nvme_list_opts () {
 			;;
 
 		"ana-log")
-			opts+=" --dry-run --groups -g --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --groups -g --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -185,7 +185,7 @@ nvme_list_opts () {
 			;;
 
 		"attach-ns")
-			opts+=" --controllers= -c --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --controllers= -c --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --controllers -c --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -195,7 +195,7 @@ nvme_list_opts () {
 			;;
 
 		"ave-discovery-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -204,7 +204,7 @@ nvme_list_opts () {
 			;;
 
 		"boot-part-log")
-			opts+=" --dry-run --lsp= -s --no-ioctl-probing --no-retries --output-file= -f --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --lsp= -s --no-ioctl-probing --output-file= -f --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --lsp -s --output-file -f --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -214,7 +214,7 @@ nvme_list_opts () {
 			;;
 
 		"capacity-mgmt")
-			opts+=" --cap-lower= -l --cap-upper= -u --dry-run --element-id= -i --ish -I --no-ioctl-probing --no-retries --operation= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --cap-lower= -l --cap-upper= -u --dry-run --element-id= -i --ish -I --no-ioctl-probing --operation= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --cap-lower -l --cap-upper -u --element-id -i --operation -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -223,7 +223,7 @@ nvme_list_opts () {
 			;;
 
 		"changed-alloc-ns-list-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -232,7 +232,7 @@ nvme_list_opts () {
 			;;
 
 		"changed-ns-list-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -241,7 +241,7 @@ nvme_list_opts () {
 			;;
 
 		"check-dhchap-key")
-			opts+=" --dry-run --key= -k --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --key= -k --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --key -k --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -251,7 +251,7 @@ nvme_list_opts () {
 			;;
 
 		"check-tls-key")
-			opts+=" --compat -C --dry-run --hostnqn= -n --identity= -I --keydata= -d --keyring= -k --keytype= -t --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --subsysnqn= -c --timeout= --verbose -v"
+			opts+=" --compat -C --dry-run --hostnqn= -n --identity= -I --keydata= -d --keyring= -k --keytype= -t --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --subsysnqn= -c --timeout= --verbose -v"
 			valopts+=" --hostnqn -n --identity -I --keydata -d --keyring -k --keytype -t --output-format -o --output-format-version --set-options --subsysnqn -c --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -261,7 +261,7 @@ nvme_list_opts () {
 			;;
 
 		"cmdset-ind-id-ns")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -271,7 +271,7 @@ nvme_list_opts () {
 			;;
 
 		"compare")
-			opts+=" --app-tag= -a --app-tag-mask= -m --block-count= -c --block-size= -b --data= -d --data-size= -z --dir-spec= -S --dir-type= -T --dry-run --dsm= -D --force --force-unit-access -f --latency -t --limited-retry -l --metadata= -M --metadata-size= -y --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --prinfo= -p --quiet --ref-tag= -r --set-options= --show-command -V --start-block= -s --storage-tag= -g --storage-tag-check -C --timeout= --verbose -v"
+			opts+=" --app-tag= -a --app-tag-mask= -m --block-count= -c --block-size= -b --data= -d --data-size= -z --dir-spec= -S --dir-type= -T --dry-run --dsm= -D --force --force-unit-access -f --latency -t --limited-retry -l --metadata= -M --metadata-size= -y --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --prinfo= -p --quiet --ref-tag= -r --set-options= --show-command -V --start-block= -s --storage-tag= -g --storage-tag-check -C --timeout= --verbose -v"
 			valopts+=" --app-tag -a --app-tag-mask -m --block-count -c --block-size -b --data -d --data-size -z --dir-spec -S --dir-type -T --dsm -D --metadata -M --metadata-size -y --namespace-id -n --output-format -o --output-format-version --prinfo -p --ref-tag -r --set-options --start-block -s --storage-tag -g --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -282,7 +282,7 @@ nvme_list_opts () {
 			;;
 
 		"connect")
-			opts+=" --concat --config= -J --ctrl-loss-tmo= -l --data-digest -G --devid-file= --disable-sqflow --discovery --dry-run --duplicate-connect -D --fast-io-fail-tmo= -F --hdr-digest -g --host-iface= -f --host-traddr= -w --hostid= -I --hostnqn= -q --idempotent --keep-alive-tmo= -k --keyring= --kxchap-ctrl-secret= -C --kxchap-secret= -S --no-ioctl-probing --no-retries --nqn= -n --nr-io-queues= -i --nr-poll-queues= -P --nr-write-queues= -W --output-format= -o --output-format-version= --owner= --queue-size= -Q --quiet --reconnect-delay= -c --set-options= --timeout= --tls --tls-key= --tls-key-identity= --tls_key= --tos= -T --traddr= -a --transport= -t --trsvcid= -s --verbose -v"
+			opts+=" --concat --config= -J --ctrl-loss-tmo= -l --data-digest -G --devid-file= --disable-sqflow --discovery --dry-run --duplicate-connect -D --fast-io-fail-tmo= -F --hdr-digest -g --host-iface= -f --host-traddr= -w --hostid= -I --hostnqn= -q --idempotent --keep-alive-tmo= -k --keyring= --kxchap-ctrl-secret= -C --kxchap-secret= -S --no-ioctl-probing --nqn= -n --nr-io-queues= -i --nr-poll-queues= -P --nr-write-queues= -W --output-format= -o --output-format-version= --owner= --queue-size= -Q --quiet --reconnect-delay= -c --set-options= --timeout= --tls --tls-key= --tls-key-identity= --tls_key= --tos= -T --traddr= -a --transport= -t --trsvcid= -s --verbose -v"
 			valopts+=" --config -J --ctrl-loss-tmo -l --devid-file --fast-io-fail-tmo -F --host-iface -f --host-traddr -w --hostid -I --hostnqn -q --keep-alive-tmo -k --keyring --kxchap-ctrl-secret -C --kxchap-secret -S --nqn -n --nr-io-queues -i --nr-poll-queues -P --nr-write-queues -W --output-format -o --output-format-version --owner --queue-size -Q --reconnect-delay -c --set-options --timeout --tls-key --tls-key-identity --tls_key --tos -T --traddr -a --transport -t --trsvcid -s"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -293,7 +293,7 @@ nvme_list_opts () {
 			;;
 
 		"connect-all")
-			opts+=" --concat --config= -J --ctrl-loss-tmo= -l --data-digest -G --device= -d --disable-sqflow --dry-run --duplicate-connect -D --fast-io-fail-tmo= -F --hdr-digest -g --host-iface= -f --host-traddr= -w --hostid= -I --hostnqn= -q --keep-alive-tmo= -k --keyring= --kxchap-ctrl-secret= -C --kxchap-secret= -S --nbft --nbft-path= --no-ioctl-probing --no-nbft --no-retries --no-reuse --nqn= -n --nr-io-queues= -i --nr-poll-queues= -P --nr-write-queues= -W --output-format= -o --output-format-version= --owner= --persistent= -p --queue-size= -Q --quiet --raw= -r --reconnect-delay= -c --set-options= --timeout= --tls --tls-key= --tls-key-identity= --tls_key= --tos= -T --traddr= -a --transport= -t --trsvcid= -s --verbose -v"
+			opts+=" --concat --config= -J --ctrl-loss-tmo= -l --data-digest -G --device= -d --disable-sqflow --dry-run --duplicate-connect -D --fast-io-fail-tmo= -F --hdr-digest -g --host-iface= -f --host-traddr= -w --hostid= -I --hostnqn= -q --keep-alive-tmo= -k --keyring= --kxchap-ctrl-secret= -C --kxchap-secret= -S --nbft --nbft-path= --no-ioctl-probing --no-nbft --no-reuse --nqn= -n --nr-io-queues= -i --nr-poll-queues= -P --nr-write-queues= -W --output-format= -o --output-format-version= --owner= --persistent= -p --queue-size= -Q --quiet --raw= -r --reconnect-delay= -c --set-options= --timeout= --tls --tls-key= --tls-key-identity= --tls_key= --tos= -T --traddr= -a --transport= -t --trsvcid= -s --verbose -v"
 			valopts+=" --config -J --ctrl-loss-tmo -l --device -d --fast-io-fail-tmo -F --host-iface -f --host-traddr -w --hostid -I --hostnqn -q --keep-alive-tmo -k --keyring --kxchap-ctrl-secret -C --kxchap-secret -S --nbft-path --nqn -n --nr-io-queues -i --nr-poll-queues -P --nr-write-queues -W --output-format -o --output-format-version --owner --persistent -p --queue-size -Q --raw -r --reconnect-delay -c --set-options --timeout --tls-key --tls-key-identity --tls_key --tos -T --traddr -a --transport -t --trsvcid -s"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -304,7 +304,7 @@ nvme_list_opts () {
 			;;
 
 		"copy")
-			opts+=" --app-tag= -a --app-tag-mask= -m --blocks= -b --dir-spec= -S --dir-type= -T --dry-run --expected-app-tag-masks= -M --expected-app-tags= -A --expected-ref-tags= -R --force-unit-access -f --format= -F --limited-retry -l --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --prinfor= -P --prinfow= -p --quiet --ref-tag= -r --sdlba= -d --set-options= --slbs= -s --snsids= -N --sopts= -O --storage-tag= -t --storage-tag-check -c --timeout= --verbose -v"
+			opts+=" --app-tag= -a --app-tag-mask= -m --blocks= -b --dir-spec= -S --dir-type= -T --dry-run --expected-app-tag-masks= -M --expected-app-tags= -A --expected-ref-tags= -R --force-unit-access -f --format= -F --limited-retry -l --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --prinfor= -P --prinfow= -p --quiet --ref-tag= -r --sdlba= -d --set-options= --slbs= -s --snsids= -N --sopts= -O --storage-tag= -t --storage-tag-check -c --timeout= --verbose -v"
 			valopts+=" --app-tag -a --app-tag-mask -m --blocks -b --dir-spec -S --dir-type -T --expected-app-tag-masks -M --expected-app-tags -A --expected-ref-tags -R --format -F --namespace-id -n --output-format -o --output-format-version --prinfor -P --prinfow -p --ref-tag -r --sdlba -d --set-options --slbs -s --snsids -N --sopts -O --storage-tag -t --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -314,7 +314,7 @@ nvme_list_opts () {
 			;;
 
 		"create-ns")
-			opts+=" --anagrp-id= -a --azr -z --block-size= -b --csi= -y --dps= -d --dry-run --endg-id= -e --flbas= -f --ish -I --lbstm= -l --ncap= -c --ncap-si= -C --nmic= -m --no-ioctl-probing --no-retries --nphndls= -n --nsze= -s --nsze-si= -S --nvmset-id= -i --output-format= -o --output-format-version= --phndls= -p --quiet --rar= -r --rnumzrwa= -u --ror= -O --set-options= --timeout= --verbose -v"
+			opts+=" --anagrp-id= -a --azr -z --block-size= -b --csi= -y --dps= -d --dry-run --endg-id= -e --flbas= -f --ish -I --lbstm= -l --ncap= -c --ncap-si= -C --nmic= -m --no-ioctl-probing --nphndls= -n --nsze= -s --nsze-si= -S --nvmset-id= -i --output-format= -o --output-format-version= --phndls= -p --quiet --rar= -r --rnumzrwa= -u --ror= -O --set-options= --timeout= --verbose -v"
 			valopts+=" --anagrp-id -a --block-size -b --csi -y --dps -d --endg-id -e --flbas -f --lbstm -l --ncap -c --ncap-si -C --nmic -m --nphndls -n --nsze -s --nsze-si -S --nvmset-id -i --output-format -o --output-format-version --phndls -p --rar -r --rnumzrwa -u --ror -O --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -323,7 +323,7 @@ nvme_list_opts () {
 			;;
 
 		"delete-ns")
-			opts+=" --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -333,7 +333,7 @@ nvme_list_opts () {
 			;;
 
 		"detach-ns")
-			opts+=" --controllers= -c --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --controllers= -c --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --controllers -c --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -343,7 +343,7 @@ nvme_list_opts () {
 			;;
 
 		"device-self-test")
-			opts+=" --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --self-test-code= -s --set-options= --timeout= --verbose -v --wait -w"
+			opts+=" --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --self-test-code= -s --set-options= --timeout= --verbose -v --wait -w"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --self-test-code -s --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -353,7 +353,7 @@ nvme_list_opts () {
 			;;
 
 		"dim")
-			opts+=" --device= -d --dry-run --no-ioctl-probing --no-retries --nqn= -n --output-format= -o --output-format-version= --quiet --set-options= --task= -t --timeout= --verbose -v"
+			opts+=" --device= -d --dry-run --no-ioctl-probing --nqn= -n --output-format= -o --output-format-version= --quiet --set-options= --task= -t --timeout= --verbose -v"
 			valopts+=" --device -d --nqn -n --output-format -o --output-format-version --set-options --task -t --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -363,7 +363,7 @@ nvme_list_opts () {
 			;;
 
 		"dir-receive")
-			opts+=" --data-len= -l --dir-oper= -O --dir-spec= -S --dir-type= -D --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --req-resource= -r --set-options= --timeout= --verbose -v"
+			opts+=" --data-len= -l --dir-oper= -O --dir-spec= -S --dir-type= -D --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --req-resource= -r --set-options= --timeout= --verbose -v"
 			valopts+=" --data-len -l --dir-oper -O --dir-spec -S --dir-type -D --namespace-id -n --output-format -o --output-format-version --req-resource -r --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -373,7 +373,7 @@ nvme_list_opts () {
 			;;
 
 		"dir-send")
-			opts+=" --data-len= -l --dir-oper= -O --dir-spec= -S --dir-type= -D --dry-run --endir= -e --input-file= -i --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --target-dir= -T --timeout= --verbose -v"
+			opts+=" --data-len= -l --dir-oper= -O --dir-spec= -S --dir-type= -D --dry-run --endir= -e --input-file= -i --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --target-dir= -T --timeout= --verbose -v"
 			valopts+=" --data-len -l --dir-oper -O --dir-spec -S --dir-type -D --endir -e --input-file -i --namespace-id -n --output-format -o --output-format-version --set-options --target-dir -T --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -384,7 +384,7 @@ nvme_list_opts () {
 			;;
 
 		"disconnect")
-			opts+=" --concat --ctrl-loss-tmo= -l --data-digest -G --device= -d --disable-sqflow --dry-run --duplicate-connect -D --exclude -x --fast-io-fail-tmo= -F --force --hdr-digest -g --host-iface= -f --host-traddr= -w --hostid= -I --hostnqn= -q --keep-alive-tmo= -k --keyring= --kxchap-ctrl-secret= -C --kxchap-secret= -S --no-ioctl-probing --no-retries --nqn= -n --nr-io-queues= -i --nr-poll-queues= -P --nr-write-queues= -W --output-format= -o --output-format-version= --owner= --queue-size= -Q --quiet --reconnect-delay= -c --set-options= --timeout= --tls --tls-key= --tls-key-identity= --tls_key= --tos= -T --traddr= -a --transport= -t --trsvcid= -s --verbose -v"
+			opts+=" --concat --ctrl-loss-tmo= -l --data-digest -G --device= -d --disable-sqflow --dry-run --duplicate-connect -D --exclude -x --fast-io-fail-tmo= -F --force --hdr-digest -g --host-iface= -f --host-traddr= -w --hostid= -I --hostnqn= -q --keep-alive-tmo= -k --keyring= --kxchap-ctrl-secret= -C --kxchap-secret= -S --no-ioctl-probing --nqn= -n --nr-io-queues= -i --nr-poll-queues= -P --nr-write-queues= -W --output-format= -o --output-format-version= --owner= --queue-size= -Q --quiet --reconnect-delay= -c --set-options= --timeout= --tls --tls-key= --tls-key-identity= --tls_key= --tos= -T --traddr= -a --transport= -t --trsvcid= -s --verbose -v"
 			valopts+=" --ctrl-loss-tmo -l --device -d --fast-io-fail-tmo -F --host-iface -f --host-traddr -w --hostid -I --hostnqn -q --keep-alive-tmo -k --keyring --kxchap-ctrl-secret -C --kxchap-secret -S --nqn -n --nr-io-queues -i --nr-poll-queues -P --nr-write-queues -W --output-format -o --output-format-version --owner --queue-size -Q --reconnect-delay -c --set-options --timeout --tls-key --tls-key-identity --tls_key --tos -T --traddr -a --transport -t --trsvcid -s"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -394,7 +394,7 @@ nvme_list_opts () {
 			;;
 
 		"disconnect-all")
-			opts+=" --dry-run --force --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --owner= --quiet --set-options= --timeout= --transport= -t --verbose -v"
+			opts+=" --dry-run --force --no-ioctl-probing --output-format= -o --output-format-version= --owner= --quiet --set-options= --timeout= --transport= -t --verbose -v"
 			valopts+=" --output-format -o --output-format-version --owner --set-options --timeout --transport -t"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -404,7 +404,7 @@ nvme_list_opts () {
 			;;
 
 		"discover")
-			opts+=" --concat --config= -J --ctrl-loss-tmo= -l --data-digest -G --device= -d --disable-sqflow --dry-run --duplicate-connect -D --fast-io-fail-tmo= -F --hdr-digest -g --host-iface= -f --host-traddr= -w --hostid= -I --hostnqn= -q --keep-alive-tmo= -k --keyring= --kxchap-ctrl-secret= -C --kxchap-secret= -S --nbft --nbft-path= --no-ioctl-probing --no-nbft --no-retries --no-reuse --nqn= -n --nr-io-queues= -i --nr-poll-queues= -P --nr-write-queues= -W --output-format= -o --output-format-version= --owner= --persistent= -p --queue-size= -Q --quiet --raw= -r --reconnect-delay= -c --set-options= --timeout= --tls --tls-key= --tls-key-identity= --tls_key= --tos= -T --traddr= -a --transport= -t --trsvcid= -s --verbose -v"
+			opts+=" --concat --config= -J --ctrl-loss-tmo= -l --data-digest -G --device= -d --disable-sqflow --dry-run --duplicate-connect -D --fast-io-fail-tmo= -F --hdr-digest -g --host-iface= -f --host-traddr= -w --hostid= -I --hostnqn= -q --keep-alive-tmo= -k --keyring= --kxchap-ctrl-secret= -C --kxchap-secret= -S --nbft --nbft-path= --no-ioctl-probing --no-nbft --no-reuse --nqn= -n --nr-io-queues= -i --nr-poll-queues= -P --nr-write-queues= -W --output-format= -o --output-format-version= --owner= --persistent= -p --queue-size= -Q --quiet --raw= -r --reconnect-delay= -c --set-options= --timeout= --tls --tls-key= --tls-key-identity= --tls_key= --tos= -T --traddr= -a --transport= -t --trsvcid= -s --verbose -v"
 			valopts+=" --config -J --ctrl-loss-tmo -l --device -d --fast-io-fail-tmo -F --host-iface -f --host-traddr -w --hostid -I --hostnqn -q --keep-alive-tmo -k --keyring --kxchap-ctrl-secret -C --kxchap-secret -S --nbft-path --nqn -n --nr-io-queues -i --nr-poll-queues -P --nr-write-queues -W --output-format -o --output-format-version --owner --persistent -p --queue-size -Q --raw -r --reconnect-delay -c --set-options --timeout --tls-key --tls-key-identity --tls_key --tos -T --traddr -a --transport -t --trsvcid -s"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -415,7 +415,7 @@ nvme_list_opts () {
 			;;
 
 		"dispersed-ns-participating-nss-log")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -425,7 +425,7 @@ nvme_list_opts () {
 			;;
 
 		"dsm")
-			opts+=" --ad -d --blocks= -b --cdw11= -c --ctx-attrs= -a --dry-run --idr -r --idw -w --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --slbs= -s --timeout= --verbose -v"
+			opts+=" --ad -d --blocks= -b --cdw11= -c --ctx-attrs= -a --dry-run --idr -r --idw -w --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --slbs= -s --timeout= --verbose -v"
 			valopts+=" --blocks -b --cdw11 -c --ctx-attrs -a --namespace-id -n --output-format -o --output-format-version --set-options --slbs -s --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -435,7 +435,7 @@ nvme_list_opts () {
 			;;
 
 		"effects-log")
-			opts+=" --csi= -c --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --csi= -c --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --csi -c --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -444,7 +444,7 @@ nvme_list_opts () {
 			;;
 
 		"endurance-event-agg-log")
-			opts+=" --dry-run --log-entries= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --log-entries= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --log-entries -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -453,7 +453,7 @@ nvme_list_opts () {
 			;;
 
 		"endurance-log")
-			opts+=" --dry-run --group-id= -g --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --group-id= -g --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --group-id -g --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -462,7 +462,7 @@ nvme_list_opts () {
 			;;
 
 		"error-log")
-			opts+=" --csi= -c --dry-run --lba= -l --log-entries= -e --namespace-id= -n --no-ioctl-probing --no-retries --opcode= -O --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --sqid= -S --status= -s --timeout= --trtype= -t --valid-entry -V --verbose -v"
+			opts+=" --csi= -c --dry-run --lba= -l --log-entries= -e --namespace-id= -n --no-ioctl-probing --opcode= -O --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --sqid= -S --status= -s --timeout= --trtype= -t --valid-entry -V --verbose -v"
 			valopts+=" --csi -c --lba -l --log-entries -e --namespace-id -n --opcode -O --output-format -o --output-format-version --set-options --sqid -S --status -s --timeout --trtype -t"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -472,7 +472,7 @@ nvme_list_opts () {
 			;;
 
 		"fid-support-effects-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -481,7 +481,7 @@ nvme_list_opts () {
 			;;
 
 		"flush")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -491,7 +491,7 @@ nvme_list_opts () {
 			;;
 
 		"format")
-			opts+=" --block-size= -b --dry-run --force --ish -I --lbaf= -l --ms= -m --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --pi= -i --pil= -p --quiet --reset -r --ses= -s --set-options= --timeout= --verbose -v"
+			opts+=" --block-size= -b --dry-run --force --ish -I --lbaf= -l --ms= -m --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --pi= -i --pil= -p --quiet --reset -r --ses= -s --set-options= --timeout= --verbose -v"
 			valopts+=" --block-size -b --lbaf -l --ms -m --namespace-id -n --output-format -o --output-format-version --pi -i --pil -p --ses -s --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -501,7 +501,7 @@ nvme_list_opts () {
 			;;
 
 		"fw-commit"|"fw-activate")
-			opts+=" --action= -a --bpid= -b --dry-run --ish -I --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --slot= -s --timeout= --verbose -v"
+			opts+=" --action= -a --bpid= -b --dry-run --ish -I --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --slot= -s --timeout= --verbose -v"
 			valopts+=" --action -a --bpid -b --output-format -o --output-format-version --set-options --slot -s --timeout"
 
 			_nvme_opt_vals "--action -a" "replace replace-and-activate set-active replace-and-activate-immediate replace-boot-partition activate-boot-partition" \
@@ -511,7 +511,7 @@ nvme_list_opts () {
 			;;
 
 		"fw-download")
-			opts+=" --dry-run --fw= -f --ignore-ovr -i --ish -I --no-ioctl-probing --no-retries --offset= -O --output-format= -o --output-format-version= --progress -p --quiet --set-options= --stream --timeout= --verbose -v --xfer= -x"
+			opts+=" --dry-run --fw= -f --ignore-ovr -i --ish -I --no-ioctl-probing --offset= -O --output-format= -o --output-format-version= --progress -p --quiet --set-options= --stream --timeout= --verbose -v --xfer= -x"
 			valopts+=" --fw -f --offset -O --output-format -o --output-format-version --set-options --timeout --xfer -x"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -521,7 +521,7 @@ nvme_list_opts () {
 			;;
 
 		"fw-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -530,7 +530,7 @@ nvme_list_opts () {
 			;;
 
 		"gen-dhchap-key")
-			opts+=" --dry-run --hmac= -m --key-length= -l --no-ioctl-probing --no-retries --nqn= -n --output-format= -o --output-format-version= --quiet --secret= -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --hmac= -m --key-length= -l --no-ioctl-probing --nqn= -n --output-format= -o --output-format-version= --quiet --secret= -s --set-options= --timeout= --verbose -v"
 			valopts+=" --hmac -m --key-length -l --nqn -n --output-format -o --output-format-version --secret -s --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -540,7 +540,7 @@ nvme_list_opts () {
 			;;
 
 		"gen-hostnqn")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -550,7 +550,7 @@ nvme_list_opts () {
 			;;
 
 		"gen-tls-key")
-			opts+=" --compat -C --dry-run --hmac= -m --hostnqn= -n --identity= -I --insert -i --keyfile= -f --keyring= -k --keytype= -t --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --secret= -s --set-options= --subsysnqn= -c --timeout= --verbose -v"
+			opts+=" --compat -C --dry-run --hmac= -m --hostnqn= -n --identity= -I --insert -i --keyfile= -f --keyring= -k --keytype= -t --no-ioctl-probing --output-format= -o --output-format-version= --quiet --secret= -s --set-options= --subsysnqn= -c --timeout= --verbose -v"
 			valopts+=" --hmac -m --hostnqn -n --identity -I --keyfile -f --keyring -k --keytype -t --output-format -o --output-format-version --secret -s --set-options --subsysnqn -c --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -561,7 +561,7 @@ nvme_list_opts () {
 			;;
 
 		"get-feature")
-			opts+=" --cdw11= -c --changed -C --data-len= -l --dry-run --feature-id= -f --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --sel= -s --set-options= --timeout= --uuid-index= -U --verbose -v"
+			opts+=" --cdw11= -c --changed -C --data-len= -l --dry-run --feature-id= -f --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --sel= -s --set-options= --timeout= --uuid-index= -U --verbose -v"
 			valopts+=" --cdw11 -c --data-len -l --feature-id -f --namespace-id -n --output-format -o --output-format-version --sel -s --set-options --timeout --uuid-index -U"
 
 			_nvme_opt_vals "--feature-id -f" "arbitration power-mgmt lba-range temp-thresh err-recovery volatile-wc num-queues irq-coalesce irq-config write-atomic async-event auto-pst host-mem-buf timestamp kato hctm nopsc rrl plm-config plm-window lba-sts-interval host-behavior sanitize endurance-evt-cfg iocs-profile spinup-control power-loss-signal perf-characteristics fdp fdp-events ns-admin-label key-value ctrl-data-queue emb-mgmt-ctrl-addr host-mgmt-agent-addr enh-ctrl-metadata ctrl-metadata ns-metadata sw-progress host-id resv-nf-mask resv-persist write-protect bp-write-protect" \
@@ -573,7 +573,7 @@ nvme_list_opts () {
 			;;
 
 		"get-lba-status")
-			opts+=" --action= -a --dry-run --ish -I --max-dw= -m --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --range-len= -l --set-options= --start-lba= -s --timeout= --verbose -v"
+			opts+=" --action= -a --dry-run --ish -I --max-dw= -m --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --range-len= -l --set-options= --start-lba= -s --timeout= --verbose -v"
 			valopts+=" --action -a --max-dw -m --namespace-id -n --output-format -o --output-format-version --range-len -l --set-options --start-lba -s --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -583,7 +583,7 @@ nvme_list_opts () {
 			;;
 
 		"get-log")
-			opts+=" --aen= -a --csi= -y --dry-run --ish -I --log-id= -i --log-len= -l --lpo= -L --lsi= -S --lsp= -s --namespace-id= -n --no-ioctl-probing --no-retries --ot -O --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --uuid-index= -U --verbose -v --xfer-len= -x"
+			opts+=" --aen= -a --csi= -y --dry-run --ish -I --log-id= -i --log-len= -l --lpo= -L --lsi= -S --lsp= -s --namespace-id= -n --no-ioctl-probing --ot -O --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --uuid-index= -U --verbose -v --xfer-len= -x"
 			valopts+=" --aen -a --csi -y --log-id -i --log-len -l --lpo -L --lsi -S --lsp -s --namespace-id -n --output-format -o --output-format-version --set-options --timeout --uuid-index -U --xfer-len -x"
 
 			_nvme_opt_vals "--log-id -i" "supported-log-pages error smart fw-slot changed-attached-ns changed-ns cmd-effects device-self-test telemetry-host telemetry-ctrl endurance-group predictable-lat-nvmset predictable-lat-agg ana persistent-event lba-status endurance-grp-evt media-unit-status supported-cap-config-list fid-supported-effects mi-cmd-supported-effects cmd-and-feat-lockdown boot-partition rotational-media-info dispersed-ns-participating-ns mgmt-addr-list phy-rx-eom reachability-groups reachability-associations changed-alloc-ns-list fdp-configs fdp-ruh-usage fdp-stats fdp-events discover host-discover ave-discover pull-model-ddc-req reservation sanitize zns-changed-zones" \
@@ -594,7 +594,7 @@ nvme_list_opts () {
 			;;
 
 		"get-ns-id")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -603,7 +603,7 @@ nvme_list_opts () {
 			;;
 
 		"get-property")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --offset= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --offset= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --offset -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--offset -O" "cap vs intms intmc cc csts nssr aqa asq acq cmbloc cmbsz bpinfo bprsel bpmbl cmbmsc cmbsts cmbebs cmbswtp nssd crto pmrcap pmrctl pmrsts pmrebs pmrswtp pmrmscl pmrmscu" \
@@ -613,7 +613,7 @@ nvme_list_opts () {
 			;;
 
 		"get-reg")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --offset= -O --output-format= -o --output-format-version= --quiet --register= -r --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --offset= -O --output-format= -o --output-format-version= --quiet --register= -r --set-options= --timeout= --verbose -v"
 			valopts+=" --offset -O --output-format -o --output-format-version --register -r --set-options --timeout"
 			listopts+=" --register -r"
 
@@ -625,7 +625,7 @@ nvme_list_opts () {
 			;;
 
 		"host-discovery-log")
-			opts+=" --all-host-entries -a --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --all-host-entries -a --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -634,7 +634,7 @@ nvme_list_opts () {
 			;;
 
 		"id-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -643,7 +643,7 @@ nvme_list_opts () {
 			;;
 
 		"id-domain")
-			opts+=" --dom-id= -d --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dom-id= -d --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --dom-id -d --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -652,7 +652,7 @@ nvme_list_opts () {
 			;;
 
 		"id-iocs")
-			opts+=" --controller-id= -c --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --controller-id= -c --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --controller-id -c --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -661,7 +661,7 @@ nvme_list_opts () {
 			;;
 
 		"id-ns")
-			opts+=" --dry-run --force --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --force --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -671,7 +671,7 @@ nvme_list_opts () {
 			;;
 
 		"id-ns-granularity")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -680,7 +680,7 @@ nvme_list_opts () {
 			;;
 
 		"id-ns-lba-format")
-			opts+=" --dry-run --lba-format-index= -i --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -U --verbose -v"
+			opts+=" --dry-run --lba-format-index= -i --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -U --verbose -v"
 			valopts+=" --lba-format-index -i --output-format -o --output-format-version --set-options --timeout --uuid-index -U"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -689,7 +689,7 @@ nvme_list_opts () {
 			;;
 
 		"id-nvmset")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --nvmset_id= -i --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --nvmset_id= -i --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --nvmset_id -i --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -698,7 +698,7 @@ nvme_list_opts () {
 			;;
 
 		"id-uuid")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -707,7 +707,7 @@ nvme_list_opts () {
 			;;
 
 		"io-mgmt-recv")
-			opts+=" --data= -d --data-len= -l --dry-run --mo= -m --mos= -s --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --data= -d --data-len= -l --dry-run --mo= -m --mos= -s --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --data -d --data-len -l --mo -m --mos -s --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -718,7 +718,7 @@ nvme_list_opts () {
 			;;
 
 		"io-mgmt-send")
-			opts+=" --data= -d --data-len= -l --dry-run --mo= -m --mos= -s --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --data= -d --data-len= -l --dry-run --mo= -m --mos= -s --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --data -d --data-len -l --mo -m --mos -s --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -729,7 +729,7 @@ nvme_list_opts () {
 			;;
 
 		"io-passthru")
-			opts+=" --cdw10= -4 --cdw11= -5 --cdw12= -6 --cdw13= -7 --cdw14= -8 --cdw15= -9 --cdw2= -2 --cdw3= -3 --data-len= -l --dry-run --flags= -f --input-file= -i --latency -T --metadata= -M --metadata-len= -m --namespace-id= -n --no-ioctl-probing --no-retries --opcode= -O --output-format= -o --output-format-version= --prefill= -p --quiet --raw-binary -b --read -r --rsvd= -R --set-options= --show-command -s --timeout= --verbose -v --write -w"
+			opts+=" --cdw10= -4 --cdw11= -5 --cdw12= -6 --cdw13= -7 --cdw14= -8 --cdw15= -9 --cdw2= -2 --cdw3= -3 --data-len= -l --dry-run --flags= -f --input-file= -i --latency -T --metadata= -M --metadata-len= -m --namespace-id= -n --no-ioctl-probing --opcode= -O --output-format= -o --output-format-version= --prefill= -p --quiet --raw-binary -b --read -r --rsvd= -R --set-options= --show-command -s --timeout= --verbose -v --write -w"
 			valopts+=" --cdw10 -4 --cdw11 -5 --cdw12 -6 --cdw13 -7 --cdw14 -8 --cdw15 -9 --cdw2 -2 --cdw3 -3 --data-len -l --flags -f --input-file -i --metadata -M --metadata-len -m --namespace-id -n --opcode -O --output-format -o --output-format-version --prefill -p --rsvd -R --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -740,7 +740,7 @@ nvme_list_opts () {
 			;;
 
 		"lba-status-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -749,7 +749,7 @@ nvme_list_opts () {
 			;;
 
 		"list")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -759,7 +759,7 @@ nvme_list_opts () {
 			;;
 
 		"list-ctrl")
-			opts+=" --cntid= -c --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --cntid= -c --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --cntid -c --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -769,7 +769,7 @@ nvme_list_opts () {
 			;;
 
 		"list-endgrp")
-			opts+=" --dry-run --endgrp-id= -i --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --endgrp-id= -i --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --endgrp-id -i --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -778,7 +778,7 @@ nvme_list_opts () {
 			;;
 
 		"list-ns")
-			opts+=" --all -a --csi= -y --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --all -a --csi= -y --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --csi -y --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -788,7 +788,7 @@ nvme_list_opts () {
 			;;
 
 		"list-secondary")
-			opts+=" --cntid= -c --dry-run --no-ioctl-probing --no-retries --num-entries= -e --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --cntid= -c --dry-run --no-ioctl-probing --num-entries= -e --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --cntid -c --num-entries -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -797,7 +797,7 @@ nvme_list_opts () {
 			;;
 
 		"list-subsys")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -806,7 +806,7 @@ nvme_list_opts () {
 			;;
 
 		"lockdown")
-			opts+=" --csel= -c --css= -C --dry-run --ifc= -f --no-ioctl-probing --no-retries --ofi= -O --output-format= -o --output-format-version= --prhbt= -p --quiet --scp= -s --set-options= --timeout= --uuid= -U --verbose -v"
+			opts+=" --csel= -c --css= -C --dry-run --ifc= -f --no-ioctl-probing --ofi= -O --output-format= -o --output-format-version= --prhbt= -p --quiet --scp= -s --set-options= --timeout= --uuid= -U --verbose -v"
 			valopts+=" --csel -c --css -C --ifc -f --ofi -O --output-format -o --output-format-version --prhbt -p --scp -s --set-options --timeout --uuid -U"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -815,7 +815,7 @@ nvme_list_opts () {
 			;;
 
 		"media-unit-stat-log")
-			opts+=" --domain-id= -d --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --domain-id= -d --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --domain-id -d --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -824,7 +824,7 @@ nvme_list_opts () {
 			;;
 
 		"mgmt-addr-list-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -833,7 +833,7 @@ nvme_list_opts () {
 			;;
 
 		"mi-cmd-support-effects-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -842,7 +842,7 @@ nvme_list_opts () {
 			;;
 
 		"ns-descs")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -852,7 +852,7 @@ nvme_list_opts () {
 			;;
 
 		"ns-rescan")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -861,7 +861,7 @@ nvme_list_opts () {
 			;;
 
 		"nvm-id-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -870,7 +870,7 @@ nvme_list_opts () {
 			;;
 
 		"nvm-id-ns")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -U --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -U --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout --uuid-index -U"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -880,7 +880,7 @@ nvme_list_opts () {
 			;;
 
 		"nvm-id-ns-lba-format")
-			opts+=" --dry-run --lba-format-index= -i --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -U --verbose -v"
+			opts+=" --dry-run --lba-format-index= -i --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -U --verbose -v"
 			valopts+=" --lba-format-index -i --output-format -o --output-format-version --set-options --timeout --uuid-index -U"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -889,7 +889,7 @@ nvme_list_opts () {
 			;;
 
 		"nvme-mi-recv")
-			opts+=" --data-len= -l --dry-run --input-file= -i --namespace-id= -n --nmd0= -0 --nmd1= -1 --nmimt= -m --no-ioctl-probing --no-retries --opcode= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --data-len= -l --dry-run --input-file= -i --namespace-id= -n --nmd0= -0 --nmd1= -1 --nmimt= -m --no-ioctl-probing --opcode= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --data-len -l --input-file -i --namespace-id -n --nmd0 -0 --nmd1 -1 --nmimt -m --opcode -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -900,7 +900,7 @@ nvme_list_opts () {
 			;;
 
 		"nvme-mi-send")
-			opts+=" --data-len= -l --dry-run --input-file= -i --namespace-id= -n --nmd0= -0 --nmd1= -1 --nmimt= -m --no-ioctl-probing --no-retries --opcode= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --data-len= -l --dry-run --input-file= -i --namespace-id= -n --nmd0= -0 --nmd1= -1 --nmimt= -m --no-ioctl-probing --opcode= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --data-len -l --input-file -i --namespace-id -n --nmd0 -0 --nmd1 -1 --nmimt -m --opcode -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -911,7 +911,7 @@ nvme_list_opts () {
 			;;
 
 		"persistent-event-log")
-			opts+=" --action= -a --dry-run --log_len= -l --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --action= -a --dry-run --log_len= -l --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --action -a --log_len -l --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -920,7 +920,7 @@ nvme_list_opts () {
 			;;
 
 		"phy-rx-eom-log")
-			opts+=" --controller= -c --dry-run --lsp= -s --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --controller= -c --dry-run --lsp= -s --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --controller -c --lsp -s --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -929,7 +929,7 @@ nvme_list_opts () {
 			;;
 
 		"power-measurement-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -938,7 +938,7 @@ nvme_list_opts () {
 			;;
 
 		"pred-lat-event-agg-log")
-			opts+=" --dry-run --log-entries= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --log-entries= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --log-entries -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -947,7 +947,7 @@ nvme_list_opts () {
 			;;
 
 		"predictable-lat-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --nvmset-id= -i --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --nvmset-id= -i --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --nvmset-id -i --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -956,7 +956,7 @@ nvme_list_opts () {
 			;;
 
 		"primary-ctrl-caps")
-			opts+=" --cntlid= -c --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --cntlid= -c --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --cntlid -c --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -965,7 +965,7 @@ nvme_list_opts () {
 			;;
 
 		"pull-model-ddc-req-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -974,7 +974,7 @@ nvme_list_opts () {
 			;;
 
 		"reachability-associations-log")
-			opts+=" --associations-only -a --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --associations-only -a --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -983,7 +983,7 @@ nvme_list_opts () {
 			;;
 
 		"reachability-groups-log")
-			opts+=" --dry-run --groups-only -g --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --groups-only -g --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -992,7 +992,7 @@ nvme_list_opts () {
 			;;
 
 		"read")
-			opts+=" --app-tag= -a --app-tag-mask= -m --block-count= -c --block-size= -b --data= -d --data-size= -z --dir-spec= -S --dir-type= -T --dry-run --dsm= -D --force --force-unit-access -f --latency -t --limited-retry -l --metadata= -M --metadata-size= -y --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --prinfo= -p --quiet --ref-tag= -r --set-options= --show-command -V --start-block= -s --storage-tag= -g --storage-tag-check -C --timeout= --verbose -v"
+			opts+=" --app-tag= -a --app-tag-mask= -m --block-count= -c --block-size= -b --data= -d --data-size= -z --dir-spec= -S --dir-type= -T --dry-run --dsm= -D --force --force-unit-access -f --latency -t --limited-retry -l --metadata= -M --metadata-size= -y --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --prinfo= -p --quiet --ref-tag= -r --set-options= --show-command -V --start-block= -s --storage-tag= -g --storage-tag-check -C --timeout= --verbose -v"
 			valopts+=" --app-tag -a --app-tag-mask -m --block-count -c --block-size -b --data -d --data-size -z --dir-spec -S --dir-type -T --dsm -D --metadata -M --metadata-size -y --namespace-id -n --output-format -o --output-format-version --prinfo -p --ref-tag -r --set-options --start-block -s --storage-tag -g --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1003,7 +1003,7 @@ nvme_list_opts () {
 			;;
 
 		"reset")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1012,7 +1012,7 @@ nvme_list_opts () {
 			;;
 
 		"resv-acquire")
-			opts+=" --crkey= -c --dry-run --iekey -i --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --prkey= -p --quiet --racqa= -a --rtype= -t --set-options= --timeout= --verbose -v"
+			opts+=" --crkey= -c --dry-run --iekey -i --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --prkey= -p --quiet --racqa= -a --rtype= -t --set-options= --timeout= --verbose -v"
 			valopts+=" --crkey -c --namespace-id -n --output-format -o --output-format-version --prkey -p --racqa -a --rtype -t --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1022,7 +1022,7 @@ nvme_list_opts () {
 			;;
 
 		"resv-notif-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1031,7 +1031,7 @@ nvme_list_opts () {
 			;;
 
 		"resv-register")
-			opts+=" --cptpl= -p --crkey= -c --dry-run --iekey -i --namespace-id= -n --no-ioctl-probing --no-retries --nrkey= -k --output-format= -o --output-format-version= --quiet --rrega= -r --set-options= --timeout= --verbose -v"
+			opts+=" --cptpl= -p --crkey= -c --dry-run --iekey -i --namespace-id= -n --no-ioctl-probing --nrkey= -k --output-format= -o --output-format-version= --quiet --rrega= -r --set-options= --timeout= --verbose -v"
 			valopts+=" --cptpl -p --crkey -c --namespace-id -n --nrkey -k --output-format -o --output-format-version --rrega -r --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1041,7 +1041,7 @@ nvme_list_opts () {
 			;;
 
 		"resv-release")
-			opts+=" --crkey= -c --dry-run --iekey -i --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rrela= -a --rtype= -t --set-options= --timeout= --verbose -v"
+			opts+=" --crkey= -c --dry-run --iekey -i --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rrela= -a --rtype= -t --set-options= --timeout= --verbose -v"
 			valopts+=" --crkey -c --namespace-id -n --output-format -o --output-format-version --rrela -a --rtype -t --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1051,7 +1051,7 @@ nvme_list_opts () {
 			;;
 
 		"resv-report")
-			opts+=" --dry-run --eds -e --namespace-id= -n --no-ioctl-probing --no-retries --numd= -d --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --eds -e --namespace-id= -n --no-ioctl-probing --numd= -d --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --numd -d --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1061,7 +1061,7 @@ nvme_list_opts () {
 			;;
 
 		"rotational-media-info-log")
-			opts+=" --dry-run --endg-id= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --endg-id= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --endg-id -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1070,7 +1070,7 @@ nvme_list_opts () {
 			;;
 
 		"sanitize")
-			opts+=" --ause -u --dry-run --emvs -e --ish -I --no-dealloc -d --no-ioctl-probing --no-retries --oipbp -i --output-format= -o --output-format-version= --ovrpat= -p --owpass= -n --preq -q --quiet --repeat= -r --sanact= -a --set-options= --timeout= --verbose -v --wait -w"
+			opts+=" --ause -u --dry-run --emvs -e --ish -I --no-dealloc -d --no-ioctl-probing --oipbp -i --output-format= -o --output-format-version= --ovrpat= -p --owpass= -n --preq -q --quiet --repeat= -r --sanact= -a --set-options= --timeout= --verbose -v --wait -w"
 			valopts+=" --output-format -o --output-format-version --ovrpat -p --owpass -n --repeat -r --sanact -a --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1080,7 +1080,7 @@ nvme_list_opts () {
 			;;
 
 		"sanitize-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1089,7 +1089,7 @@ nvme_list_opts () {
 			;;
 
 		"sanitize-ns")
-			opts+=" --ause -u --dry-run --emvs -e --ish -I --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --preq -q --quiet --sanact= -a --set-options= --timeout= --verbose -v"
+			opts+=" --ause -u --dry-run --emvs -e --ish -I --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --preq -q --quiet --sanact= -a --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --sanact -a --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1100,7 +1100,7 @@ nvme_list_opts () {
 			;;
 
 		"security-recv")
-			opts+=" --al= -t --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --no-retries --nssf= -N --output-format= -o --output-format-version= --quiet --raw-binary -b --secp= -p --set-options= --size= -x --spsp= -s --timeout= --verbose -v"
+			opts+=" --al= -t --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --nssf= -N --output-format= -o --output-format-version= --quiet --raw-binary -b --secp= -p --set-options= --size= -x --spsp= -s --timeout= --verbose -v"
 			valopts+=" --al -t --namespace-id -n --nssf -N --output-format -o --output-format-version --secp -p --set-options --size -x --spsp -s --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1110,7 +1110,7 @@ nvme_list_opts () {
 			;;
 
 		"security-send")
-			opts+=" --dry-run --file= -f --ish -I --namespace-id= -n --no-ioctl-probing --no-retries --nssf= -N --output-format= -o --output-format-version= --quiet --secp= -p --set-options= --spsp= -s --timeout= --tl= -t --verbose -v"
+			opts+=" --dry-run --file= -f --ish -I --namespace-id= -n --no-ioctl-probing --nssf= -N --output-format= -o --output-format-version= --quiet --secp= -p --set-options= --spsp= -s --timeout= --tl= -t --verbose -v"
 			valopts+=" --file -f --namespace-id -n --nssf -N --output-format -o --output-format-version --secp -p --set-options --spsp -s --timeout --tl -t"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1121,7 +1121,7 @@ nvme_list_opts () {
 			;;
 
 		"self-test-log")
-			opts+=" --dry-run --dst-entries= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --dst-entries= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --dst-entries -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1130,7 +1130,7 @@ nvme_list_opts () {
 			;;
 
 		"set-feature")
-			opts+=" --cdw12= -c --data= -d --data-len= -l --dry-run --feature-id= -f --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --uuid-index= -U --value= -V --verbose -v"
+			opts+=" --cdw12= -c --data= -d --data-len= -l --dry-run --feature-id= -f --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --uuid-index= -U --value= -V --verbose -v"
 			valopts+=" --cdw12 -c --data -d --data-len -l --feature-id -f --namespace-id -n --output-format -o --output-format-version --set-options --timeout --uuid-index -U --value -V"
 
 			_nvme_opt_vals "--feature-id -f" "arbitration power-mgmt lba-range temp-thresh err-recovery volatile-wc num-queues irq-coalesce irq-config write-atomic async-event auto-pst host-mem-buf timestamp kato hctm nopsc rrl plm-config plm-window lba-sts-interval host-behavior sanitize endurance-evt-cfg iocs-profile spinup-control power-loss-signal perf-characteristics fdp fdp-events ns-admin-label key-value ctrl-data-queue emb-mgmt-ctrl-addr host-mgmt-agent-addr enh-ctrl-metadata ctrl-metadata ns-metadata sw-progress host-id resv-nf-mask resv-persist write-protect bp-write-protect" \
@@ -1142,7 +1142,7 @@ nvme_list_opts () {
 			;;
 
 		"set-property")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --offset= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --value= -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --offset= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --value= -V --verbose -v"
 			valopts+=" --offset -O --output-format -o --output-format-version --set-options --timeout --value -V"
 
 			_nvme_opt_vals "--offset -O" "cap vs intms intmc cc csts nssr aqa asq acq cmbloc cmbsz bpinfo bprsel bpmbl cmbmsc cmbsts cmbebs cmbswtp nssd crto pmrcap pmrctl pmrsts pmrebs pmrswtp pmrmscl pmrmscu" \
@@ -1152,7 +1152,7 @@ nvme_list_opts () {
 			;;
 
 		"set-reg")
-			opts+=" --dry-run --mmio32 -m --no-ioctl-probing --no-retries --offset= -O --output-format= -o --output-format-version= --quiet --register= -r --set-options= --timeout= --value= -V --verbose -v"
+			opts+=" --dry-run --mmio32 -m --no-ioctl-probing --offset= -O --output-format= -o --output-format-version= --quiet --register= -r --set-options= --timeout= --value= -V --verbose -v"
 			valopts+=" --offset -O --output-format -o --output-format-version --register -r --set-options --timeout --value -V"
 
 			_nvme_opt_vals "--offset -O" "cap vs intms intmc cc csts nssr aqa asq acq cmbloc cmbsz bpinfo bprsel bpmbl cmbmsc cmbsts cmbebs cmbswtp nssd crto pmrcap pmrctl pmrsts pmrebs pmrswtp pmrmscl pmrmscu" \
@@ -1163,7 +1163,7 @@ nvme_list_opts () {
 			;;
 
 		"show-hostnqn")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1173,7 +1173,7 @@ nvme_list_opts () {
 			;;
 
 		"show-regs")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1182,7 +1182,7 @@ nvme_list_opts () {
 			;;
 
 		"show-topology")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --ranking= -r --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --ranking= -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --ranking -r --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json tabular" \
@@ -1192,7 +1192,7 @@ nvme_list_opts () {
 			;;
 
 		"smart-log")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1202,7 +1202,7 @@ nvme_list_opts () {
 			;;
 
 		"subsystem-reset")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1211,7 +1211,7 @@ nvme_list_opts () {
 			;;
 
 		"supported-cap-config-log")
-			opts+=" --domain-id= -d --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --domain-id= -d --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --domain-id -d --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1220,7 +1220,7 @@ nvme_list_opts () {
 			;;
 
 		"supported-log-pages")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1229,7 +1229,7 @@ nvme_list_opts () {
 			;;
 
 		"telemetry-log")
-			opts+=" --controller-init -c --data-area= -d --dry-run --force --host-generate= -g --mcda= -m --no-ioctl-probing --no-retries --output-file= -O --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --controller-init -c --data-area= -d --dry-run --force --host-generate= -g --mcda= -m --no-ioctl-probing --output-file= -O --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --data-area -d --host-generate -g --mcda -m --output-file -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1239,7 +1239,7 @@ nvme_list_opts () {
 			;;
 
 		"tls-key")
-			opts+=" --dry-run --export -e --import -i --keyfile= -f --keyring= -k --keytype= -t --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --revoke= -r --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --export -e --import -i --keyfile= -f --keyring= -k --keytype= -t --no-ioctl-probing --output-format= -o --output-format-version= --quiet --revoke= -r --set-options= --timeout= --verbose -v"
 			valopts+=" --keyfile -f --keyring -k --keytype -t --output-format -o --output-format-version --revoke -r --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1250,7 +1250,7 @@ nvme_list_opts () {
 			;;
 
 		"top")
-			opts+=" --delay= -d --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --delay= -d --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --delay -d --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -1260,7 +1260,7 @@ nvme_list_opts () {
 			;;
 
 		"verify")
-			opts+=" --app-tag= -a --app-tag-mask= -m --block-count= -c --dry-run --force-unit-access -f --limited-retry -l --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --prinfo= -p --quiet --ref-tag= -r --set-options= --start-block= -s --storage-tag= -S --storage-tag-check -C --timeout= --verbose -v"
+			opts+=" --app-tag= -a --app-tag-mask= -m --block-count= -c --dry-run --force-unit-access -f --limited-retry -l --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --prinfo= -p --quiet --ref-tag= -r --set-options= --start-block= -s --storage-tag= -S --storage-tag-check -C --timeout= --verbose -v"
 			valopts+=" --app-tag -a --app-tag-mask -m --block-count -c --namespace-id -n --output-format -o --output-format-version --prinfo -p --ref-tag -r --set-options --start-block -s --storage-tag -S --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1270,7 +1270,7 @@ nvme_list_opts () {
 			;;
 
 		"virt-mgmt")
-			opts+=" --act= -a --cntlid= -c --dry-run --no-ioctl-probing --no-retries --nr= -n --output-format= -o --output-format-version= --quiet --rt= -r --set-options= --timeout= --verbose -v"
+			opts+=" --act= -a --cntlid= -c --dry-run --no-ioctl-probing --nr= -n --output-format= -o --output-format-version= --quiet --rt= -r --set-options= --timeout= --verbose -v"
 			valopts+=" --act -a --cntlid -c --nr -n --output-format -o --output-format-version --rt -r --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1279,7 +1279,7 @@ nvme_list_opts () {
 			;;
 
 		"write")
-			opts+=" --app-tag= -a --app-tag-mask= -m --block-count= -c --block-size= -b --data= -d --data-size= -z --dir-spec= -S --dir-type= -T --dry-run --dsm= -D --force --force-unit-access -f --latency -t --limited-retry -l --metadata= -M --metadata-size= -y --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --prinfo= -p --quiet --ref-tag= -r --set-options= --show-command -V --start-block= -s --storage-tag= -g --storage-tag-check -C --timeout= --verbose -v"
+			opts+=" --app-tag= -a --app-tag-mask= -m --block-count= -c --block-size= -b --data= -d --data-size= -z --dir-spec= -S --dir-type= -T --dry-run --dsm= -D --force --force-unit-access -f --latency -t --limited-retry -l --metadata= -M --metadata-size= -y --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --prinfo= -p --quiet --ref-tag= -r --set-options= --show-command -V --start-block= -s --storage-tag= -g --storage-tag-check -C --timeout= --verbose -v"
 			valopts+=" --app-tag -a --app-tag-mask -m --block-count -c --block-size -b --data -d --data-size -z --dir-spec -S --dir-type -T --dsm -D --metadata -M --metadata-size -y --namespace-id -n --output-format -o --output-format-version --prinfo -p --ref-tag -r --set-options --start-block -s --storage-tag -g --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1290,7 +1290,7 @@ nvme_list_opts () {
 			;;
 
 		"write-uncor")
-			opts+=" --block-count= -c --dir-spec= -S --dir-type= -T --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --start-block= -s --timeout= --verbose -v"
+			opts+=" --block-count= -c --dir-spec= -S --dir-type= -T --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --start-block= -s --timeout= --verbose -v"
 			valopts+=" --block-count -c --dir-spec -S --dir-type -T --namespace-id -n --output-format -o --output-format-version --set-options --start-block -s --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1300,7 +1300,7 @@ nvme_list_opts () {
 			;;
 
 		"write-zeroes")
-			opts+=" --app-tag= -a --app-tag-mask= -m --block-count= -c --deac -d --dir-spec= -D --dir-type= -T --dry-run --force-unit-access -f --limited-retry -l --namespace-id= -n --namespace-zeroes -Z --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --prinfo= -p --quiet --ref-tag= -r --set-options= --start-block= -s --storage-tag= -S --storage-tag-check -C --timeout= --verbose -v"
+			opts+=" --app-tag= -a --app-tag-mask= -m --block-count= -c --deac -d --dir-spec= -D --dir-type= -T --dry-run --force-unit-access -f --limited-retry -l --namespace-id= -n --namespace-zeroes -Z --no-ioctl-probing --output-format= -o --output-format-version= --prinfo= -p --quiet --ref-tag= -r --set-options= --start-block= -s --storage-tag= -S --storage-tag-check -C --timeout= --verbose -v"
 			valopts+=" --app-tag -a --app-tag-mask -m --block-count -c --dir-spec -D --dir-type -T --namespace-id -n --output-format -o --output-format-version --prinfo -p --ref-tag -r --set-options --start-block -s --storage-tag -S --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1329,7 +1329,7 @@ plugin_amzn_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"id-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1338,7 +1338,7 @@ plugin_amzn_opts () {
 			;;
 
 		"stats")
-			opts+=" --details -d --dry-run --interval= -i --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --details -d --dry-run --interval= -i --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --interval -i --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1366,7 +1366,7 @@ plugin_config_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"convert")
-			opts+=" --config= -J --dry-run --force --no-ioctl-probing --no-retries --output= --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --config= -J --dry-run --force --no-ioctl-probing --output= --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --config -J --output --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1377,7 +1377,7 @@ plugin_config_opts () {
 			;;
 
 		"create")
-			opts+=" --concat --ctrl-loss-tmo= -l --data-digest -G --disable-sqflow --discovery --dry-run --duplicate-connect -D --fast-io-fail-tmo= -F --hdr-digest -g --host-iface= -f --host-symname= --host-traddr= -w --hostid= -I --hostnqn= -q --keep-alive-tmo= -k --keyring= --kxchap-ctrl-secret= -C --kxchap-secret= -S --no-ioctl-probing --no-retries --nqn= -n --nr-io-queues= -i --nr-poll-queues= -P --nr-write-queues= -W --output= --output-format= -o --output-format-version= --persistent= --queue-size= -Q --quiet --reconnect-delay= -c --set-options= --timeout= --tls --tls-key= --tls-key-identity= --tls_key= --tos= -T --traddr= -a --transport= -t --trsvcid= -s --verbose -v"
+			opts+=" --concat --ctrl-loss-tmo= -l --data-digest -G --disable-sqflow --discovery --dry-run --duplicate-connect -D --fast-io-fail-tmo= -F --hdr-digest -g --host-iface= -f --host-symname= --host-traddr= -w --hostid= -I --hostnqn= -q --keep-alive-tmo= -k --keyring= --kxchap-ctrl-secret= -C --kxchap-secret= -S --no-ioctl-probing --nqn= -n --nr-io-queues= -i --nr-poll-queues= -P --nr-write-queues= -W --output= --output-format= -o --output-format-version= --persistent= --queue-size= -Q --quiet --reconnect-delay= -c --set-options= --timeout= --tls --tls-key= --tls-key-identity= --tls_key= --tos= -T --traddr= -a --transport= -t --trsvcid= -s --verbose -v"
 			valopts+=" --ctrl-loss-tmo -l --fast-io-fail-tmo -F --host-iface -f --host-symname --host-traddr -w --hostid -I --hostnqn -q --keep-alive-tmo -k --keyring --kxchap-ctrl-secret -C --kxchap-secret -S --nqn -n --nr-io-queues -i --nr-poll-queues -P --nr-write-queues -W --output --output-format -o --output-format-version --persistent --queue-size -Q --reconnect-delay -c --set-options --timeout --tls-key --tls-key-identity --tls_key --tos -T --traddr -a --transport -t --trsvcid -s"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1388,7 +1388,7 @@ plugin_config_opts () {
 			;;
 
 		"show")
-			opts+=" --config= -J --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --config= -J --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --config -J --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1399,7 +1399,7 @@ plugin_config_opts () {
 			;;
 
 		"status")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1409,7 +1409,7 @@ plugin_config_opts () {
 			;;
 
 		"validate")
-			opts+=" --config= -J --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --config= -J --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --config -J --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1439,7 +1439,7 @@ plugin_dapustor_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"smart-log-add")
-			opts+=" --dry-run --json -j --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --json -j --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1468,7 +1468,7 @@ plugin_dell_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"id-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1496,7 +1496,7 @@ plugin_dera_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"smart-log-add"|"stat")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1524,7 +1524,7 @@ plugin_dir_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"receive")
-			opts+=" --data-len= -l --dir-oper= -O --dir-spec= -S --dir-type= -D --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --req-resource= -r --set-options= --timeout= --verbose -v"
+			opts+=" --data-len= -l --dir-oper= -O --dir-spec= -S --dir-type= -D --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --req-resource= -r --set-options= --timeout= --verbose -v"
 			valopts+=" --data-len -l --dir-oper -O --dir-spec -S --dir-type -D --namespace-id -n --output-format -o --output-format-version --req-resource -r --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1534,7 +1534,7 @@ plugin_dir_opts () {
 			;;
 
 		"send")
-			opts+=" --data-len= -l --dir-oper= -O --dir-spec= -S --dir-type= -D --dry-run --endir= -e --input-file= -i --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --target-dir= -T --timeout= --verbose -v"
+			opts+=" --data-len= -l --dir-oper= -O --dir-spec= -S --dir-type= -D --dry-run --endir= -e --input-file= -i --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --target-dir= -T --timeout= --verbose -v"
 			valopts+=" --data-len -l --dir-oper -O --dir-spec -S --dir-type -D --endir -e --input-file -i --namespace-id -n --output-format -o --output-format-version --set-options --target-dir -T --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1564,7 +1564,7 @@ plugin_exclusion_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"add")
-			opts+=" --dry-run --entry= -e --name= -N --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --entry= -e --name= -N --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --entry -e --name -N --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1574,7 +1574,7 @@ plugin_exclusion_opts () {
 			;;
 
 		"create")
-			opts+=" --dry-run --name= -N --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --name= -N --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --name -N --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1584,7 +1584,7 @@ plugin_exclusion_opts () {
 			;;
 
 		"delete")
-			opts+=" --dry-run --name= -N --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --name= -N --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --name -N --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1594,7 +1594,7 @@ plugin_exclusion_opts () {
 			;;
 
 		"edit")
-			opts+=" --dry-run --name= -N --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --name= -N --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --name -N --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1604,7 +1604,7 @@ plugin_exclusion_opts () {
 			;;
 
 		"list")
-			opts+=" --dry-run --name= -N --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --name= -N --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --name -N --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1614,7 +1614,7 @@ plugin_exclusion_opts () {
 			;;
 
 		"remove")
-			opts+=" --dry-run --name= -N --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --name= -N --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --name -N --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1643,7 +1643,7 @@ plugin_fdp_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"configs")
-			opts+=" --dry-run --endgrp-id= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --endgrp-id= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --endgrp-id -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1652,7 +1652,7 @@ plugin_fdp_opts () {
 			;;
 
 		"events")
-			opts+=" --dry-run --endgrp-id= -e --host-events -E --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --endgrp-id= -e --host-events -E --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --endgrp-id -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1661,7 +1661,7 @@ plugin_fdp_opts () {
 			;;
 
 		"feature")
-			opts+=" --disable -d --dry-run --enable-conf-idx= -c --endgrp-id= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --disable -d --dry-run --enable-conf-idx= -c --endgrp-id= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --enable-conf-idx -c --endgrp-id -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1670,7 +1670,7 @@ plugin_fdp_opts () {
 			;;
 
 		"set-events")
-			opts+=" --dry-run --enable -e --event-types= -t --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --placement-handle= -p --quiet --save -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --enable -e --event-types= -t --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --placement-handle= -p --quiet --save -s --set-options= --timeout= --verbose -v"
 			valopts+=" --event-types -t --namespace-id -n --output-format -o --output-format-version --placement-handle -p --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1680,7 +1680,7 @@ plugin_fdp_opts () {
 			;;
 
 		"stats")
-			opts+=" --dry-run --endgrp-id= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --endgrp-id= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --endgrp-id -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1689,7 +1689,7 @@ plugin_fdp_opts () {
 			;;
 
 		"status")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1699,7 +1699,7 @@ plugin_fdp_opts () {
 			;;
 
 		"update")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --pids= -p --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --pids= -p --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --pids -p --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1709,7 +1709,7 @@ plugin_fdp_opts () {
 			;;
 
 		"usage")
-			opts+=" --dry-run --endgrp-id= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --endgrp-id= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --endgrp-id -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1737,7 +1737,7 @@ plugin_feat_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"arbitration")
-			opts+=" --ab= -a --dry-run --hpw= --lpw= -l --mpw= -m --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
+			opts+=" --ab= -a --dry-run --hpw= --lpw= -l --mpw= -m --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
 			valopts+=" --ab -a --hpw --lpw -l --mpw -m --output-format -o --output-format-version --sel -S --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1747,7 +1747,7 @@ plugin_feat_opts () {
 			;;
 
 		"async-event-conf")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --result= -r --save -s --sel= -S --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --result= -r --save -s --sel= -S --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --result -r --sel -S --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1757,7 +1757,7 @@ plugin_feat_opts () {
 			;;
 
 		"err-recovery")
-			opts+=" --dry-run --dulbe -d --no-ioctl-probing --no-retries --nsid= -n --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --tler= -t --verbose -v"
+			opts+=" --dry-run --dulbe -d --no-ioctl-probing --nsid= -n --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --tler= -t --verbose -v"
 			valopts+=" --nsid -n --output-format -o --output-format-version --sel -S --set-options --timeout --tler -t"
 
 			_nvme_opt_vals "--nsid -n" "all -1" \
@@ -1768,7 +1768,7 @@ plugin_feat_opts () {
 			;;
 
 		"hctm")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --tmt1= -t --tmt2= -T --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --tmt1= -t --tmt2= -T --verbose -v"
 			valopts+=" --output-format -o --output-format-version --sel -S --set-options --timeout --tmt1 -t --tmt2 -T"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1778,7 +1778,7 @@ plugin_feat_opts () {
 			;;
 
 		"host-behavior-support")
-			opts+=" --acre= -a --cdfe= -c --dry-run --etdas= -e --hdisns= --lbafee= -l --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
+			opts+=" --acre= -a --cdfe= -c --dry-run --etdas= -e --hdisns= --lbafee= -l --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
 			valopts+=" --acre -a --cdfe -c --etdas -e --hdisns --lbafee -l --output-format -o --output-format-version --sel -S --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1788,7 +1788,7 @@ plugin_feat_opts () {
 			;;
 
 		"int-coalesce")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --thr= -t --time= -T --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --thr= -t --time= -T --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --sel -S --set-options --thr -t --time -T --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1798,7 +1798,7 @@ plugin_feat_opts () {
 			;;
 
 		"int-vector-config")
-			opts+=" --cd -c --dry-run --iv= -i --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
+			opts+=" --cd -c --dry-run --iv= -i --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
 			valopts+=" --iv -i --output-format -o --output-format-version --sel -S --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1808,7 +1808,7 @@ plugin_feat_opts () {
 			;;
 
 		"keep-alive-timer")
-			opts+=" --dry-run --kato= -k --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --kato= -k --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
 			valopts+=" --kato -k --output-format -o --output-format-version --sel -S --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1818,7 +1818,7 @@ plugin_feat_opts () {
 			;;
 
 		"lba-range-type")
-			opts+=" --dry-run --guids= -g --hlbars= --lbaros= -l --nlbs= -b --no-ioctl-probing --no-retries --nsid= -n --num= -N --output-format= -o --output-format-version= --quiet --save --sel= -S --set-options= --slbas= -s --timeout= --types= -t --verbose -v"
+			opts+=" --dry-run --guids= -g --hlbars= --lbaros= -l --nlbs= -b --no-ioctl-probing --nsid= -n --num= -N --output-format= -o --output-format-version= --quiet --save --sel= -S --set-options= --slbas= -s --timeout= --types= -t --verbose -v"
 			valopts+=" --guids -g --hlbars --lbaros -l --nlbs -b --nsid -n --num -N --output-format -o --output-format-version --sel -S --set-options --slbas -s --timeout --types -t"
 
 			_nvme_opt_vals "--nsid -n" "all -1" \
@@ -1829,7 +1829,7 @@ plugin_feat_opts () {
 			;;
 
 		"num-queues")
-			opts+=" --dry-run --ncqr= -c --no-ioctl-probing --no-retries --nsqr= -n --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --ncqr= -c --no-ioctl-probing --nsqr= -n --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
 			valopts+=" --ncqr -c --nsqr -n --output-format -o --output-format-version --sel -S --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1839,7 +1839,7 @@ plugin_feat_opts () {
 			;;
 
 		"perf-characteristics")
-			opts+=" --attri= -a --attrl= -A --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --paid= -p --quiet --r4karl= -R --rvspa -r --save -s --sel= -S --set-options= --timeout= --verbose -v --vs-data= -V"
+			opts+=" --attri= -a --attrl= -A --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --paid= -p --quiet --r4karl= -R --rvspa -r --save -s --sel= -S --set-options= --timeout= --verbose -v --vs-data= -V"
 			valopts+=" --attri -a --attrl -A --namespace-id -n --output-format -o --output-format-version --paid -p --r4karl -R --sel -S --set-options --timeout --vs-data -V"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -1851,7 +1851,7 @@ plugin_feat_opts () {
 			;;
 
 		"power-limit")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --pls= -l --plv= -p --quiet --save -s --sel= -S --set-options= --timeout= --uuid-index= -u --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --pls= -l --plv= -p --quiet --save -s --sel= -S --set-options= --timeout= --uuid-index= -u --verbose -v"
 			valopts+=" --output-format -o --output-format-version --pls -l --plv -p --sel -S --set-options --timeout --uuid-index -u"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1861,7 +1861,7 @@ plugin_feat_opts () {
 			;;
 
 		"power-meas")
-			opts+=" --act= --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --pmts= --quiet --save -s --sel= -S --set-options= --smt= --timeout= --uuid-index= -u --verbose -v"
+			opts+=" --act= --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --pmts= --quiet --save -s --sel= -S --set-options= --smt= --timeout= --uuid-index= -u --verbose -v"
 			valopts+=" --act --output-format -o --output-format-version --pmts --sel -S --set-options --smt --timeout --uuid-index -u"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1871,7 +1871,7 @@ plugin_feat_opts () {
 			;;
 
 		"power-mgmt")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --ps= -p --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v --wh= -w"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --ps= -p --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v --wh= -w"
 			valopts+=" --output-format -o --output-format-version --ps -p --sel -S --set-options --timeout --wh -w"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1881,7 +1881,7 @@ plugin_feat_opts () {
 			;;
 
 		"power-thresh")
-			opts+=" --dry-run --ept= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --pmts= -m --pts= -t --ptv= -p --quiet --save -s --sel= -S --set-options= --timeout= --uuid-index= -u --verbose -v"
+			opts+=" --dry-run --ept= -e --no-ioctl-probing --output-format= -o --output-format-version= --pmts= -m --pts= -t --ptv= -p --quiet --save -s --sel= -S --set-options= --timeout= --uuid-index= -u --verbose -v"
 			valopts+=" --ept -e --output-format -o --output-format-version --pmts -m --pts -t --ptv -p --sel -S --set-options --timeout --uuid-index -u"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1891,7 +1891,7 @@ plugin_feat_opts () {
 			;;
 
 		"temp-thresh")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --thsel= --timeout= --tmpsel= -m --tmpth= -T --tmpthh= -M --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --thsel= --timeout= --tmpsel= -m --tmpth= -T --tmpthh= -M --verbose -v"
 			valopts+=" --output-format -o --output-format-version --sel -S --set-options --thsel --timeout --tmpsel -m --tmpth -T --tmpthh -M"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1901,7 +1901,7 @@ plugin_feat_opts () {
 			;;
 
 		"timestamp")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --tstmp= -t --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --tstmp= -t --verbose -v"
 			valopts+=" --output-format -o --output-format-version --sel -S --set-options --timeout --tstmp -t"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1911,7 +1911,7 @@ plugin_feat_opts () {
 			;;
 
 		"volatile-wc")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v --wce -w"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v --wce -w"
 			valopts+=" --output-format -o --output-format-version --sel -S --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1921,7 +1921,7 @@ plugin_feat_opts () {
 			;;
 
 		"voltage-meas")
-			opts+=" --act= --dry-run --lovt= --luvt= --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --svmt= --timeout= --verbose -v --vmlt --vssel="
+			opts+=" --act= --dry-run --lovt= --luvt= --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --svmt= --timeout= --verbose -v --vmlt --vssel="
 			valopts+=" --act --lovt --luvt --output-format -o --output-format-version --sel -S --set-options --svmt --timeout --vssel"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1931,7 +1931,7 @@ plugin_feat_opts () {
 			;;
 
 		"write-atom-normal")
-			opts+=" --dn -d --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
+			opts+=" --dn -d --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --sel -S --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1960,7 +1960,7 @@ plugin_fw_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"commit"|"activate")
-			opts+=" --action= -a --bpid= -b --dry-run --ish -I --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --slot= -s --timeout= --verbose -v"
+			opts+=" --action= -a --bpid= -b --dry-run --ish -I --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --slot= -s --timeout= --verbose -v"
 			valopts+=" --action -a --bpid -b --output-format -o --output-format-version --set-options --slot -s --timeout"
 
 			_nvme_opt_vals "--action -a" "replace replace-and-activate set-active replace-and-activate-immediate replace-boot-partition activate-boot-partition" \
@@ -1970,7 +1970,7 @@ plugin_fw_opts () {
 			;;
 
 		"download")
-			opts+=" --dry-run --fw= -f --ignore-ovr -i --ish -I --no-ioctl-probing --no-retries --offset= -O --output-format= -o --output-format-version= --progress -p --quiet --set-options= --stream --timeout= --verbose -v --xfer= -x"
+			opts+=" --dry-run --fw= -f --ignore-ovr -i --ish -I --no-ioctl-probing --offset= -O --output-format= -o --output-format-version= --progress -p --quiet --set-options= --stream --timeout= --verbose -v --xfer= -x"
 			valopts+=" --fw -f --offset -O --output-format -o --output-format-version --set-options --timeout --xfer -x"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -1999,7 +1999,7 @@ plugin_huawei_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"id-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2008,7 +2008,7 @@ plugin_huawei_opts () {
 			;;
 
 		"list")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -2037,7 +2037,7 @@ plugin_ibm_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"crit-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2046,7 +2046,7 @@ plugin_ibm_opts () {
 			;;
 
 		"persist-event-log")
-			opts+=" --action= -a --dry-run --log_len= -l --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --action= -a --dry-run --log_len= -l --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --action -a --log_len -l --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2055,7 +2055,7 @@ plugin_ibm_opts () {
 			;;
 
 		"vpd")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2083,7 +2083,7 @@ plugin_id_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2092,7 +2092,7 @@ plugin_id_opts () {
 			;;
 
 		"ctrl-list")
-			opts+=" --cntid= -c --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --cntid= -c --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --cntid -c --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -2102,7 +2102,7 @@ plugin_id_opts () {
 			;;
 
 		"domain")
-			opts+=" --dom-id= -d --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dom-id= -d --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --dom-id -d --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2111,7 +2111,7 @@ plugin_id_opts () {
 			;;
 
 		"endgrp-list")
-			opts+=" --dry-run --endgrp-id= -i --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --endgrp-id= -i --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --endgrp-id -i --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -2120,7 +2120,7 @@ plugin_id_opts () {
 			;;
 
 		"iocs")
-			opts+=" --controller-id= -c --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --controller-id= -c --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --controller-id -c --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2129,7 +2129,7 @@ plugin_id_opts () {
 			;;
 
 		"ns")
-			opts+=" --dry-run --force --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --force --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -2139,7 +2139,7 @@ plugin_id_opts () {
 			;;
 
 		"ns-descs")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -2149,7 +2149,7 @@ plugin_id_opts () {
 			;;
 
 		"ns-granularity")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2158,7 +2158,7 @@ plugin_id_opts () {
 			;;
 
 		"ns-ind")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -2168,7 +2168,7 @@ plugin_id_opts () {
 			;;
 
 		"ns-lba-format")
-			opts+=" --dry-run --lba-format-index= -i --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -U --verbose -v"
+			opts+=" --dry-run --lba-format-index= -i --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -U --verbose -v"
 			valopts+=" --lba-format-index -i --output-format -o --output-format-version --set-options --timeout --uuid-index -U"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2177,7 +2177,7 @@ plugin_id_opts () {
 			;;
 
 		"ns-list")
-			opts+=" --all -a --csi= -y --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --all -a --csi= -y --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --csi -y --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -2187,7 +2187,7 @@ plugin_id_opts () {
 			;;
 
 		"nvm-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2196,7 +2196,7 @@ plugin_id_opts () {
 			;;
 
 		"nvm-ns")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -U --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -U --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout --uuid-index -U"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -2206,7 +2206,7 @@ plugin_id_opts () {
 			;;
 
 		"nvm-ns-lba-format")
-			opts+=" --dry-run --lba-format-index= -i --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -U --verbose -v"
+			opts+=" --dry-run --lba-format-index= -i --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -U --verbose -v"
 			valopts+=" --lba-format-index -i --output-format -o --output-format-version --set-options --timeout --uuid-index -U"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2215,7 +2215,7 @@ plugin_id_opts () {
 			;;
 
 		"nvmset")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --nvmset_id= -i --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --nvmset_id= -i --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --nvmset_id -i --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2224,7 +2224,7 @@ plugin_id_opts () {
 			;;
 
 		"primary-ctrl-caps")
-			opts+=" --cntlid= -c --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --cntlid= -c --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --cntlid -c --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2233,7 +2233,7 @@ plugin_id_opts () {
 			;;
 
 		"secondary-ctrl-list")
-			opts+=" --cntid= -c --dry-run --no-ioctl-probing --no-retries --num-entries= -e --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --cntid= -c --dry-run --no-ioctl-probing --num-entries= -e --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --cntid -c --num-entries -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2242,7 +2242,7 @@ plugin_id_opts () {
 			;;
 
 		"uuid")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2270,7 +2270,7 @@ plugin_innogrit_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"get-cdump")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2279,7 +2279,7 @@ plugin_innogrit_opts () {
 			;;
 
 		"get-eventlog")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2307,7 +2307,7 @@ plugin_inspur_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"nvme-vendor-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2335,7 +2335,7 @@ plugin_intel_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"id-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2344,7 +2344,7 @@ plugin_intel_opts () {
 			;;
 
 		"internal-log")
-			opts+=" --dry-run --log= -l --namespace-id= -n --nlognum= -m --no-ioctl-probing --no-retries --output-file= -O --output-format= -o --output-format-version= --quiet --region= -r --set-options= --timeout= --verbose -v --verbose-nlog -V"
+			opts+=" --dry-run --log= -l --namespace-id= -n --nlognum= -m --no-ioctl-probing --output-file= -O --output-format= -o --output-format-version= --quiet --region= -r --set-options= --timeout= --verbose -v --verbose-nlog -V"
 			valopts+=" --log -l --namespace-id -n --nlognum -m --output-file -O --output-format -o --output-format-version --region -r --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -2355,7 +2355,7 @@ plugin_intel_opts () {
 			;;
 
 		"lat-stats")
-			opts+=" --dry-run --json -j --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v --write -w"
+			opts+=" --dry-run --json -j --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v --write -w"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2364,7 +2364,7 @@ plugin_intel_opts () {
 			;;
 
 		"lat-stats-tracking")
-			opts+=" --disable -d --dry-run --enable -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --disable -d --dry-run --enable -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2373,7 +2373,7 @@ plugin_intel_opts () {
 			;;
 
 		"market-name")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2382,7 +2382,7 @@ plugin_intel_opts () {
 			;;
 
 		"set-bucket-thresholds")
-			opts+=" --bucket-thresholds= -t --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v --write -w"
+			opts+=" --bucket-thresholds= -t --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v --write -w"
 			valopts+=" --bucket-thresholds -t --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2391,7 +2391,7 @@ plugin_intel_opts () {
 			;;
 
 		"smart-log-add")
-			opts+=" --dry-run --json -j --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --json -j --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -2401,7 +2401,7 @@ plugin_intel_opts () {
 			;;
 
 		"temp-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2429,7 +2429,7 @@ plugin_io_mgmt_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"recv")
-			opts+=" --data= -d --data-len= -l --dry-run --mo= -m --mos= -s --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --data= -d --data-len= -l --dry-run --mo= -m --mos= -s --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --data -d --data-len -l --mo -m --mos -s --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -2440,7 +2440,7 @@ plugin_io_mgmt_opts () {
 			;;
 
 		"send")
-			opts+=" --data= -d --data-len= -l --dry-run --mo= -m --mos= -s --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --data= -d --data-len= -l --dry-run --mo= -m --mos= -s --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --data -d --data-len -l --mo -m --mos -s --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -2470,7 +2470,7 @@ plugin_keys_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"check-kxchap-secret")
-			opts+=" --dry-run --identity= -i --keydata= -d --keyring= -k --keytype= -t --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --identity= -i --keydata= -d --keyring= -k --keytype= -t --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --identity -i --keydata -d --keyring -k --keytype -t --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2480,7 +2480,7 @@ plugin_keys_opts () {
 			;;
 
 		"check-tls-psk")
-			opts+=" --compat -C --dry-run --hostnqn= -n --identity= -I --keydata= -d --keyring= -k --keytype= -t --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --subsysnqn= -c --timeout= --verbose -v"
+			opts+=" --compat -C --dry-run --hostnqn= -n --identity= -I --keydata= -d --keyring= -k --keytype= -t --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --subsysnqn= -c --timeout= --verbose -v"
 			valopts+=" --hostnqn -n --identity -I --keydata -d --keyring -k --keytype -t --output-format -o --output-format-version --set-options --subsysnqn -c --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2490,7 +2490,7 @@ plugin_keys_opts () {
 			;;
 
 		"export")
-			opts+=" --dry-run --keyfile= -f --keyring= -k --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --keyfile= -f --keyring= -k --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --keyfile -f --keyring -k --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2501,7 +2501,7 @@ plugin_keys_opts () {
 			;;
 
 		"gen-kxchap-secret")
-			opts+=" --dry-run --hmac= -m --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --secret= -s --secret-length= -l --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --hmac= -m --no-ioctl-probing --output-format= -o --output-format-version= --quiet --secret= -s --secret-length= -l --set-options= --timeout= --verbose -v"
 			valopts+=" --hmac -m --output-format -o --output-format-version --secret -s --secret-length -l --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2511,7 +2511,7 @@ plugin_keys_opts () {
 			;;
 
 		"gen-tls-psk")
-			opts+=" --compat -C --dry-run --hmac= -m --hostnqn= -n --identity= -I --insert -i --keyfile= -f --keyring= -k --keytype= -t --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --secret= -s --set-options= --subsysnqn= -c --timeout= --verbose -v"
+			opts+=" --compat -C --dry-run --hmac= -m --hostnqn= -n --identity= -I --insert -i --keyfile= -f --keyring= -k --keytype= -t --no-ioctl-probing --output-format= -o --output-format-version= --quiet --secret= -s --set-options= --subsysnqn= -c --timeout= --verbose -v"
 			valopts+=" --hmac -m --hostnqn -n --identity -I --keyfile -f --keyring -k --keytype -t --output-format -o --output-format-version --secret -s --set-options --subsysnqn -c --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2522,7 +2522,7 @@ plugin_keys_opts () {
 			;;
 
 		"import")
-			opts+=" --dry-run --identity= -i --keydata= -d --keyfile= -f --keyring= -k --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --identity= -i --keydata= -d --keyfile= -f --keyring= -k --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --identity -i --keydata -d --keyfile -f --keyring -k --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2533,7 +2533,7 @@ plugin_keys_opts () {
 			;;
 
 		"insert-tls-psk")
-			opts+=" --compat -C --dry-run --hostnqn= -n --identity= -I --keydata= -d --keyfile= -f --keyring= -k --keytype= -t --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --subsysnqn= -c --timeout= --verbose -v"
+			opts+=" --compat -C --dry-run --hostnqn= -n --identity= -I --keydata= -d --keyfile= -f --keyring= -k --keytype= -t --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --subsysnqn= -c --timeout= --verbose -v"
 			valopts+=" --hostnqn -n --identity -I --keydata -d --keyfile -f --keyring -k --keytype -t --output-format -o --output-format-version --set-options --subsysnqn -c --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2544,7 +2544,7 @@ plugin_keys_opts () {
 			;;
 
 		"revoke")
-			opts+=" --dry-run --identity= -i --keyring= -k --keytype= -t --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --identity= -i --keyring= -k --keytype= -t --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --identity -i --keyring -k --keytype -t --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2573,7 +2573,7 @@ plugin_lm_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"create-cdq")
-			opts+=" --cntlid= -c --consent --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --queue-type= -q --quiet --set-options= --size= -s --timeout= --verbose -v"
+			opts+=" --cntlid= -c --consent --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --queue-type= -q --quiet --set-options= --size= -s --timeout= --verbose -v"
 			valopts+=" --cntlid -c --output-format -o --output-format-version --queue-type -q --set-options --size -s --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2582,7 +2582,7 @@ plugin_lm_opts () {
 			;;
 
 		"delete-cdq")
-			opts+=" --cdqid= -C --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --cdqid= -C --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --cdqid -C --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2591,7 +2591,7 @@ plugin_lm_opts () {
 			;;
 
 		"get-cdq")
-			opts+=" --cdqid= -C --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --cdqid= -C --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --cdqid -C --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2600,7 +2600,7 @@ plugin_lm_opts () {
 			;;
 
 		"migration-recv")
-			opts+=" --cntlid= -c --csuuidi= -U --csvi= -V --dry-run --no-ioctl-probing --no-retries --numd= -n --offset= -O --output-file= -f --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --uidx= -u --verbose -v"
+			opts+=" --cntlid= -c --csuuidi= -U --csvi= -V --dry-run --no-ioctl-probing --numd= -n --offset= -O --output-file= -f --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --uidx= -u --verbose -v"
 			valopts+=" --cntlid -c --csuuidi -U --csvi -V --numd -n --offset -O --output-file -f --output-format -o --output-format-version --sel -s --set-options --timeout --uidx -u"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2610,7 +2610,7 @@ plugin_lm_opts () {
 			;;
 
 		"migration-send")
-			opts+=" --cntlid= -c --csuuidi= -U --csvi= -V --dry-run --dudmq -d --input-file= -f --no-ioctl-probing --no-retries --numd= -n --offset= -O --output-format= -o --output-format-version= --quiet --sel= -s --seq-ind= -S --set-options= --stype= -t --timeout= --uidx= -u --verbose -v"
+			opts+=" --cntlid= -c --csuuidi= -U --csvi= -V --dry-run --dudmq -d --input-file= -f --no-ioctl-probing --numd= -n --offset= -O --output-format= -o --output-format-version= --quiet --sel= -s --seq-ind= -S --set-options= --stype= -t --timeout= --uidx= -u --verbose -v"
 			valopts+=" --cntlid -c --csuuidi -U --csvi -V --input-file -f --numd -n --offset -O --output-format -o --output-format-version --sel -s --seq-ind -S --set-options --stype -t --timeout --uidx -u"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2620,7 +2620,7 @@ plugin_lm_opts () {
 			;;
 
 		"set-cdq")
-			opts+=" --cdqid= -C --dry-run --hp= --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --tpt= -T --verbose -v"
+			opts+=" --cdqid= -C --dry-run --hp= --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --tpt= -T --verbose -v"
 			valopts+=" --cdqid -C --hp --output-format -o --output-format-version --set-options --timeout --tpt -T"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2629,7 +2629,7 @@ plugin_lm_opts () {
 			;;
 
 		"track-send")
-			opts+=" --cdqid= -C --dry-run --mos= -m --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --start --stop --timeout= --verbose -v"
+			opts+=" --cdqid= -C --dry-run --mos= -m --no-ioctl-probing --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --start --stop --timeout= --verbose -v"
 			valopts+=" --cdqid -C --mos -m --output-format -o --output-format-version --sel -s --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2657,7 +2657,7 @@ plugin_log_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"ana")
-			opts+=" --dry-run --groups -g --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --groups -g --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2666,7 +2666,7 @@ plugin_log_opts () {
 			;;
 
 		"ave-discovery")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2675,7 +2675,7 @@ plugin_log_opts () {
 			;;
 
 		"boot-part")
-			opts+=" --dry-run --lsp= -s --no-ioctl-probing --no-retries --output-file= -f --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --lsp= -s --no-ioctl-probing --output-file= -f --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --lsp -s --output-file -f --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2685,7 +2685,7 @@ plugin_log_opts () {
 			;;
 
 		"changed-alloc-ns-list")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2694,7 +2694,7 @@ plugin_log_opts () {
 			;;
 
 		"changed-ns-list")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2703,7 +2703,7 @@ plugin_log_opts () {
 			;;
 
 		"dispersed-ns-participating-nss")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -2713,7 +2713,7 @@ plugin_log_opts () {
 			;;
 
 		"effects")
-			opts+=" --csi= -c --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --csi= -c --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --csi -c --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2722,7 +2722,7 @@ plugin_log_opts () {
 			;;
 
 		"endurance")
-			opts+=" --dry-run --group-id= -g --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --group-id= -g --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --group-id -g --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2731,7 +2731,7 @@ plugin_log_opts () {
 			;;
 
 		"endurance-event-agg")
-			opts+=" --dry-run --log-entries= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --log-entries= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --log-entries -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2740,7 +2740,7 @@ plugin_log_opts () {
 			;;
 
 		"error")
-			opts+=" --csi= -c --dry-run --lba= -l --log-entries= -e --namespace-id= -n --no-ioctl-probing --no-retries --opcode= -O --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --sqid= -S --status= -s --timeout= --trtype= -t --valid-entry -V --verbose -v"
+			opts+=" --csi= -c --dry-run --lba= -l --log-entries= -e --namespace-id= -n --no-ioctl-probing --opcode= -O --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --sqid= -S --status= -s --timeout= --trtype= -t --valid-entry -V --verbose -v"
 			valopts+=" --csi -c --lba -l --log-entries -e --namespace-id -n --opcode -O --output-format -o --output-format-version --set-options --sqid -S --status -s --timeout --trtype -t"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -2750,7 +2750,7 @@ plugin_log_opts () {
 			;;
 
 		"fid-support-effects")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2759,7 +2759,7 @@ plugin_log_opts () {
 			;;
 
 		"fw")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2768,7 +2768,7 @@ plugin_log_opts () {
 			;;
 
 		"host-discovery")
-			opts+=" --all-host-entries -a --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --all-host-entries -a --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2777,7 +2777,7 @@ plugin_log_opts () {
 			;;
 
 		"lba-status")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2786,7 +2786,7 @@ plugin_log_opts () {
 			;;
 
 		"media-unit-stat")
-			opts+=" --domain-id= -d --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --domain-id= -d --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --domain-id -d --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2795,7 +2795,7 @@ plugin_log_opts () {
 			;;
 
 		"mgmt-addr-list")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2804,7 +2804,7 @@ plugin_log_opts () {
 			;;
 
 		"mi-cmd-support-effects")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2813,7 +2813,7 @@ plugin_log_opts () {
 			;;
 
 		"persistent-event")
-			opts+=" --action= -a --dry-run --log_len= -l --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --action= -a --dry-run --log_len= -l --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --action -a --log_len -l --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2822,7 +2822,7 @@ plugin_log_opts () {
 			;;
 
 		"phy-rx-eom")
-			opts+=" --controller= -c --dry-run --lsp= -s --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --controller= -c --dry-run --lsp= -s --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --controller -c --lsp -s --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2831,7 +2831,7 @@ plugin_log_opts () {
 			;;
 
 		"power-measurement")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2840,7 +2840,7 @@ plugin_log_opts () {
 			;;
 
 		"pred-lat-event-agg")
-			opts+=" --dry-run --log-entries= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --log-entries= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --log-entries -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2849,7 +2849,7 @@ plugin_log_opts () {
 			;;
 
 		"predictable-lat")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --nvmset-id= -i --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --nvmset-id= -i --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --nvmset-id -i --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2858,7 +2858,7 @@ plugin_log_opts () {
 			;;
 
 		"pull-model-ddc-req")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2867,7 +2867,7 @@ plugin_log_opts () {
 			;;
 
 		"reachability-associations")
-			opts+=" --associations-only -a --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --associations-only -a --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2876,7 +2876,7 @@ plugin_log_opts () {
 			;;
 
 		"reachability-groups")
-			opts+=" --dry-run --groups-only -g --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --groups-only -g --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2885,7 +2885,7 @@ plugin_log_opts () {
 			;;
 
 		"resv-notif")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2894,7 +2894,7 @@ plugin_log_opts () {
 			;;
 
 		"rotational-media-info")
-			opts+=" --dry-run --endg-id= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --endg-id= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --endg-id -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2903,7 +2903,7 @@ plugin_log_opts () {
 			;;
 
 		"sanitize")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2912,7 +2912,7 @@ plugin_log_opts () {
 			;;
 
 		"self-test")
-			opts+=" --dry-run --dst-entries= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --dst-entries= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --dst-entries -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2921,7 +2921,7 @@ plugin_log_opts () {
 			;;
 
 		"smart")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -2931,7 +2931,7 @@ plugin_log_opts () {
 			;;
 
 		"supported-cap-config")
-			opts+=" --domain-id= -d --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --domain-id= -d --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --domain-id -d --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2940,7 +2940,7 @@ plugin_log_opts () {
 			;;
 
 		"supported-pages")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2949,7 +2949,7 @@ plugin_log_opts () {
 			;;
 
 		"telemetry")
-			opts+=" --controller-init -c --data-area= -d --dry-run --force --host-generate= -g --mcda= -m --no-ioctl-probing --no-retries --output-file= -O --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --controller-init -c --data-area= -d --dry-run --force --host-generate= -g --mcda= -m --no-ioctl-probing --output-file= -O --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --data-area -d --host-generate -g --mcda -m --output-file -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2959,7 +2959,7 @@ plugin_log_opts () {
 			;;
 
 		"voltage-measurement")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -2987,7 +2987,7 @@ plugin_mangoboost_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"id-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3015,7 +3015,7 @@ plugin_memblaze_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"clear-error-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3024,7 +3024,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"get-pm-status")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3033,7 +3033,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"lat-get-feature-x")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3042,7 +3042,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"lat-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --param= -p --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --param= -p --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --param -p --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3051,7 +3051,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"lat-log-print")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3060,7 +3060,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"lat-log-print-x")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3069,7 +3069,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"lat-set-feature-x")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --sel-perf-log= -s --set-commands-mask= -m --set-options= --set-read-threshold= -r --set-trim-threshold= -t --set-write-threshold= -w --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --sel-perf-log= -s --set-commands-mask= -m --set-options= --set-read-threshold= -r --set-trim-threshold= -t --set-write-threshold= -w --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --sel-perf-log -s --set-commands-mask -m --set-options --set-read-threshold -r --set-trim-threshold -t --set-write-threshold -w --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3078,7 +3078,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"lat-stats")
-			opts+=" --disable -d --dry-run --enable -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --disable -d --dry-run --enable -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3087,7 +3087,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"lat-stats-print")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v --write -w"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v --write -w"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3096,7 +3096,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"lat-stats-print-x")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3105,7 +3105,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"perf-stats-print-x")
-			opts+=" --dry-run --duration= -d --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --duration= -d --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --duration -d --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3114,7 +3114,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"select-download")
-			opts+=" --dry-run --fw= -f --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --select= -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --fw= -f --no-ioctl-probing --output-format= -o --output-format-version= --quiet --select= -s --set-options= --timeout= --verbose -v"
 			valopts+=" --fw -f --output-format -o --output-format-version --select -s --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3125,7 +3125,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"set-pm-status")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --value= -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --value= -V --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout --value -V"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3134,7 +3134,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"smart-log-add")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -3144,7 +3144,7 @@ plugin_memblaze_opts () {
 			;;
 
 		"smart-log-add-x")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3172,7 +3172,7 @@ plugin_micron_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"clear-fw-activate-history")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3181,7 +3181,7 @@ plugin_micron_opts () {
 			;;
 
 		"clear-pcie-correctable-errors")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3190,7 +3190,7 @@ plugin_micron_opts () {
 			;;
 
 		"cloud-SSD-plugin-version")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3200,7 +3200,7 @@ plugin_micron_opts () {
 			;;
 
 		"cloud-boot-SSD-version")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3209,7 +3209,7 @@ plugin_micron_opts () {
 			;;
 
 		"id-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3218,7 +3218,7 @@ plugin_micron_opts () {
 			;;
 
 		"latency-logs")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3227,7 +3227,7 @@ plugin_micron_opts () {
 			;;
 
 		"latency-stats")
-			opts+=" --command= -c --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --command= -c --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --command -c --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--command -c" "all read write trim" \
@@ -3237,7 +3237,7 @@ plugin_micron_opts () {
 			;;
 
 		"latency-tracking")
-			opts+=" --command= -c --dry-run --no-ioctl-probing --no-retries --option= -O --output-format= -o --output-format-version= --quiet --set-options= --threshold= -t --timeout= --verbose -v"
+			opts+=" --command= -c --dry-run --no-ioctl-probing --option= -O --output-format= -o --output-format-version= --quiet --set-options= --threshold= -t --timeout= --verbose -v"
 			valopts+=" --command -c --option -O --output-format -o --output-format-version --set-options --threshold -t --timeout"
 
 			_nvme_opt_vals "--command -c" "all read write trim" \
@@ -3248,7 +3248,7 @@ plugin_micron_opts () {
 			;;
 
 		"log-page-directory")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3257,7 +3257,7 @@ plugin_micron_opts () {
 			;;
 
 		"plugin-version")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3267,7 +3267,7 @@ plugin_micron_opts () {
 			;;
 
 		"select-download")
-			opts+=" --dry-run --fw= -f --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --select= -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --fw= -f --no-ioctl-probing --output-format= -o --output-format-version= --quiet --select= -s --set-options= --timeout= --verbose -v"
 			valopts+=" --fw -f --output-format -o --output-format-version --select -s --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3278,7 +3278,7 @@ plugin_micron_opts () {
 			;;
 
 		"smart-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -3287,7 +3287,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-cloud-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -3296,7 +3296,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-device-waf")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3305,7 +3305,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-drive-info")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -3314,7 +3314,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-fw-activate-history")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -3323,7 +3323,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-internal-log")
-			opts+=" --data_area= -d --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --package= -p --quiet --set-options= --timeout= --type= -t --verbose -v"
+			opts+=" --data_area= -d --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --package= -p --quiet --set-options= --timeout= --type= -t --verbose -v"
 			valopts+=" --data_area -d --output-format -o --output-format-version --package -p --set-options --timeout --type -t"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3334,7 +3334,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-nand-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -3343,7 +3343,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-pcie-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -3352,7 +3352,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-smart-add-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -3361,7 +3361,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-smart-ext-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -3370,7 +3370,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-smbus-option")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --option= -O --output-format= -o --output-format-version= --quiet --save= -s --set-options= --timeout= --value= -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --option= -O --output-format= -o --output-format-version= --quiet --save= -s --set-options= --timeout= --value= -V --verbose -v"
 			valopts+=" --option -O --output-format -o --output-format-version --save -s --set-options --timeout --value -V"
 
 			_nvme_opt_vals "--option -O" "enable disable status" \
@@ -3380,7 +3380,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-telemetry-controller-option")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --option= -O --output-format= -o --output-format-version= --quiet --select= -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --option= -O --output-format= -o --output-format-version= --quiet --select= -s --set-options= --timeout= --verbose -v"
 			valopts+=" --option -O --output-format -o --output-format-version --select -s --set-options --timeout"
 
 			_nvme_opt_vals "--option -O" "enable disable status" \
@@ -3390,7 +3390,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-temperature-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -3399,7 +3399,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-vendor-telemetry-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -3408,7 +3408,7 @@ plugin_micron_opts () {
 			;;
 
 		"vs-work-load-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -3436,7 +3436,7 @@ plugin_nbft_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"show")
-			opts+=" --discovery -d --dry-run --hfi --nbft-path= --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --subsystem -s --timeout= --verbose -v"
+			opts+=" --discovery -d --dry-run --hfi --nbft-path= --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --subsystem -s --timeout= --verbose -v"
 			valopts+=" --nbft-path --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3466,7 +3466,7 @@ plugin_netapp_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"ontapdevices")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal column json" \
@@ -3475,7 +3475,7 @@ plugin_netapp_opts () {
 			;;
 
 		"smdevices")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal column json" \
@@ -3503,7 +3503,7 @@ plugin_ns_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"attach")
-			opts+=" --controllers= -c --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --controllers= -c --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --controllers -c --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -3513,7 +3513,7 @@ plugin_ns_opts () {
 			;;
 
 		"create")
-			opts+=" --anagrp-id= -a --azr -z --block-size= -b --csi= -y --dps= -d --dry-run --endg-id= -e --flbas= -f --ish -I --lbstm= -l --ncap= -c --ncap-si= -C --nmic= -m --no-ioctl-probing --no-retries --nphndls= -n --nsze= -s --nsze-si= -S --nvmset-id= -i --output-format= -o --output-format-version= --phndls= -p --quiet --rar= -r --rnumzrwa= -u --ror= -O --set-options= --timeout= --verbose -v"
+			opts+=" --anagrp-id= -a --azr -z --block-size= -b --csi= -y --dps= -d --dry-run --endg-id= -e --flbas= -f --ish -I --lbstm= -l --ncap= -c --ncap-si= -C --nmic= -m --no-ioctl-probing --nphndls= -n --nsze= -s --nsze-si= -S --nvmset-id= -i --output-format= -o --output-format-version= --phndls= -p --quiet --rar= -r --rnumzrwa= -u --ror= -O --set-options= --timeout= --verbose -v"
 			valopts+=" --anagrp-id -a --block-size -b --csi -y --dps -d --endg-id -e --flbas -f --lbstm -l --ncap -c --ncap-si -C --nmic -m --nphndls -n --nsze -s --nsze-si -S --nvmset-id -i --output-format -o --output-format-version --phndls -p --rar -r --rnumzrwa -u --ror -O --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3522,7 +3522,7 @@ plugin_ns_opts () {
 			;;
 
 		"delete")
-			opts+=" --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -3532,7 +3532,7 @@ plugin_ns_opts () {
 			;;
 
 		"detach")
-			opts+=" --controllers= -c --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --controllers= -c --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --controllers -c --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -3542,7 +3542,7 @@ plugin_ns_opts () {
 			;;
 
 		"get-id")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3570,7 +3570,7 @@ plugin_nvidia_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"id-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3598,7 +3598,7 @@ plugin_nvme_mi_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"recv")
-			opts+=" --data-len= -l --dry-run --input-file= -i --namespace-id= -n --nmd0= -0 --nmd1= -1 --nmimt= -m --no-ioctl-probing --no-retries --opcode= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --data-len= -l --dry-run --input-file= -i --namespace-id= -n --nmd0= -0 --nmd1= -1 --nmimt= -m --no-ioctl-probing --opcode= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --data-len -l --input-file -i --namespace-id -n --nmd0 -0 --nmd1 -1 --nmimt -m --opcode -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -3609,7 +3609,7 @@ plugin_nvme_mi_opts () {
 			;;
 
 		"send")
-			opts+=" --data-len= -l --dry-run --input-file= -i --namespace-id= -n --nmd0= -0 --nmd1= -1 --nmimt= -m --no-ioctl-probing --no-retries --opcode= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --data-len= -l --dry-run --input-file= -i --namespace-id= -n --nmd0= -0 --nmd1= -1 --nmimt= -m --no-ioctl-probing --opcode= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --data-len -l --input-file -i --namespace-id -n --nmd0 -0 --nmd1 -1 --nmimt -m --opcode -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -3639,7 +3639,7 @@ plugin_ocp_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"clear-fw-activate-history")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3648,7 +3648,7 @@ plugin_ocp_opts () {
 			;;
 
 		"clear-pcie-correctable-errors")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3657,7 +3657,7 @@ plugin_ocp_opts () {
 			;;
 
 		"device-capability-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3666,7 +3666,7 @@ plugin_ocp_opts () {
 			;;
 
 		"eol-plp-failure-mode")
-			opts+=" --dry-run --mode= -m --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --mode= -m --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --save -s --sel= -S --set-options= --timeout= --verbose -v"
 			valopts+=" --mode -m --output-format -o --output-format-version --sel -S --set-options --timeout"
 
 			_nvme_opt_vals "--mode -m" "1 2 3" \
@@ -3677,7 +3677,7 @@ plugin_ocp_opts () {
 			;;
 
 		"error-recovery-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3686,7 +3686,7 @@ plugin_ocp_opts () {
 			;;
 
 		"fw-activate-history")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3695,7 +3695,7 @@ plugin_ocp_opts () {
 			;;
 
 		"get-clear-pcie-correctable-errors")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --no-uuid -u --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-uuid -u --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --sel -s --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -3706,7 +3706,7 @@ plugin_ocp_opts () {
 			;;
 
 		"get-dssd-async-event-config")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --sel= -S --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --sel= -S --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --sel -S --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3716,7 +3716,7 @@ plugin_ocp_opts () {
 			;;
 
 		"get-dssd-power-state-feature")
-			opts+=" --all -a --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --sel= -S --set-options= --timeout= --verbose -v"
+			opts+=" --all -a --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --sel= -S --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --sel -S --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3726,7 +3726,7 @@ plugin_ocp_opts () {
 			;;
 
 		"get-enable-ieee1667-silo")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --sel -s --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3736,7 +3736,7 @@ plugin_ocp_opts () {
 			;;
 
 		"get-error-injection")
-			opts+=" --all-ns -a --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --verbose -v"
+			opts+=" --all-ns -a --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --sel -s --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3746,7 +3746,7 @@ plugin_ocp_opts () {
 			;;
 
 		"get-idle-wakeup-time")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --no-uuid -u --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-uuid -u --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --sel -s --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -3757,7 +3757,7 @@ plugin_ocp_opts () {
 			;;
 
 		"get-latency-monitor")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --no-uuid -u --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-uuid -u --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --sel -s --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -3768,7 +3768,7 @@ plugin_ocp_opts () {
 			;;
 
 		"get-plp-health-check-interval")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --sel= -S --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --sel= -S --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --sel -S --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3778,7 +3778,7 @@ plugin_ocp_opts () {
 			;;
 
 		"get-telemetry-profile")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --no-uuid -u --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-uuid -u --output-format= -o --output-format-version= --quiet --sel= -s --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --sel -s --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -3789,7 +3789,7 @@ plugin_ocp_opts () {
 			;;
 
 		"hardware-component-log")
-			opts+=" --comp-id= -i --dry-run --list -l --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --comp-id= -i --dry-run --list -l --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --comp-id -i --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--comp-id -i" "asic nand dram pmic pcb cap reg case sn country hw-rev born-on-date vendor" \
@@ -3799,7 +3799,7 @@ plugin_ocp_opts () {
 			;;
 
 		"internal-log")
-			opts+=" --data-area= -a --dry-run --host-generate= -g --no-ioctl-probing --no-retries --no-uuid -n --output-file= -f --output-format= -o --output-format-version= --print-only --quiet --set-options= --string-log= -s --telemetry-log= -l --telemetry-type= -t --timeout= --verbose -v"
+			opts+=" --data-area= -a --dry-run --host-generate= -g --no-ioctl-probing --no-uuid -n --output-file= -f --output-format= -o --output-format-version= --print-only --quiet --set-options= --string-log= -s --telemetry-log= -l --telemetry-type= -t --timeout= --verbose -v"
 			valopts+=" --data-area -a --host-generate -g --output-file -f --output-format -o --output-format-version --set-options --string-log -s --telemetry-log -l --telemetry-type -t --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3810,7 +3810,7 @@ plugin_ocp_opts () {
 			;;
 
 		"latency-monitor-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3819,7 +3819,7 @@ plugin_ocp_opts () {
 			;;
 
 		"persistent-event-log")
-			opts+=" --action= -a --dry-run --log-len= -l --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --action= -a --dry-run --log-len= -l --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --action -a --log-len -l --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--action -a" "0 1 2 3" \
@@ -3829,7 +3829,7 @@ plugin_ocp_opts () {
 			;;
 
 		"set-dssd-async-event-config")
-			opts+=" --dry-run --enable-panic-notices -e --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --enable-panic-notices -e --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3838,7 +3838,7 @@ plugin_ocp_opts () {
 			;;
 
 		"set-dssd-power-state-feature")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --power-state= -p --quiet --save -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --power-state= -p --quiet --save -s --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --power-state -p --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3847,7 +3847,7 @@ plugin_ocp_opts () {
 			;;
 
 		"set-enable-ieee1667-silo")
-			opts+=" --dry-run --enable -e --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --enable -e --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3856,7 +3856,7 @@ plugin_ocp_opts () {
 			;;
 
 		"set-error-injection")
-			opts+=" --all-ns -a --data= -d --dry-run --no-ioctl-probing --no-retries --no-uuid -N --nrtdp= -r --number= -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --type= -t --verbose -v"
+			opts+=" --all-ns -a --data= -d --dry-run --no-ioctl-probing --no-uuid -N --nrtdp= -r --number= -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --type= -t --verbose -v"
 			valopts+=" --data -d --nrtdp -r --number -n --output-format -o --output-format-version --set-options --timeout --type -t"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3866,7 +3866,7 @@ plugin_ocp_opts () {
 			;;
 
 		"set-latency-monitor-feature")
-			opts+=" --active_bucket_timer_threshold= -t --active_latency_config= -f --active_latency_minimum_window= -w --active_threshold_a= -a --active_threshold_b= -b --active_threshold_c= -c --active_threshold_d= -d --debug_log_trigger_enable= -r --discard_debug_log= -l --dry-run --latency_monitor_feature_enable= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --active_bucket_timer_threshold= -t --active_latency_config= -f --active_latency_minimum_window= -w --active_threshold_a= -a --active_threshold_b= -b --active_threshold_c= -c --active_threshold_d= -d --debug_log_trigger_enable= -r --discard_debug_log= -l --dry-run --latency_monitor_feature_enable= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --active_bucket_timer_threshold -t --active_latency_config -f --active_latency_minimum_window -w --active_threshold_a -a --active_threshold_b -b --active_threshold_c -c --active_threshold_d -d --debug_log_trigger_enable -r --discard_debug_log -l --latency_monitor_feature_enable -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3875,7 +3875,7 @@ plugin_ocp_opts () {
 			;;
 
 		"set-plp-health-check-interval")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --plp_health_interval= -p --quiet --save -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --plp_health_interval= -p --quiet --save -s --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --plp_health_interval -p --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3884,7 +3884,7 @@ plugin_ocp_opts () {
 			;;
 
 		"set-telemetry-profile")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --telemetry-profile-select= -t --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --telemetry-profile-select= -t --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --telemetry-profile-select -t --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3893,7 +3893,7 @@ plugin_ocp_opts () {
 			;;
 
 		"smart-add-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3902,7 +3902,7 @@ plugin_ocp_opts () {
 			;;
 
 		"tcg-configuration-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3911,7 +3911,7 @@ plugin_ocp_opts () {
 			;;
 
 		"telemetry-string-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-file= -f --output-format= -o --output-format-version= --print-only --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-file= -f --output-format= -o --output-format-version= --print-only --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-file -f --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3921,7 +3921,7 @@ plugin_ocp_opts () {
 			;;
 
 		"unsupported-reqs-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3949,7 +3949,7 @@ plugin_registry_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"delete")
-			opts+=" --attr= -a --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --attr= -a --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --attr -a --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3958,7 +3958,7 @@ plugin_registry_opts () {
 			;;
 
 		"list")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3968,7 +3968,7 @@ plugin_registry_opts () {
 			;;
 
 		"retrieve")
-			opts+=" --attr= -a --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --attr= -a --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --attr -a --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -3977,7 +3977,7 @@ plugin_registry_opts () {
 			;;
 
 		"update")
-			opts+=" --attr= -a --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --value= -V --verbose -v"
+			opts+=" --attr= -a --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --value= -V --verbose -v"
 			valopts+=" --attr -a --output-format -o --output-format-version --set-options --timeout --value -V"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4005,7 +4005,7 @@ plugin_resv_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"acquire")
-			opts+=" --crkey= -c --dry-run --iekey -i --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --prkey= -p --quiet --racqa= -a --rtype= -t --set-options= --timeout= --verbose -v"
+			opts+=" --crkey= -c --dry-run --iekey -i --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --prkey= -p --quiet --racqa= -a --rtype= -t --set-options= --timeout= --verbose -v"
 			valopts+=" --crkey -c --namespace-id -n --output-format -o --output-format-version --prkey -p --racqa -a --rtype -t --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4015,7 +4015,7 @@ plugin_resv_opts () {
 			;;
 
 		"register")
-			opts+=" --cptpl= -p --crkey= -c --dry-run --iekey -i --namespace-id= -n --no-ioctl-probing --no-retries --nrkey= -k --output-format= -o --output-format-version= --quiet --rrega= -r --set-options= --timeout= --verbose -v"
+			opts+=" --cptpl= -p --crkey= -c --dry-run --iekey -i --namespace-id= -n --no-ioctl-probing --nrkey= -k --output-format= -o --output-format-version= --quiet --rrega= -r --set-options= --timeout= --verbose -v"
 			valopts+=" --cptpl -p --crkey -c --namespace-id -n --nrkey -k --output-format -o --output-format-version --rrega -r --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4025,7 +4025,7 @@ plugin_resv_opts () {
 			;;
 
 		"release")
-			opts+=" --crkey= -c --dry-run --iekey -i --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rrela= -a --rtype= -t --set-options= --timeout= --verbose -v"
+			opts+=" --crkey= -c --dry-run --iekey -i --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rrela= -a --rtype= -t --set-options= --timeout= --verbose -v"
 			valopts+=" --crkey -c --namespace-id -n --output-format -o --output-format-version --rrela -a --rtype -t --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4035,7 +4035,7 @@ plugin_resv_opts () {
 			;;
 
 		"report")
-			opts+=" --dry-run --eds -e --namespace-id= -n --no-ioctl-probing --no-retries --numd= -d --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --eds -e --namespace-id= -n --no-ioctl-probing --numd= -d --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --numd -d --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4064,7 +4064,7 @@ plugin_rpmb_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"info")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4073,7 +4073,7 @@ plugin_rpmb_opts () {
 			;;
 
 		"program-key")
-			opts+=" --dry-run --key= -k --keyfile= -g --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --target= -t --timeout= --verbose -v"
+			opts+=" --dry-run --key= -k --keyfile= -g --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --target= -t --timeout= --verbose -v"
 			valopts+=" --key -k --keyfile -g --output-format -o --output-format-version --set-options --target -t --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4083,7 +4083,7 @@ plugin_rpmb_opts () {
 			;;
 
 		"read-config")
-			opts+=" --dry-run --msgfile= -f --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --msgfile= -f --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --msgfile -f --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4093,7 +4093,7 @@ plugin_rpmb_opts () {
 			;;
 
 		"read-counter")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --target= -t --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --target= -t --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --target -t --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4102,7 +4102,7 @@ plugin_rpmb_opts () {
 			;;
 
 		"read-data")
-			opts+=" --address= --blocks= -b --dry-run --msgfile= -f --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --target= -t --timeout= --verbose -v"
+			opts+=" --address= --blocks= -b --dry-run --msgfile= -f --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --target= -t --timeout= --verbose -v"
 			valopts+=" --address --blocks -b --msgfile -f --output-format -o --output-format-version --set-options --target -t --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4112,7 +4112,7 @@ plugin_rpmb_opts () {
 			;;
 
 		"write-config")
-			opts+=" --dry-run --key= -k --keyfile= -g --msg= -d --msgfile= -f --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --key= -k --keyfile= -g --msg= -d --msgfile= -f --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --key -k --keyfile -g --msg -d --msgfile -f --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4122,7 +4122,7 @@ plugin_rpmb_opts () {
 			;;
 
 		"write-data")
-			opts+=" --address= --blocks= -b --dry-run --key= -k --keyfile= -g --msg= -d --msgfile= -f --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --target= -t --timeout= --verbose -v"
+			opts+=" --address= --blocks= -b --dry-run --key= -k --keyfile= -g --msg= -d --msgfile= -f --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --target= -t --timeout= --verbose -v"
 			valopts+=" --address --blocks -b --key -k --keyfile -g --msg -d --msgfile -f --output-format -o --output-format-version --set-options --target -t --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4151,7 +4151,7 @@ plugin_samsung_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"vs-internal-log")
-			opts+=" --compress -z --dry-run --dump-type= -t --hide-progress --no-ioctl-probing --no-retries --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --telemetry-data-area= -a --timeout= --verbose -v"
+			opts+=" --compress -z --dry-run --dump-type= -t --hide-progress --no-ioctl-probing --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --telemetry-data-area= -a --timeout= --verbose -v"
 			valopts+=" --dump-type -t --output-file -O --output-format -o --output-format-version --set-options --telemetry-data-area -a --timeout"
 			listopts+=" --dump-type -t"
 
@@ -4182,7 +4182,7 @@ plugin_seagate_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"clear-fw-activate-history")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4191,7 +4191,7 @@ plugin_seagate_opts () {
 			;;
 
 		"clear-pcie-correctable-errors")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4200,7 +4200,7 @@ plugin_seagate_opts () {
 			;;
 
 		"cloud-SSD-plugin-version")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4210,7 +4210,7 @@ plugin_seagate_opts () {
 			;;
 
 		"get-ctrl-tele")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4220,7 +4220,7 @@ plugin_seagate_opts () {
 			;;
 
 		"get-host-tele")
-			opts+=" --dry-run --log_specific= -i --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --log_specific= -i --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --log_specific -i --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4230,7 +4230,7 @@ plugin_seagate_opts () {
 			;;
 
 		"plugin-version")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4240,7 +4240,7 @@ plugin_seagate_opts () {
 			;;
 
 		"vs-fw-activate-history")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4249,7 +4249,7 @@ plugin_seagate_opts () {
 			;;
 
 		"vs-internal-log")
-			opts+=" --dry-run --dump-file= -f --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --dump-file= -f --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --dump-file -f --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4260,7 +4260,7 @@ plugin_seagate_opts () {
 			;;
 
 		"vs-log-page-sup")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4269,7 +4269,7 @@ plugin_seagate_opts () {
 			;;
 
 		"vs-pcie-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4278,7 +4278,7 @@ plugin_seagate_opts () {
 			;;
 
 		"vs-smart-add-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4287,7 +4287,7 @@ plugin_seagate_opts () {
 			;;
 
 		"vs-temperature-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4315,7 +4315,7 @@ plugin_security_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"recv")
-			opts+=" --al= -t --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --no-retries --nssf= -N --output-format= -o --output-format-version= --quiet --raw-binary -b --secp= -p --set-options= --size= -x --spsp= -s --timeout= --verbose -v"
+			opts+=" --al= -t --dry-run --ish -I --namespace-id= -n --no-ioctl-probing --nssf= -N --output-format= -o --output-format-version= --quiet --raw-binary -b --secp= -p --set-options= --size= -x --spsp= -s --timeout= --verbose -v"
 			valopts+=" --al -t --namespace-id -n --nssf -N --output-format -o --output-format-version --secp -p --set-options --size -x --spsp -s --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4325,7 +4325,7 @@ plugin_security_opts () {
 			;;
 
 		"send")
-			opts+=" --dry-run --file= -f --ish -I --namespace-id= -n --no-ioctl-probing --no-retries --nssf= -N --output-format= -o --output-format-version= --quiet --secp= -p --set-options= --spsp= -s --timeout= --tl= -t --verbose -v"
+			opts+=" --dry-run --file= -f --ish -I --namespace-id= -n --no-ioctl-probing --nssf= -N --output-format= -o --output-format-version= --quiet --secp= -p --set-options= --spsp= -s --timeout= --tl= -t --verbose -v"
 			valopts+=" --file -f --namespace-id -n --nssf -N --output-format -o --output-format-version --secp -p --set-options --spsp -s --timeout --tl -t"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4355,7 +4355,7 @@ plugin_sed_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"discover"|"1")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --udev -u --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --udev -u --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4364,7 +4364,7 @@ plugin_sed_opts () {
 			;;
 
 		"initialize")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --read-only -r --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --read-only -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4373,7 +4373,7 @@ plugin_sed_opts () {
 			;;
 
 		"lock")
-			opts+=" --ask-key -k --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --read-only -r --set-options= --timeout= --verbose -v"
+			opts+=" --ask-key -k --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --read-only -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4382,7 +4382,7 @@ plugin_sed_opts () {
 			;;
 
 		"password")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4391,7 +4391,7 @@ plugin_sed_opts () {
 			;;
 
 		"revert")
-			opts+=" --destructive -e --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --psid -p --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --destructive -e --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --psid -p --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4400,7 +4400,7 @@ plugin_sed_opts () {
 			;;
 
 		"unlock")
-			opts+=" --ask-key -k --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --read-only -r --set-options= --timeout= --verbose -v"
+			opts+=" --ask-key -k --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --read-only -r --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4428,7 +4428,7 @@ plugin_sfx_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"change-cap")
-			opts+=" --cap= -c --cap-byte= -z --dry-run --force -f --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --cap= -c --cap-byte= -z --dry-run --force -f --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --cap -c --cap-byte -z --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4437,7 +4437,7 @@ plugin_sfx_opts () {
 			;;
 
 		"dump-evtlog")
-			opts+=" --dry-run --file= -f --namespace_id= -n --no-ioctl-probing --no-retries --output= -O --output-format= -o --output-format-version= --parse -p --quiet --set-options= --storage_medium= -s --timeout= --verbose -v"
+			opts+=" --dry-run --file= -f --namespace_id= -n --no-ioctl-probing --output= -O --output-format= -o --output-format-version= --parse -p --quiet --set-options= --storage_medium= -s --timeout= --verbose -v"
 			valopts+=" --file -f --namespace_id -n --output -O --output-format -o --output-format-version --set-options --storage_medium -s --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4447,7 +4447,7 @@ plugin_sfx_opts () {
 			;;
 
 		"expand-cap")
-			opts+=" --dry-run --lbaf= -l --namespace_cap= -c --namespace_id= -n --namespace_size= -s --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --units= -u --verbose -v"
+			opts+=" --dry-run --lbaf= -l --namespace_cap= -c --namespace_id= -n --namespace_size= -s --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --units= -u --verbose -v"
 			valopts+=" --lbaf -l --namespace_cap -c --namespace_id -n --namespace_size -s --output-format -o --output-format-version --set-options --timeout --units -u"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4456,7 +4456,7 @@ plugin_sfx_opts () {
 			;;
 
 		"get-bad-block")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4465,7 +4465,7 @@ plugin_sfx_opts () {
 			;;
 
 		"get-feature")
-			opts+=" --dry-run --feature-id= -f --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --feature-id= -f --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --feature-id -f --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4475,7 +4475,7 @@ plugin_sfx_opts () {
 			;;
 
 		"lat-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v --write -w"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v --write -w"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4484,7 +4484,7 @@ plugin_sfx_opts () {
 			;;
 
 		"query-cap")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4493,7 +4493,7 @@ plugin_sfx_opts () {
 			;;
 
 		"set-feature")
-			opts+=" --dry-run --feature-id= -f --force -s --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --value= -V --verbose -v"
+			opts+=" --dry-run --feature-id= -f --force -s --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --value= -V --verbose -v"
 			valopts+=" --feature-id -f --namespace-id -n --output-format -o --output-format-version --set-options --timeout --value -V"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4503,7 +4503,7 @@ plugin_sfx_opts () {
 			;;
 
 		"smart-log-add")
-			opts+=" --dry-run --json -j --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --json -j --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4513,7 +4513,7 @@ plugin_sfx_opts () {
 			;;
 
 		"status")
-			opts+=" --dry-run --json-print -j --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --json-print -j --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4541,7 +4541,7 @@ plugin_shannon_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"get-additional-feature")
-			opts+=" --cdw11= -c --data-len= -l --dry-run --feature-id= -f --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --sel= -s --set-options= --timeout= --verbose -v"
+			opts+=" --cdw11= -c --data-len= -l --dry-run --feature-id= -f --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --sel= -s --set-options= --timeout= --verbose -v"
 			valopts+=" --cdw11 -c --data-len -l --feature-id -f --namespace-id -n --output-format -o --output-format-version --sel -s --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4552,7 +4552,7 @@ plugin_shannon_opts () {
 			;;
 
 		"id-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4561,7 +4561,7 @@ plugin_shannon_opts () {
 			;;
 
 		"set-additioal-feature")
-			opts+=" --data= -d --data-len= -l --dry-run --feature-id= -f --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --value= -V --verbose -v"
+			opts+=" --data= -d --data-len= -l --dry-run --feature-id= -f --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --save -s --set-options= --timeout= --value= -V --verbose -v"
 			valopts+=" --data -d --data-len -l --feature-id -f --namespace-id -n --output-format -o --output-format-version --set-options --timeout --value -V"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4572,7 +4572,7 @@ plugin_shannon_opts () {
 			;;
 
 		"smart-log-add")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4601,7 +4601,7 @@ plugin_sndk_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"capabilities")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4610,7 +4610,7 @@ plugin_sndk_opts () {
 			;;
 
 		"clear-assert-dump")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4619,7 +4619,7 @@ plugin_sndk_opts () {
 			;;
 
 		"clear-fw-activate-history")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4628,7 +4628,7 @@ plugin_sndk_opts () {
 			;;
 
 		"clear-pcie-correctable-errors")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4637,7 +4637,7 @@ plugin_sndk_opts () {
 			;;
 
 		"cloud-SSD-plugin-version")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4646,7 +4646,7 @@ plugin_sndk_opts () {
 			;;
 
 		"cloud-boot-SSD-version")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4656,7 +4656,7 @@ plugin_sndk_opts () {
 			;;
 
 		"cu-smart-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -u --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -u --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout --uuid-index -u"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4665,7 +4665,7 @@ plugin_sndk_opts () {
 			;;
 
 		"drive-resize")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --size= -s --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --size= -s --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --size -s --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4674,7 +4674,7 @@ plugin_sndk_opts () {
 			;;
 
 		"get-dev-capabilities-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4683,7 +4683,7 @@ plugin_sndk_opts () {
 			;;
 
 		"get-drive-status")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4692,7 +4692,7 @@ plugin_sndk_opts () {
 			;;
 
 		"get-error-recovery-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4701,7 +4701,7 @@ plugin_sndk_opts () {
 			;;
 
 		"get-latency-monitor-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4710,7 +4710,7 @@ plugin_sndk_opts () {
 			;;
 
 		"get-unsupported-reqs-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4719,7 +4719,7 @@ plugin_sndk_opts () {
 			;;
 
 		"log-page-directory")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4728,7 +4728,7 @@ plugin_sndk_opts () {
 			;;
 
 		"namespace-resize")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --op-option= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --op-option= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --op-option -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4738,7 +4738,7 @@ plugin_sndk_opts () {
 			;;
 
 		"set-latency-monitor-feature")
-			opts+=" --active_bucket_timer_threshold= -t --active_latency_config= -f --active_latency_minimum_window= -w --active_threshold_a= -a --active_threshold_b= -b --active_threshold_c= -c --active_threshold_d= -d --debug_log_trigger_enable= -r --discard_debug_log= -l --dry-run --latency_monitor_feature_enable= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --active_bucket_timer_threshold= -t --active_latency_config= -f --active_latency_minimum_window= -w --active_threshold_a= -a --active_threshold_b= -b --active_threshold_c= -c --active_threshold_d= -d --debug_log_trigger_enable= -r --discard_debug_log= -l --dry-run --latency_monitor_feature_enable= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --active_bucket_timer_threshold -t --active_latency_config -f --active_latency_minimum_window -w --active_threshold_a -a --active_threshold_b -b --active_threshold_c -c --active_threshold_d -d --debug_log_trigger_enable -r --discard_debug_log -l --latency_monitor_feature_enable -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4747,7 +4747,7 @@ plugin_sndk_opts () {
 			;;
 
 		"vs-cloud-log")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4757,7 +4757,7 @@ plugin_sndk_opts () {
 			;;
 
 		"vs-device-waf")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4767,7 +4767,7 @@ plugin_sndk_opts () {
 			;;
 
 		"vs-drive-info")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4776,7 +4776,7 @@ plugin_sndk_opts () {
 			;;
 
 		"vs-error-reason-identifier")
-			opts+=" --dry-run --file= -O --log-id= -i --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --file= -O --log-id= -i --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --file -O --log-id -i --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4786,7 +4786,7 @@ plugin_sndk_opts () {
 			;;
 
 		"vs-fw-activate-history")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4795,7 +4795,7 @@ plugin_sndk_opts () {
 			;;
 
 		"vs-hw-rev-log")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4805,7 +4805,7 @@ plugin_sndk_opts () {
 			;;
 
 		"vs-internal-log")
-			opts+=" --data-area= -d --dry-run --file-size= -f --no-ioctl-probing --no-retries --offset= -e --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --transfer-size= -s --type= -t --verbose -v"
+			opts+=" --data-area= -d --dry-run --file-size= -f --no-ioctl-probing --offset= -e --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --transfer-size= -s --type= -t --verbose -v"
 			valopts+=" --data-area -d --file-size -f --offset -e --output-file -O --output-format -o --output-format-version --set-options --timeout --transfer-size -s --type -t"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4816,7 +4816,7 @@ plugin_sndk_opts () {
 			;;
 
 		"vs-nand-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4825,7 +4825,7 @@ plugin_sndk_opts () {
 			;;
 
 		"vs-pcie-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4834,7 +4834,7 @@ plugin_sndk_opts () {
 			;;
 
 		"vs-smart-add-log")
-			opts+=" --dry-run --interval= -i --log-page-mask= -p --log-page-version= -l --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --interval= -i --log-page-mask= -p --log-page-version= -l --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --interval -i --log-page-mask -p --log-page-version -l --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4844,7 +4844,7 @@ plugin_sndk_opts () {
 			;;
 
 		"vs-telemetry-controller-option")
-			opts+=" --disable -d --dry-run --enable -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --status -s --timeout= --verbose -v"
+			opts+=" --disable -d --dry-run --enable -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --status -s --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4853,7 +4853,7 @@ plugin_sndk_opts () {
 			;;
 
 		"vs-temperature-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4881,7 +4881,7 @@ plugin_solidigm_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"clear-fw-activate-history")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4890,7 +4890,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"clear-pcie-correctable-errors")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4899,7 +4899,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"cloud-SSDplugin-version")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4909,7 +4909,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"garbage-collect-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4918,7 +4918,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"id-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4927,7 +4927,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"latency-tracking-log")
-			opts+=" --disable -d --dry-run --enable -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --read -r --set-options= --timeout= --type= -t --verbose -v --write -w"
+			opts+=" --disable -d --dry-run --enable -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --read -r --set-options= --timeout= --type= -t --verbose -v --write -w"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout --type -t"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4936,7 +4936,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"log-page-directory")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4945,7 +4945,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"market-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4954,7 +4954,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"parse-telemetry-log")
-			opts+=" --config-file= -j --controller-init -c --data-area= -d --dry-run --host-generate= -g --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --source-file= -s --timeout= --verbose -v"
+			opts+=" --config-file= -j --controller-init -c --data-area= -d --dry-run --host-generate= -g --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --source-file= -s --timeout= --verbose -v"
 			valopts+=" --config-file -j --data-area -d --host-generate -g --output-format -o --output-format-version --set-options --source-file -s --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4964,7 +4964,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"smart-log-add")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -4974,7 +4974,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"temp-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -4983,7 +4983,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"vs-drive-info")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json" \
@@ -4992,7 +4992,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"vs-fw-activate-history")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5001,7 +5001,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"vs-internal-log")
-			opts+=" --dir-name= -d --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --type= -t --verbose -v"
+			opts+=" --dir-name= -d --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --type= -t --verbose -v"
 			valopts+=" --dir-name -d --output-format -o --output-format-version --set-options --timeout --type -t"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5012,7 +5012,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"vs-smart-add-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5021,7 +5021,7 @@ plugin_solidigm_opts () {
 			;;
 
 		"workload-tracker")
-			opts+=" --disable -d --dry-run --enable -e --flush-freq= -f --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --run-time= -r --sample-time= -s --set-options= --timeout= --trigger-field= -T --trigger-on-delta -D --trigger-on-latency -L --trigger-threshold= -V --type= -t --uuid-index= -U --verbose -v --wall-clock -w"
+			opts+=" --disable -d --dry-run --enable -e --flush-freq= -f --no-ioctl-probing --output-format= -o --output-format-version= --quiet --run-time= -r --sample-time= -s --set-options= --timeout= --trigger-field= -T --trigger-on-delta -D --trigger-on-latency -L --trigger-threshold= -V --type= -t --uuid-index= -U --verbose -v --wall-clock -w"
 			valopts+=" --flush-freq -f --output-format -o --output-format-version --run-time -r --sample-time -s --set-options --timeout --trigger-field -T --trigger-threshold -V --type -t --uuid-index -U"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5049,7 +5049,7 @@ plugin_ssstc_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"smart-log-add")
-			opts+=" --dry-run --json -j --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --json -j --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5078,7 +5078,7 @@ plugin_toshiba_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"clear-pcie-correctable-errors")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5087,7 +5087,7 @@ plugin_toshiba_opts () {
 			;;
 
 		"vs-internal-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-file= -O --output-format= -o --output-format-version= --prev-log -p --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-file= -O --output-format= -o --output-format-version= --prev-log -p --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-file -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5097,7 +5097,7 @@ plugin_toshiba_opts () {
 			;;
 
 		"vs-smart-add-log")
-			opts+=" --dry-run --log= -l --namespace-id= -n --no-ioctl-probing --no-retries --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --log= -l --namespace-id= -n --no-ioctl-probing --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --log -l --namespace-id -n --output-file -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5127,7 +5127,7 @@ plugin_transcend_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"badblock")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5136,7 +5136,7 @@ plugin_transcend_opts () {
 			;;
 
 		"healthvalue")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5187,7 +5187,7 @@ plugin_virtium_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"save-smart-to-vtview-log")
-			opts+=" --dry-run --freq= -f --no-ioctl-probing --no-retries --output-file= -O --output-format= -o --output-format-version= --quiet --run-time= -r --set-options= --test-name= -n --timeout= --verbose -v"
+			opts+=" --dry-run --freq= -f --no-ioctl-probing --output-file= -O --output-format= -o --output-format-version= --quiet --run-time= -r --set-options= --test-name= -n --timeout= --verbose -v"
 			valopts+=" --freq -f --output-file -O --output-format -o --output-format-version --run-time -r --set-options --test-name -n --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5197,7 +5197,7 @@ plugin_virtium_opts () {
 			;;
 
 		"show-identify")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5225,7 +5225,7 @@ plugin_wdc_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"cap-diag")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --transfer-size= -s --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --transfer-size= -s --verbose -v"
 			valopts+=" --output-file -O --output-format -o --output-format-version --set-options --timeout --transfer-size -s"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5235,7 +5235,7 @@ plugin_wdc_opts () {
 			;;
 
 		"capabilities")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5244,7 +5244,7 @@ plugin_wdc_opts () {
 			;;
 
 		"clear-assert-dump")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5253,7 +5253,7 @@ plugin_wdc_opts () {
 			;;
 
 		"clear-fw-activate-history")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5262,7 +5262,7 @@ plugin_wdc_opts () {
 			;;
 
 		"clear-pcie-correctable-errors")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5271,7 +5271,7 @@ plugin_wdc_opts () {
 			;;
 
 		"cloud-SSD-plugin-version")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5280,7 +5280,7 @@ plugin_wdc_opts () {
 			;;
 
 		"cloud-boot-SSD-version")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5290,7 +5290,7 @@ plugin_wdc_opts () {
 			;;
 
 		"cu-smart-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -u --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --uuid-index= -u --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout --uuid-index -u"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5299,7 +5299,7 @@ plugin_wdc_opts () {
 			;;
 
 		"drive-essentials")
-			opts+=" --dir-name= -d --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dir-name= -d --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --dir-name -d --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5309,7 +5309,7 @@ plugin_wdc_opts () {
 			;;
 
 		"drive-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-file -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5319,7 +5319,7 @@ plugin_wdc_opts () {
 			;;
 
 		"drive-resize")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --size= -s --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --size= -s --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --size -s --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5328,7 +5328,7 @@ plugin_wdc_opts () {
 			;;
 
 		"enc-get-log")
-			opts+=" --dry-run --log-id= -l --no-ioctl-probing --no-retries --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --transfer-size= -s --verbose -v"
+			opts+=" --dry-run --log-id= -l --no-ioctl-probing --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --transfer-size= -s --verbose -v"
 			valopts+=" --log-id -l --output-file -O --output-format -o --output-format-version --set-options --timeout --transfer-size -s"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5338,7 +5338,7 @@ plugin_wdc_opts () {
 			;;
 
 		"get-crash-dump")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-file -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5348,7 +5348,7 @@ plugin_wdc_opts () {
 			;;
 
 		"get-dev-capabilities-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5357,7 +5357,7 @@ plugin_wdc_opts () {
 			;;
 
 		"get-drive-status")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5366,7 +5366,7 @@ plugin_wdc_opts () {
 			;;
 
 		"get-error-recovery-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5375,7 +5375,7 @@ plugin_wdc_opts () {
 			;;
 
 		"get-latency-monitor-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5384,7 +5384,7 @@ plugin_wdc_opts () {
 			;;
 
 		"get-pfail-dump")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-file -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5394,7 +5394,7 @@ plugin_wdc_opts () {
 			;;
 
 		"get-unsupported-reqs-log")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5403,7 +5403,7 @@ plugin_wdc_opts () {
 			;;
 
 		"id-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5412,7 +5412,7 @@ plugin_wdc_opts () {
 			;;
 
 		"log-page-directory")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5421,7 +5421,7 @@ plugin_wdc_opts () {
 			;;
 
 		"namespace-resize")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --op-option= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --op-option= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --op-option -O --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5431,7 +5431,7 @@ plugin_wdc_opts () {
 			;;
 
 		"purge")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5440,7 +5440,7 @@ plugin_wdc_opts () {
 			;;
 
 		"purge-monitor")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5449,7 +5449,7 @@ plugin_wdc_opts () {
 			;;
 
 		"set-latency-monitor-feature")
-			opts+=" --active_bucket_timer_threshold= -t --active_latency_config= -f --active_latency_minimum_window= -w --active_threshold_a= -a --active_threshold_b= -b --active_threshold_c= -c --active_threshold_d= -d --debug_log_trigger_enable= -r --discard_debug_log= -l --dry-run --latency_monitor_feature_enable= -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --active_bucket_timer_threshold= -t --active_latency_config= -f --active_latency_minimum_window= -w --active_threshold_a= -a --active_threshold_b= -b --active_threshold_c= -c --active_threshold_d= -d --debug_log_trigger_enable= -r --discard_debug_log= -l --dry-run --latency_monitor_feature_enable= -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --active_bucket_timer_threshold -t --active_latency_config -f --active_latency_minimum_window -w --active_threshold_a -a --active_threshold_b -b --active_threshold_c -c --active_threshold_d -d --debug_log_trigger_enable -r --discard_debug_log -l --latency_monitor_feature_enable -e --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5458,7 +5458,7 @@ plugin_wdc_opts () {
 			;;
 
 		"vs-cloud-log")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5468,7 +5468,7 @@ plugin_wdc_opts () {
 			;;
 
 		"vs-device-waf")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5478,7 +5478,7 @@ plugin_wdc_opts () {
 			;;
 
 		"vs-drive-info")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5487,7 +5487,7 @@ plugin_wdc_opts () {
 			;;
 
 		"vs-error-reason-identifier")
-			opts+=" --dry-run --file= -O --log-id= -i --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --file= -O --log-id= -i --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --file -O --log-id -i --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5497,7 +5497,7 @@ plugin_wdc_opts () {
 			;;
 
 		"vs-fw-activate-history")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5506,7 +5506,7 @@ plugin_wdc_opts () {
 			;;
 
 		"vs-hw-rev-log")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5516,7 +5516,7 @@ plugin_wdc_opts () {
 			;;
 
 		"vs-internal-log")
-			opts+=" --data-area= -d --dry-run --file-size= -f --no-ioctl-probing --no-retries --offset= -e --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --transfer-size= -s --type= -t --verbose -v"
+			opts+=" --data-area= -d --dry-run --file-size= -f --no-ioctl-probing --offset= -e --output-file= -O --output-format= -o --output-format-version= --quiet --set-options= --timeout= --transfer-size= -s --type= -t --verbose -v"
 			valopts+=" --data-area -d --file-size -f --offset -e --output-file -O --output-format -o --output-format-version --set-options --timeout --transfer-size -s --type -t"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5527,7 +5527,7 @@ plugin_wdc_opts () {
 			;;
 
 		"vs-nand-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5536,7 +5536,7 @@ plugin_wdc_opts () {
 			;;
 
 		"vs-pcie-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5545,7 +5545,7 @@ plugin_wdc_opts () {
 			;;
 
 		"vs-smart-add-log")
-			opts+=" --dry-run --interval= -i --log-page-mask= -p --log-page-version= -l --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --interval= -i --log-page-mask= -p --log-page-version= -l --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --interval -i --log-page-mask -p --log-page-version -l --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5555,7 +5555,7 @@ plugin_wdc_opts () {
 			;;
 
 		"vs-telemetry-controller-option")
-			opts+=" --disable -d --dry-run --enable -e --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --status -s --timeout= --verbose -v"
+			opts+=" --disable -d --dry-run --enable -e --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --status -s --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5564,7 +5564,7 @@ plugin_wdc_opts () {
 			;;
 
 		"vs-temperature-stats")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5592,7 +5592,7 @@ plugin_ymtc_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"smart-log-add")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --raw-binary -b --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5621,7 +5621,7 @@ plugin_zns_opts () {
 	_nvme_detect_value_completion
 	case "$1" in
 		"changed-zone-list")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --rae -r --set-options= --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5631,7 +5631,7 @@ plugin_zns_opts () {
 			;;
 
 		"close-zone")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --select-all -a --set-options= --start-lba= -s --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --select-all -a --set-options= --start-lba= -s --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --start-lba -s --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5641,7 +5641,7 @@ plugin_zns_opts () {
 			;;
 
 		"finish-zone")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --select-all -a --set-options= --start-lba= -s --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --select-all -a --set-options= --start-lba= -s --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --start-lba -s --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5651,7 +5651,7 @@ plugin_zns_opts () {
 			;;
 
 		"id-ctrl")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal json binary" \
@@ -5660,7 +5660,7 @@ plugin_zns_opts () {
 			;;
 
 		"id-ns")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --vendor-specific -V --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --vendor-specific -V --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5670,7 +5670,7 @@ plugin_zns_opts () {
 			;;
 
 		"list")
-			opts+=" --dry-run --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--output-format -o" "normal" \
@@ -5680,7 +5680,7 @@ plugin_zns_opts () {
 			;;
 
 		"offline-zone")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --select-all -a --set-options= --start-lba= -s --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --select-all -a --set-options= --start-lba= -s --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --start-lba -s --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5690,7 +5690,7 @@ plugin_zns_opts () {
 			;;
 
 		"open-zone")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --select-all -a --set-options= --start-lba= -s --timeout= --verbose -v --zrwaa -r"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --select-all -a --set-options= --start-lba= -s --timeout= --verbose -v --zrwaa -r"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --start-lba -s --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5700,7 +5700,7 @@ plugin_zns_opts () {
 			;;
 
 		"report-zones")
-			opts+=" --descs= -d --dry-run --extended -e --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --partial -p --quiet --set-options= --start-lba= -s --state= -S --timeout= --verbose -v"
+			opts+=" --descs= -d --dry-run --extended -e --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --partial -p --quiet --set-options= --start-lba= -s --state= -S --timeout= --verbose -v"
 			valopts+=" --descs -d --namespace-id -n --output-format -o --output-format-version --set-options --start-lba -s --state -S --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5710,7 +5710,7 @@ plugin_zns_opts () {
 			;;
 
 		"reset-zone")
-			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --select-all -a --set-options= --start-lba= -s --timeout= --verbose -v"
+			opts+=" --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --select-all -a --set-options= --start-lba= -s --timeout= --verbose -v"
 			valopts+=" --namespace-id -n --output-format -o --output-format-version --set-options --start-lba -s --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5720,7 +5720,7 @@ plugin_zns_opts () {
 			;;
 
 		"set-zone-desc")
-			opts+=" --data= -d --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --start-lba= -s --timeout= --verbose -v --zrwaa -r"
+			opts+=" --data= -d --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --start-lba= -s --timeout= --verbose -v --zrwaa -r"
 			valopts+=" --data -d --namespace-id -n --output-format -o --output-format-version --set-options --start-lba -s --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5731,7 +5731,7 @@ plugin_zns_opts () {
 			;;
 
 		"zone-append")
-			opts+=" --data= -d --data-size= -z --dry-run --force-unit-access -f --latency -t --limited-retry -l --metadata= -M --metadata-size= -y --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --piremap -P --prinfo= -p --quiet --set-options= --timeout= --verbose -v --zslba= -s"
+			opts+=" --data= -d --data-size= -z --dry-run --force-unit-access -f --latency -t --limited-retry -l --metadata= -M --metadata-size= -y --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --piremap -P --prinfo= -p --quiet --set-options= --timeout= --verbose -v --zslba= -s"
 			valopts+=" --data -d --data-size -z --metadata -M --metadata-size -y --namespace-id -n --output-format -o --output-format-version --prinfo -p --set-options --timeout --zslba -s"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5742,7 +5742,7 @@ plugin_zns_opts () {
 			;;
 
 		"zone-mgmt-recv")
-			opts+=" --data-len= -l --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --partial -p --quiet --set-options= --start-lba= -s --timeout= --verbose -v --zra= -z --zrasf= -S"
+			opts+=" --data-len= -l --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --partial -p --quiet --set-options= --start-lba= -s --timeout= --verbose -v --zra= -z --zrasf= -S"
 			valopts+=" --data-len -l --namespace-id -n --output-format -o --output-format-version --set-options --start-lba -s --timeout --zra -z --zrasf -S"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5752,7 +5752,7 @@ plugin_zns_opts () {
 			;;
 
 		"zone-mgmt-send")
-			opts+=" --data= -d --data-len= -l --dry-run --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --select-all -a --set-options= --start-lba= -s --timeout= --verbose -v --zsa= -z --zsaso -O"
+			opts+=" --data= -d --data-len= -l --dry-run --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --select-all -a --set-options= --start-lba= -s --timeout= --verbose -v --zsa= -z --zsaso -O"
 			valopts+=" --data -d --data-len -l --namespace-id -n --output-format -o --output-format-version --set-options --start-lba -s --timeout --zsa -z"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
@@ -5763,7 +5763,7 @@ plugin_zns_opts () {
 			;;
 
 		"zrwa-flush-zone")
-			opts+=" --dry-run --lba= -l --namespace-id= -n --no-ioctl-probing --no-retries --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			opts+=" --dry-run --lba= -l --namespace-id= -n --no-ioctl-probing --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --lba -l --namespace-id -n --output-format -o --output-format-version --set-options --timeout"
 
 			_nvme_opt_vals "--namespace-id -n" "all -1" \
