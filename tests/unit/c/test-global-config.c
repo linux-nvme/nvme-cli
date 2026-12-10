@@ -64,7 +64,6 @@ static bool test_valid_keys(void)
 		"output-format = json\n"
 		"timeout = 12345\n"
 		"dry-run = yes\n"
-		"no-retries = on\n"
 		"no-ioctl-probing = 1\n"
 		"output-format-version = 1\n"
 		"set-options = foo=bar\n");
@@ -79,8 +78,7 @@ static bool test_valid_keys(void)
 	if (nvme_args.verbose != 2 || !nvme_args.quiet ||
 	    strcmp(nvme_args.output_format, "json") ||
 	    nvme_args.timeout != 12345 || !nvme_args.dry_run ||
-	    !nvme_args.no_retries || !nvme_args.no_ioctl_probing ||
-	    nvme_args.output_format_ver != 1 ||
+	    !nvme_args.no_ioctl_probing || nvme_args.output_format_ver != 1 ||
 	    strcmp(nvme_args.set_options, "foo=bar")) {
 		printf(" - values applied to nvme_args [FAIL]\n");
 		pass = false;

@@ -21,7 +21,6 @@ struct nvme_args {
 	bool quiet;
 	uint32_t timeout;
 	bool dry_run;
-	bool no_retries;
 	uint32_t retry_count;
 	bool no_ioctl_probing;
 	unsigned int output_format_ver;

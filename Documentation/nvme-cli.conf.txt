@@ -41,7 +41,7 @@ KEYS
 Every key here is the same name as its 'nvme' long option (hyphenated);
 see GLOBAL OPTIONS in linknvme:nvme[1] for what each one means.
 
-	verbose, quiet, output-format, timeout, dry-run, no-retries,
+	verbose, quiet, output-format, timeout, dry-run,
 	no-ioctl-probing, output-format-version, set-options
 
 'verbose' takes the desired verbosity level directly (e.g. 'verbose = 2'
