@@ -309,6 +309,17 @@ static const struct request_data reason_identifier[] = {
 	{ "VU Reason Extension", 32 }
 };
 
+/* OCP 2.8 shortens the Error ID to bytes 7:0 (TELRI-1, TELRI-7) */
+static const struct request_data reason_identifier_v2_8[] = {
+	{ "Error ID", 8 },
+	{ "Reserved", 56 },
+	{ "File ID", 8 },
+	{ "Line Number", 2 },
+	{ "Valid Flags", 1 },
+	{ "Reserved", 21 },
+	{ "VU Reason Extension", 32 }
+};
+
 static const struct request_data ocp_header_in_da1[] = {
 	{ "Major Version", 2 },
 	{ "Minor Version", 2 },
@@ -2343,6 +2354,27 @@ static void check_lm_debug_header(const struct ocp_telemetry_logs *logs,
 			"Selected are not FFh.\n");
 }
 
+/* The DA1 header Major Version selects the Reason Identifier layout */
+static void parse_reason_identifier(const struct ocp_telemetry_logs *logs,
+				    struct nvme_ocp_telemetry_offsets *poffsets,
+				    struct json_object *obj, FILE *fp)
+{
+	__u8 *rid = logs->telemetry +
+		offsetof(struct nvme_ocp_telemetry_host_initiated_header,
+			 reason_id);
+
+	if (telemetry_da1_header_present(poffsets) &&
+	    telemetry_da1_major_version(logs, poffsets) >=
+	    OCP_TELEMETRY_DA1_V2_8)
+		generic_structure_parser(rid, reason_identifier_v2_8,
+					 ARRAY_SIZE(reason_identifier_v2_8),
+					 obj, 0, fp);
+	else
+		generic_structure_parser(rid, reason_identifier,
+					 ARRAY_SIZE(reason_identifier),
+					 obj, 0, fp);
+}
+
 int print_ocp_telemetry_normal(const struct ocp_telemetry_logs *logs,
 			       struct ocp_telemetry_parse_options *options)
 {
@@ -2365,18 +2397,6 @@ int print_ocp_telemetry_normal(const struct ocp_telemetry_logs *logs,
 		}
 	}
 
-	print_section_title(fp, STR_LOG_PAGE_HEADER);
-	parse_log_page_header(logs, NULL, fp);
-	print_section_title(fp, STR_REASON_IDENTIFIER);
-	__u8 *preason_identifier_offset = logs->telemetry +
-		offsetof(struct nvme_ocp_telemetry_host_initiated_header,
-			 reason_id);
-
-	generic_structure_parser(preason_identifier_offset, reason_identifier,
-		ARRAY_SIZE(reason_identifier), NULL, 0, fp);
-
-	print_section_title(fp, STR_TELEMETRY_HOST_DATA_BLOCK_1);
-
 	//Set DA to 1 and get offsets
 	struct nvme_ocp_telemetry_offsets offsets = { 0 };
 
@@ -2387,6 +2407,14 @@ int print_ocp_telemetry_normal(const struct ocp_telemetry_logs *logs,
 
 	get_telemetry_das_offset_and_size(ptelemetry_common_header, logs->telemetry_size,
 					  &offsets);
+
+	print_section_title(fp, STR_LOG_PAGE_HEADER);
+	parse_log_page_header(logs, NULL, fp);
+	print_section_title(fp, STR_REASON_IDENTIFIER);
+	parse_reason_identifier(logs, &offsets, NULL, fp);
+
+	print_section_title(fp, STR_TELEMETRY_HOST_DATA_BLOCK_1);
+
 	if (ptelemetry_common_header->log_id == OCP_LID_LMLOG_DEBUG)
 		check_lm_debug_header(logs, &offsets);
 
@@ -2456,16 +2484,6 @@ int print_ocp_telemetry_json(const struct ocp_telemetry_logs *logs,
 	parse_log_page_header(logs, pheader, NULL);
 	json_object_add_value_object(root, STR_LOG_PAGE_HEADER, pheader);
 
-	//"Reason Identifier"
-	preason_identifier = json_create_object();
-
-	__u8 *preason_identifier_offset = logs->telemetry +
-		offsetof(struct nvme_ocp_telemetry_host_initiated_header, reason_id);
-
-	generic_structure_parser(preason_identifier_offset, reason_identifier,
-			     ARRAY_SIZE(reason_identifier), preason_identifier, 0, NULL);
-	json_object_add_value_object(pheader, STR_REASON_IDENTIFIER, preason_identifier);
-
 	struct nvme_ocp_telemetry_offsets offsets = { 0 };
 
 	//Set DA to 1 and get offsets
@@ -2475,6 +2493,13 @@ int print_ocp_telemetry_json(const struct ocp_telemetry_logs *logs,
 
 	get_telemetry_das_offset_and_size(ptelemetry_common_header, logs->telemetry_size,
 					  &offsets);
+
+	//"Reason Identifier"
+	preason_identifier = json_create_object();
+	parse_reason_identifier(logs, &offsets, preason_identifier, NULL);
+	json_object_add_value_object(pheader, STR_REASON_IDENTIFIER,
+				     preason_identifier);
+
 	if (ptelemetry_common_header->log_id == OCP_LID_LMLOG_DEBUG)
 		check_lm_debug_header(logs, &offsets);
 
