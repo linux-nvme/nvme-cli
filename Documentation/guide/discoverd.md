@@ -104,7 +104,7 @@ commented `nvme-discoverd.conf.sample` instead. Copy it to
 
 ```ini
 [Global]
-nbft = true
+pre-os = true
 debug-level = info
 
 [Discovery]
@@ -113,6 +113,9 @@ fc-kickstart-interval-minutes = 0
 dc-giveup-timeout = 72hours
 zeroconf = false
 ```
+
+Before 3.3, the key `pre-os` is called `nbft`. nvme-discoverd still accepts
+`nbft` as its old name.
 
 In 3.0 and 3.1, `epcsd-poll-interval-minutes`, `fc-kickstart-interval-minutes`
 and `dc-giveup-timeout` are in `[Global]`. Since 3.2, nvme-discoverd ignores

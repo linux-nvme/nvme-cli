@@ -12,7 +12,7 @@ nvme-cli 3.0, two mechanisms help them share a host:
 | Prevents | an accidental disconnect | an accidental connect |
 | Location | `/run/nvme/registry/` (lost at reboot) | `/etc/nvme/exclusions.conf` (persistent) |
 | Written by | libnvme, when it connects a controller | the administrator |
-| Used by | `nvme disconnect-all` | every orchestrator, before it connects |
+| Used by | `nvme disconnect` and `disconnect-all` | every orchestrator, before it connects |
 
 Both are cooperative. They are not access control. Every orchestrator runs as
 root and could ignore them. They only let well-behaved tools avoid mistakes.
@@ -26,23 +26,25 @@ never affected.
 
 `nvme disconnect-all` acts on the whole host. Without the registry, it also
 disconnects a boot volume from NBFT, or a controller that a daemon manages.
+`nvme disconnect` with an NQN or an address can match such a controller
+too.
 See [issue #2913](https://github.com/linux-nvme/nvme-cli/issues/2913).
 
 ### How it works
 
 libnvme records the owner of a controller when it connects it. The owner is a
-name, for example `nbft`, `discoverd` or `stas`. The registry has one
+name, for example `pre-os`, `discoverd` or `stas`. The registry has one
 directory for each owned controller:
 
 ```
 /run/nvme/registry/
     nvme0/
         owner      # the owner name, for example "lab"
-        seqnum     # internal, used for the cleanup
 ```
 
-A controller without an entry has no owner. A udev rule removes the entry when
-the kernel removes the controller.
+A controller without an entry has no owner. The entry of a removed controller
+stays until a connect that gets the same controller name replaces it. libnvme
+ignores the entry of a controller that is not in sysfs.
 
 ### Set the owner
 
@@ -55,7 +57,10 @@ nvme connect --transport=tcp --traddr=192.168.30.30 \
 
 - Without `--owner`, a new controller has no owner. An existing controller
   keeps its owner.
-- `nvme connect-all --nbft` sets the owner `nbft`. `--owner` overrides it.
+- `nvme connect-all --nbft` sets the owner `pre-os`. `--owner` overrides it.
+- `pre-os` is the owner of the connections of the firmware and the initrd.
+  nvme-cli 3.0 to 3.2 call it `nbft`. `--owner nbft` records `pre-os`, and an
+  `nbft` entry matches `pre-os`.
 - `--owner=` (empty) removes the owner.
 
 ### Show the registry
@@ -64,7 +69,6 @@ nvme connect --transport=tcp --traddr=192.168.30.30 \
 # nvme registry list
 nvme0
   owner        lab
-  seqnum       4093
 ```
 
 `nvme list -v` shows the owner in the `Orchestrator` column. `-` means no
@@ -80,7 +84,7 @@ nvme1            -            2      35efdb862d80bcb0fa47 Linux    ...
 `nvme registry update` and `nvme registry delete` change an entry. They ask
 for a confirmation before they change or remove an owner.
 
-### disconnect-all
+### disconnect and disconnect-all
 
 | Command | Disconnects |
 |---|---|
@@ -91,8 +95,11 @@ for a confirmation before they change or remove an owner.
 `--owner` and `--force` ask for `yes` on a terminal. In a script, they do not
 ask.
 
-`nvme disconnect --device=nvme0` and `nvme disconnect --nqn=...` always
-disconnect. They name the controller, so the intent is clear.
+Since nvme-cli 3.3, `nvme disconnect` follows the same rules, with
+`--device`, `--nqn` and an address. A controller with an owner is
+disconnected only with `--owner` of its owner, or with `--force`. A controller
+without an owner is disconnected without these options. In nvme-cli 3.0 to
+3.2, `nvme disconnect` ignored the owner.
 
 In nvme-cli 2.x, `nvme disconnect-all` disconnected all fabrics controllers.
 Use `--force` to get this behavior.

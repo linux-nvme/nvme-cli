@@ -18,7 +18,7 @@ DESCRIPTION
 Disconnects and removes NVMe over Fabrics controllers.  The default
 behavior is ownership-aware: only controllers with no entry in the
 ownership registry are disconnected.  Controllers registered to an
-orchestrator (e.g. nvme-stas, nbft) are left untouched.
+orchestrator (e.g. nvme-stas, pre-os) are left untouched.
 
 Use --owner to target a specific orchestrator's controllers, or --force
 to disconnect all controllers regardless of ownership.  --force and

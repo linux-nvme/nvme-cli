@@ -13,7 +13,7 @@ SYNOPSIS
 DESCRIPTION
 -----------
 List all live entries in the NVMe-oF controller ownership registry.  The
-registry records which orchestrator (e.g. nvme-stas, nbft) owns each
+registry records which orchestrator (e.g. nvme-stas, pre-os) owns each
 connected NVMe-oF controller.  It is stored under /run/nvme/registry/ as
 one directory per live controller containing one plain-text file per
 attribute (e.g. /run/nvme/registry/nvme3/owner).
@@ -37,7 +37,7 @@ EXAMPLES
 nvme1
   owner        stas
 nvme3
-  owner        nbft
+  owner        pre-os
 ------------
 
 SEE ALSO
