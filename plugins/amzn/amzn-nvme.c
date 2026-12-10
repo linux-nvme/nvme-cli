@@ -14,10 +14,12 @@
 #include "cleanup.h"
 #include "global-ctx.h"
 #include "nvme-print.h"
+#include "args.h"
 #include "plugin.h"
 #include "plugins/cmds-id/id.h"
 
 #define AMZN_NVME_STATS_LOGPAGE_ID 0xD0
+#define AMZN_NVME_MAZ_HEALTH_STATUS_LOGPAGE_ID 0xD1
 #define AMZN_NVME_STATS_DETAIL_IO_VERSION 1
 #define AMZN_NVME_EBS_STATS_MAGIC 0x3C23B510
 #define AMZN_NVME_LOCAL_STORAGE_STATS_MAGIC 0xEC2C0D7E
@@ -77,7 +79,10 @@ struct amzn_latency_log_page_base {
 	__u64 ec2_instance_performance_exceeded_iops;
 	__u64 ec2_instance_performance_exceeded_tp;
 	__u64 volume_queue_length;
-	__u8 reserved1[416];
+	__u8 volume_attachment_health_check;
+	__u8 reserved1a[31];
+	__u64 trim_ops;
+	__u8 reserved1b[376];
 
 	struct amzn_latency_histogram read_io_latency_histogram;
 	struct amzn_latency_histogram write_io_latency_histogram;
@@ -94,6 +99,12 @@ struct amzn_latency_detail_io_histogram {
 struct amzn_latency_log_page {
 	struct amzn_latency_log_page_base base;
 	struct amzn_latency_detail_io_histogram detail_io;
+} __packed;
+
+struct amzn_maz_health_status {
+	__u32 magic;
+	__u32 version;
+	__u8 status_bits;
 } __packed;
 
 static bool is_local_storage(struct amzn_latency_log_page *log_page)
@@ -170,7 +181,7 @@ static void amzn_print_latency_histogram(struct amzn_latency_histogram *hist)
 	for (int b = 0; b < hist->num_bins && b < 64; b++) {
 		struct amzn_latency_histogram_bin *bin = &hist->bins[b];
 
-		printf("[%-8"PRIu64" - %-8"PRIu64"] => %-8u\n",
+		printf("[%-8" PRIu64 " - %-8" PRIu64 "] => %-8u\n",
 		       (uint64_t)bin->lower, (uint64_t)bin->upper, bin->count);
 	}
 
@@ -182,32 +193,40 @@ static void amzn_print_io_stats(struct amzn_latency_log_page *log_page)
 	struct amzn_latency_log_page_base *base = &log_page->base;
 
 	printf("Total Ops:\n");
-	printf("  Read: %"PRIu64"\n", (uint64_t)base->total_read_ops);
-	printf("  Write: %"PRIu64"\n", (uint64_t)base->total_write_ops);
+	printf("  Read: %" PRIu64 "\n", (uint64_t)base->total_read_ops);
+	printf("  Write: %" PRIu64 "\n", (uint64_t)base->total_write_ops);
 	printf("Total Bytes:\n");
-	printf("  Read: %"PRIu64"\n", (uint64_t)base->total_read_bytes);
-	printf("  Write: %"PRIu64"\n", (uint64_t)base->total_write_bytes);
+	printf("  Read: %" PRIu64 "\n", (uint64_t)base->total_read_bytes);
+	printf("  Write: %" PRIu64 "\n", (uint64_t)base->total_write_bytes);
 	printf("Total Time (us):\n");
-	printf("  Read: %"PRIu64"\n", (uint64_t)base->total_read_time);
-	printf("  Write: %"PRIu64"\n\n", (uint64_t)base->total_write_time);
+	printf("  Read: %" PRIu64 "\n", (uint64_t)base->total_read_time);
+	printf("  Write: %" PRIu64 "\n\n", (uint64_t)base->total_write_time);
 
 	if (!is_local_storage(log_page)) {
 		printf("EBS Volume Performance Exceeded (us):\n");
-		printf("  IOPS: %"PRIu64"\n", (uint64_t)base->ebs_volume_performance_exceeded_iops);
-		printf("  Throughput: %"PRIu64"\n\n",
+		printf("  IOPS: %" PRIu64 "\n", (uint64_t)base->ebs_volume_performance_exceeded_iops);
+		printf("  Throughput: %" PRIu64 "\n\n",
 				(uint64_t)base->ebs_volume_performance_exceeded_tp);
 	}
 
 	printf("%s Performance Exceeded (us):\n",
 	       is_local_storage(log_page) ?
 	       "EC2 Instance Local Storage" : "EC2 Instance EBS");
-	printf("  IOPS: %"PRIu64"\n",
+	printf("  IOPS: %" PRIu64 "\n",
 			(uint64_t)base->ec2_instance_performance_exceeded_iops);
-	printf("  Throughput: %"PRIu64"\n\n",
+	printf("  Throughput: %" PRIu64 "\n\n",
 			(uint64_t)base->ec2_instance_performance_exceeded_tp);
 
-	printf("Queue Length (point in time): %"PRIu64"\n\n",
+	printf("Queue Length (point in time): %" PRIu64 "\n\n",
 	       (uint64_t)base->volume_queue_length);
+
+	if (!is_local_storage(log_page))
+		printf("Volume Attachment Health Check: %s\n\n",
+		       (base->volume_attachment_health_check & 0x1) ?
+		       "unhealthy" : "healthy");
+
+	printf("Trim Operations: %" PRIu64 "\n\n",
+	       (uint64_t)base->trim_ops);
 }
 
 static void amzn_print_detail_io(struct amzn_latency_log_page *log)
@@ -259,7 +278,7 @@ static void amzn_print_detail_io(struct amzn_latency_log_page *log)
 					log->detail_io.io_hist_array[i].write_io_histogram_counts.counts[b];
 
 
-				printf("[%-8"PRIu64" - %-8"PRIu64"] => %-8"PRIu64"\n",
+				printf("[%-8" PRIu64 " - %-8" PRIu64 "] => %-8" PRIu64 "\n",
 				       (uint64_t)lower_bound, (uint64_t)upper_bound,
 				       hist_count);
 			}
@@ -280,6 +299,36 @@ static void amzn_print_normal_stats(struct amzn_latency_log_page *log, bool deta
 
 	if (log->base.version == AMZN_NVME_STATS_DETAIL_IO_VERSION && detail)
 		amzn_print_detail_io(log);
+}
+
+static const char *amzn_maz_failover_readiness_str(__u8 val)
+{
+	switch (val) {
+	case 0:	return "READY";
+	case 1:	return "NOT_READY";
+	default: return "UNKNOWN";
+	}
+}
+
+static const char *amzn_maz_replication_state_str(__u8 val)
+{
+	switch (val) {
+	case 0:	return "IN_SYNC";
+	case 1:	return "CATCHING_UP";
+	case 2:	return "OUT_OF_SYNC";
+	default: return "UNKNOWN";
+	}
+}
+
+static void amzn_print_normal_maz_health(struct amzn_maz_health_status *health)
+{
+	__u8 failover = health->status_bits & 0x1;
+	__u8 replication = (health->status_bits >> 1) & 0x3;
+
+	printf("VolumeFailoverReadiness: %s\n",
+	       amzn_maz_failover_readiness_str(failover));
+	printf("VolumeDataReplicationState: %s\n",
+	       amzn_maz_replication_state_str(replication));
 }
 
 #ifdef CONFIG_JSONC
@@ -324,6 +373,13 @@ static void amzn_json_add_io_stats(struct json_object *root,
 	obj_add_uint64(root, "ec2_instance_performance_exceeded_tp",
 			   base->ec2_instance_performance_exceeded_tp);
 	obj_add_uint64(root, "volume_queue_length", base->volume_queue_length);
+
+	if (!is_local_storage(log))
+		obj_add_uint64(root, "trim_ops", base->trim_ops);
+	if (!is_local_storage(log))
+		json_object_add_value_string(root, "volume_attachment_health_check",
+					     (base->volume_attachment_health_check & 0x1) ?
+					     "unhealthy" : "healthy");
 
 }
 
@@ -457,8 +513,26 @@ static void amzn_print_json_stats(struct amzn_latency_log_page *log, bool detail
 	json_free_object(root);
 }
 
+static void amzn_print_json_maz_health(struct amzn_maz_health_status *health)
+{
+	struct json_object *root = json_create_object();
+	__u8 failover = health->status_bits & 0x1;
+	__u8 replication = (health->status_bits >> 1) & 0x3;
+
+	json_object_add_value_string(root, "volume_failover_readiness",
+				     amzn_maz_failover_readiness_str(failover));
+	json_object_add_value_string(root, "volume_data_replication_state",
+				     amzn_maz_replication_state_str(replication));
+
+	json_print_object(root, NULL);
+	printf("\n");
+
+	json_free_object(root);
+}
+
 #else /* CONFIG_JSONC */
 #define amzn_print_json_stats(log, detail)
+#define amzn_print_json_maz_health(health)
 #endif /* CONFIG_JSONC */
 
 static void amzn_print_stats(struct amzn_latency_log_page *log,
@@ -468,6 +542,15 @@ static void amzn_print_stats(struct amzn_latency_log_page *log,
 		amzn_print_json_stats(log, detail);
 	else
 		amzn_print_normal_stats(log, detail);
+}
+
+static void amzn_print_maz_health(struct amzn_maz_health_status *health,
+				   nvme_print_flags_t flags)
+{
+	if (flags & JSON)
+		amzn_print_json_maz_health(health);
+	else
+		amzn_print_normal_maz_health(health);
 }
 
 /* the log page counts come from the device; cap to the buffer sizes */
@@ -535,6 +618,12 @@ static void amzn_compute_stats_diff(struct amzn_latency_log_page *diff,
 
 	/* queue length is point-in-time, not cumulative */
 	d->volume_queue_length = c->volume_queue_length;
+
+	/* health check is point-in-time, not cumulative */
+	d->volume_attachment_health_check = c->volume_attachment_health_check;
+
+	/* trim_ops is cumulative */
+	d->trim_ops = c->trim_ops - p->trim_ops;
 
 	amzn_compute_histogram_diff(&d->read_io_latency_histogram,
 				    &c->read_io_latency_histogram,
@@ -698,6 +787,46 @@ done:
 	return rc;
 }
 
+static int get_multi_az_health(int argc, char **argv, struct command *acmd,
+			       struct plugin *plugin)
+{
+	const char *desc = "Display multi-AZ volume health stats such as "
+		"volume failover readiness and data replication state";
+	__cleanup_nvme_transport_handle struct libnvme_transport_handle *hdl = NULL;
+	__cleanup_nvme_global_ctx struct libnvme_global_ctx *ctx = NULL;
+	struct amzn_maz_health_status health = { 0 };
+	nvme_print_flags_t flags = 0;
+	struct libnvme_passthru_cmd cmd;
+	int rc;
+
+	OPT_ARGS(opts) = {
+		OPT_END()
+	};
+
+	rc = parse_and_open(&ctx, &hdl, argc, argv, desc, opts);
+	if (rc)
+		return rc;
+
+	nvme_init_get_log(&cmd, 1, AMZN_NVME_MAZ_HEALTH_STATUS_LOGPAGE_ID,
+			  NVME_CSI_NVM, &health, sizeof(health));
+	rc = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
+	if (rc != 0) {
+		nvme_show_error("[ERROR] %s: Failed to get log page, rc = %d",
+				__func__, rc);
+		return rc;
+	}
+
+	rc = validate_output_format(nvme_args.output_format, &flags);
+	if (rc < 0) {
+		nvme_show_error("Invalid output format");
+		return rc;
+	}
+
+	amzn_print_maz_health(&health, flags);
+
+	return 0;
+}
+
 static struct command id_ctrl_cmd = {
 	.name = "id-ctrl",
 	.help = "Send NVMe Identify Controller",
@@ -710,9 +839,16 @@ static struct command get_stats_cmd = {
 	.fn = get_stats,
 };
 
+static struct command get_multi_az_health_cmd = {
+	.name = "multi-az-volume-health-stats",
+	.help = "Get multi-AZ volume health stats",
+	.fn = get_multi_az_health,
+};
+
 static struct command *commands[] = {
 	&id_ctrl_cmd,
 	&get_stats_cmd,
+	&get_multi_az_health_cmd,
 	NULL,
 };
 
