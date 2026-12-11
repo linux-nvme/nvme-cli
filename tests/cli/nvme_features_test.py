@@ -277,6 +277,36 @@ class FeatPluginSetTest(FeaturesTestBase):
                       result.stderr)
         self.assertEqual(self.set_features(), [])
 
+    def test_perf_characteristics_vendor_specific_no_paid(self):
+        """Without --paid the identifier is zero"""
+        cmd = self.set_feature('feat', 'perf-characteristics', self.ctrl,
+                               '--attri=0xc1', '--rvspa')
+        self.assertFields(cmd, FID_PERF_CHARACTERISTICS,
+                          cdw11=0xc1 | 1 << 8)
+        self.assertEqual(cmd.data, bytearray(PERF_ATTR_SIZE))
+
+    def test_perf_characteristics_vendor_specific_bad_paid(self):
+        """A --paid which is not a UUID is refused, nothing is sent"""
+        for paid in ('zzz', '00112233-4455-6677-8899-aabbccdde'):
+            with self.subTest(paid=paid):
+                result = self.nvme('feat', 'perf-characteristics', self.ctrl,
+                                   '--attri=0xc1', f'--paid={paid}')
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f'--paid {paid} is not a UUID', result.stderr)
+                self.assertEqual(self.set_features(), [])
+
+    def test_perf_characteristics_vendor_specific_no_data_file(self):
+        """Without --vs-data the vendor specific data is empty, as with
+        an empty one, whatever --attrl says."""
+        paid = '00112233-4455-6677-8899-aabbccddeeff'
+        cmd = self.set_feature('feat', 'perf-characteristics', self.ctrl,
+                               '--attri=0xc1', f'--paid={paid}',
+                               '--attrl=4')
+        expected = bytearray(PERF_ATTR_SIZE)
+        expected[0:16] = bytes.fromhex(paid.replace('-', ''))
+        struct.pack_into('<H', expected, 30, 4)
+        self.assertEqual(cmd.data, expected)
+
 
 class FeatPluginGetTest(FeaturesTestBase):
     """Without the options of the fields, the feat commands get the

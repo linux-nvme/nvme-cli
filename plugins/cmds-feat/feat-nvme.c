@@ -313,9 +313,13 @@ static int perfc_set(struct libnvme_transport_handle *hdl, __u8 fid, __u32 cdw11
 					cfg->attrl, sizeof(data.vs_perf->vs));
 			return -EINVAL;
 		}
-		libnvme_uuid_from_string(cfg->paid, data.vs_perf->paid);
+		if (cfg->paid &&
+		    libnvme_uuid_from_string(cfg->paid, data.vs_perf->paid)) {
+			nvme_show_error("--paid %s is not a UUID", cfg->paid);
+			return -EINVAL;
+		}
 		data.vs_perf->attrl = cpu_to_le16(cfg->attrl);
-		if (cfg->attrl && strlen(cfg->vs_data)) {
+		if (cfg->attrl && cfg->vs_data && strlen(cfg->vs_data)) {
 			ffd = open(cfg->vs_data, O_RDONLY);
 			if (ffd < 0) {
 				nvme_show_error("Failed to open file %s: %s", cfg->vs_data,
