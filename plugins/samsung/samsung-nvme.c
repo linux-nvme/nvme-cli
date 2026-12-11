@@ -33,8 +33,6 @@
 #include "nvme-print.h"
 #include "plugin.h"
 
-#define SAMSUNG_PLUGIN_VERSION "3.0.15"
-
 #define SAMSUNG_GENERAL_FILE_WRITE_ERROR                    -1
 #define SAMSUNG_GENERAL_FILE_OPEN_ERROR                     -2
 #define SAMSUNG_GENERAL_INVALID_PARAMETER_ERROR             -3
@@ -1577,7 +1575,7 @@ static struct command *commands[] = {
 static struct plugin plugin = {
 	.name = NVME_PLUGIN_NAME,
 	.desc = "Samsung vendor specific extensions",
-	.version = SAMSUNG_PLUGIN_VERSION,
+	.version = NVME_VERSION,
 };
 
 NVME_PLUGIN_INIT(register_plugin)
