@@ -107,6 +107,8 @@ class SamsungController(MockController):
         self.vendor_units = _VENDOR_DUMP_UNITS
         self.vendor_data_errno = 0
         self.telemetry_sc_status = 0
+        # The byte data areas are filled with; None fills with the log ID.
+        self.telemetry_fill = None
         self.identify[CNS_CTRL] = lambda cmd: pack_id_ctrl(
             self.vid, self.serial, self.da4s)
         # ETDAS lives in the device across commands: set_etdas() only
@@ -138,7 +140,10 @@ class SamsungController(MockController):
             return self.telemetry_sc_status
         if cmd.data_len == _TELEMETRY_HEADER_SIZE and cmd.lpo == 0:
             return pack_telemetry_header(self.last_blocks)
-        return bytes([cmd.lid]) * cmd.data_len
+        fill = self.telemetry_fill
+        if fill is None:
+            fill = cmd.lid
+        return bytes([fill]) * cmd.data_len
 
     def dump(self, cmd):
         if not self.vendor_supported:
@@ -288,6 +293,26 @@ class SamsungCLITest(MockTestCase):
                 names = self.files(dump_type)
                 self.assertFalse(any('+' in f for f in names),
                                  f'merged a lone area: {names}')
+
+    def test_merge_leaves_out_areas_of_an_earlier_run(self):
+        """The second run saves areas 1 and 2 only. Area 3 of the first
+        run is still on disk and must not be merged into its dump."""
+        d = os.path.join(self.out_dir, 'dumps')
+        prefix = os.path.join(d, f'{SERIAL}_Telemetry_Controller_')
+        self.server.last_blocks = (2, 4, 6, 0)
+        self.server.telemetry_fill = 0xA1
+        self.assertOk(self.run_cmd('-t', 'ctlr', '-O', './dumps/'))
+        self.server.last_blocks = (2, 4, 0, 0)
+        self.server.telemetry_fill = 0xB2
+        self.assertOk(self.run_cmd('-t', 'ctlr', '-O', './dumps/'))
+        with open(prefix + 'header_only.bin', 'rb') as f:
+            expect = f.read() + bytes([0xB2]) * 4 * _BYTES_PER_BLOCK
+        with open(prefix + 'Area_1+2.bin', 'rb') as f:
+            self.assertEqual(f.read(), expect,
+                             'Area_1+2.bin is not the second dump')
+        with open(prefix + 'Area_1+2+3.bin', 'rb') as f:
+            self.assertNotIn(0xB2, f.read(),
+                             'merged area 3 of the first run')
 
     # ---------------------------------------------------------------- #
     # Progress, timing and --hide-progress / --verbose                  #
