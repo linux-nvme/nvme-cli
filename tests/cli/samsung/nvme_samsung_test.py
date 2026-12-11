@@ -158,8 +158,9 @@ class SamsungCLITest(MockTestCase):
         super().setUp()
         self.chdir_out_dir()
 
-    def run_cmd(self, *args):
-        return self.nvme('samsung', 'vs-internal-log', self.ctrl, *args)
+    def run_cmd(self, *args, **kwargs):
+        return self.nvme('samsung', 'vs-internal-log', self.ctrl, *args,
+                         **kwargs)
 
     def files(self, subdir=''):
         root = os.path.join(self.out_dir, subdir) if subdir else self.out_dir
@@ -262,6 +263,31 @@ class SamsungCLITest(MockTestCase):
                   + os.path.getsize(os.path.join(d, a2)))
         self.assertEqual(os.path.getsize(os.path.join(d, merged)), expect,
                          'merged size is not header + area 1 + area 2')
+
+    def test_lone_area_is_not_merged_onto_itself(self):
+        """A merge of one area would take the name of that area's file.
+        The area must survive and no merge must be written. The file size
+        limit stops a merge that reads back what it writes."""
+        cases = (('ctlr', 'Controller', 0x08, (2, 2, 0, 0), 1),
+                 ('host0', 'Host(0)', 0x07, (0, 2, 0, 0), 2))
+        for dump_type, name, lid, last_blocks, area in cases:
+            with self.subTest(dump_type=dump_type):
+                self.server.last_blocks = last_blocks
+                out = f'./{dump_type}/'
+                result = self.run_cmd('-t', dump_type, '-O', out,
+                                      file_size_limit=64)
+                self.assertOk(result)
+                self.assertIn(f'only data area {area} was retrieved',
+                              result.stdout)
+                area_file = f'{SERIAL}_Telemetry_{name}_Area_{area}.bin'
+                path = os.path.join(self.out_dir, dump_type, area_file)
+                with open(path, 'rb') as f:
+                    self.assertEqual(f.read(),
+                                     bytes([lid]) * 2 * _BYTES_PER_BLOCK,
+                                     f'data area {area} was overwritten')
+                names = self.files(dump_type)
+                self.assertFalse(any('+' in f for f in names),
+                                 f'merged a lone area: {names}')
 
     # ---------------------------------------------------------------- #
     # Progress, timing and --hide-progress / --verbose                  #
