@@ -1012,6 +1012,18 @@ static int merge_telemetry_log(const char *dump_save_dir, const char *sn,
 		goto free_names;
 	}
 
+	/*
+	 * A lone area would be merged under the name of its own file, which
+	 * the output truncates before the area is read. The header file of
+	 * that area already holds the header followed by the area.
+	 */
+	if (found_cnt == 1) {
+		printf("Nothing to merge: only data area %d was retrieved.\n",
+				found[0]);
+		err = 0;
+		goto free_names;
+	}
+
 	/* Name the merged dump after the areas it really holds. */
 	for (int i = 0; i < found_cnt; i++) {
 		__cleanup_free char *prev = area_list;
