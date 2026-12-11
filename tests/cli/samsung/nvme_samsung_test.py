@@ -107,6 +107,8 @@ class SamsungController(MockController):
         self.vendor_units = _VENDOR_DUMP_UNITS
         self.vendor_data_errno = 0
         self.telemetry_sc_status = 0
+        # The byte data areas are filled with; None fills with the log ID.
+        self.telemetry_fill = None
         self.identify[CNS_CTRL] = lambda cmd: pack_id_ctrl(
             self.vid, self.serial, self.da4s)
         # ETDAS lives in the device across commands: set_etdas() only
@@ -138,7 +140,10 @@ class SamsungController(MockController):
             return self.telemetry_sc_status
         if cmd.data_len == _TELEMETRY_HEADER_SIZE and cmd.lpo == 0:
             return pack_telemetry_header(self.last_blocks)
-        return bytes([cmd.lid]) * cmd.data_len
+        fill = self.telemetry_fill
+        if fill is None:
+            fill = cmd.lid
+        return bytes([fill]) * cmd.data_len
 
     def dump(self, cmd):
         if not self.vendor_supported:
@@ -158,8 +163,9 @@ class SamsungCLITest(MockTestCase):
         super().setUp()
         self.chdir_out_dir()
 
-    def run_cmd(self, *args):
-        return self.nvme('samsung', 'vs-internal-log', self.ctrl, *args)
+    def run_cmd(self, *args, **kwargs):
+        return self.nvme('samsung', 'vs-internal-log', self.ctrl, *args,
+                         **kwargs)
 
     def files(self, subdir=''):
         root = os.path.join(self.out_dir, subdir) if subdir else self.out_dir
@@ -262,6 +268,51 @@ class SamsungCLITest(MockTestCase):
                   + os.path.getsize(os.path.join(d, a2)))
         self.assertEqual(os.path.getsize(os.path.join(d, merged)), expect,
                          'merged size is not header + area 1 + area 2')
+
+    def test_lone_area_is_not_merged_onto_itself(self):
+        """A merge of one area would take the name of that area's file.
+        The area must survive and no merge must be written. The file size
+        limit stops a merge that reads back what it writes."""
+        cases = (('ctlr', 'Controller', 0x08, (2, 2, 0, 0), 1),
+                 ('host0', 'Host(0)', 0x07, (0, 2, 0, 0), 2))
+        for dump_type, name, lid, last_blocks, area in cases:
+            with self.subTest(dump_type=dump_type):
+                self.server.last_blocks = last_blocks
+                out = f'./{dump_type}/'
+                result = self.run_cmd('-t', dump_type, '-O', out,
+                                      file_size_limit=64)
+                self.assertOk(result)
+                self.assertIn(f'only data area {area} was retrieved',
+                              result.stdout)
+                area_file = f'{SERIAL}_Telemetry_{name}_Area_{area}.bin'
+                path = os.path.join(self.out_dir, dump_type, area_file)
+                with open(path, 'rb') as f:
+                    self.assertEqual(f.read(),
+                                     bytes([lid]) * 2 * _BYTES_PER_BLOCK,
+                                     f'data area {area} was overwritten')
+                names = self.files(dump_type)
+                self.assertFalse(any('+' in f for f in names),
+                                 f'merged a lone area: {names}')
+
+    def test_merge_leaves_out_areas_of_an_earlier_run(self):
+        """The second run saves areas 1 and 2 only. Area 3 of the first
+        run is still on disk and must not be merged into its dump."""
+        d = os.path.join(self.out_dir, 'dumps')
+        prefix = os.path.join(d, f'{SERIAL}_Telemetry_Controller_')
+        self.server.last_blocks = (2, 4, 6, 0)
+        self.server.telemetry_fill = 0xA1
+        self.assertOk(self.run_cmd('-t', 'ctlr', '-O', './dumps/'))
+        self.server.last_blocks = (2, 4, 0, 0)
+        self.server.telemetry_fill = 0xB2
+        self.assertOk(self.run_cmd('-t', 'ctlr', '-O', './dumps/'))
+        with open(prefix + 'header_only.bin', 'rb') as f:
+            expect = f.read() + bytes([0xB2]) * 4 * _BYTES_PER_BLOCK
+        with open(prefix + 'Area_1+2.bin', 'rb') as f:
+            self.assertEqual(f.read(), expect,
+                             'Area_1+2.bin is not the second dump')
+        with open(prefix + 'Area_1+2+3.bin', 'rb') as f:
+            self.assertNotIn(0xB2, f.read(),
+                             'merged area 3 of the first run')
 
     # ---------------------------------------------------------------- #
     # Progress, timing and --hide-progress / --verbose                  #

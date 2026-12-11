@@ -33,8 +33,6 @@
 #include "nvme-print.h"
 #include "plugin.h"
 
-#define SAMSUNG_PLUGIN_VERSION "3.0.15"
-
 #define SAMSUNG_GENERAL_FILE_WRITE_ERROR                    -1
 #define SAMSUNG_GENERAL_FILE_OPEN_ERROR                     -2
 #define SAMSUNG_GENERAL_INVALID_PARAMETER_ERROR             -3
@@ -708,10 +706,14 @@ static int open_write_close(char *file_name, __u8 *buffer, int size)
 	return err;
 }
 
+/*
+ * saved_areas, when not NULL, gets bit N set for each data area N whose
+ * dump was saved.
+ */
 static int get_telemetry_dump(struct libnvme_transport_handle *hdl,
 		struct nvme_id_ctrl *ctrl, char *file_name, char *sn,
 		enum DUMP_TYPE tele_type, int data_area, bool header_print,
-		int transfer_size)
+		int transfer_size, unsigned int *saved_areas)
 {
 	__u32 nsid = NVME_NSID_ALL;
 	int err = 0;
@@ -851,6 +853,8 @@ static int get_telemetry_dump(struct libnvme_transport_handle *hdl,
 		}
 		err = extract_telemetry_dump_data(area_name, file_name, sn, size[area],
 				transfer_size, hdl, nsid, tele_type, 0, offset[area], rae);
+		if (!err && !g_discard_dumps && saved_areas)
+			*saved_areas |= 1U << area;
 	}
 
 restore_etdas:
@@ -892,11 +896,6 @@ static void print_telemetry_info(enum DUMP_TYPE tele_type, int data_area,
 
 #define MERGE_MAX_AREA 4
 #define MERGE_COPY_CHUNK (64 * 1024)
-
-static bool file_is_readable(const char *path)
-{
-	return !access(path, R_OK);
-}
 
 /*
  * Append the whole of path to the already open descriptor out.
@@ -945,15 +944,19 @@ static int append_file(int out, const char *path)
  * file.
  *
  * get_telemetry_dump() writes no file for an area the controller reports as
- * empty, so the merge list is built from the areas that are actually on
- * disk and the output is named after those alone. Doing this in process
+ * empty, so the merge list is built from saved_areas, the areas this run
+ * saved, and the output is named after those alone. Doing this in process
  * rather than through "cat a b c > out" matters: the shell truncates -- and
  * so creates -- the output before cat runs, which left a 0-byte file when
  * no area had been retrieved, and otherwise a name promising areas the file
  * did not contain.
+ *
+ * The files on disk do not tell which areas this run saved: an area that
+ * is empty now leaves the file of an earlier run in place.
  */
 static int merge_telemetry_log(const char *dump_save_dir, const char *sn,
-		enum DUMP_TYPE tele_type, int total_area_num)
+		enum DUMP_TYPE tele_type, int total_area_num,
+		unsigned int saved_areas)
 {
 	char *area_file[MERGE_MAX_AREA + 1] = {0,};
 	__cleanup_free char *output_file = NULL;
@@ -989,14 +992,16 @@ static int merge_telemetry_log(const char *dump_save_dir, const char *sn,
 	}
 
 	for (int i = 1; i <= total_area_num; i++) {
+		if (!(saved_areas & (1U << i)))
+			continue;
+
 		if (asprintf(&area_file[i], "%s%s_Telemetry_%s_Area_%d.bin",
 				dump_save_dir, sn, dump_type, i) < 0) {
 			area_file[i] = NULL;
 			goto free_names;
 		}
 
-		if (file_is_readable(area_file[i]))
-			found[found_cnt++] = i;
+		found[found_cnt++] = i;
 	}
 
 	/*
@@ -1008,6 +1013,18 @@ static int merge_telemetry_log(const char *dump_save_dir, const char *sn,
 	 */
 	if (!found_cnt) {
 		printf("Nothing to merge: no data area was retrieved.\n");
+		err = 0;
+		goto free_names;
+	}
+
+	/*
+	 * A lone area would be merged under the name of its own file, which
+	 * the output truncates before the area is read. The header file of
+	 * that area already holds the header followed by the area.
+	 */
+	if (found_cnt == 1) {
+		printf("Nothing to merge: only data area %d was retrieved.\n",
+				found[0]);
 		err = 0;
 		goto free_names;
 	}
@@ -1067,7 +1084,8 @@ free_names:
  */
 static int try_get_telemetry(struct libnvme_transport_handle *hdl,
 		struct nvme_id_ctrl *ctrl, char *dump_save_dir, char *sn,
-		enum DUMP_TYPE tele_type, int data_area, bool header_print)
+		enum DUMP_TYPE tele_type, int data_area, bool header_print,
+		unsigned int *saved_areas)
 {
 	int err = 0;
 	int get_log_lid;
@@ -1082,7 +1100,7 @@ static int try_get_telemetry(struct libnvme_transport_handle *hdl,
 	print_telemetry_info(tele_type, data_area, get_log_lid, tele_xfer_size);
 
 	err = get_telemetry_dump(hdl, ctrl, dump_save_dir, sn, tele_type,
-			data_area, header_print, tele_xfer_size);
+			data_area, header_print, tele_xfer_size, saved_areas);
 	if (err != 0)
 		samsung_print_error(err);
 
@@ -1103,14 +1121,14 @@ static void try_get_telemetry_all(struct libnvme_transport_handle *hdl,
 	bool is_ctlr = tele_type == DUMP_TYPE_CTLR;
 	const int *merges = is_ctlr ? ctlr_merges : host_merges;
 	int nr_merges = is_ctlr ? 1 : 2;
+	unsigned int saved_areas = 0;
 
 	/*
-	 * Nothing to merge if the retrieval failed, and merging anyway would
-	 * be worse than nothing: the area files of an earlier run may still
-	 * be on disk, and joining those would present stale data as a
-	 * complete dump.
+	 * Nothing to merge if the retrieval failed: the areas it saved are
+	 * not a complete dump.
 	 */
-	if (try_get_telemetry(hdl, ctrl, dump_save_dir, sn, tele_type, 0, true))
+	if (try_get_telemetry(hdl, ctrl, dump_save_dir, sn, tele_type, 0, true,
+				&saved_areas))
 		return;
 
 	for (int i = 0; i < nr_merges; i++) {
@@ -1118,7 +1136,8 @@ static void try_get_telemetry_all(struct libnvme_transport_handle *hdl,
 
 		printf("\n-------------------------------------------------------------\n\n");
 
-		err = merge_telemetry_log(dump_save_dir, sn, tele_type, merges[i]);
+		err = merge_telemetry_log(dump_save_dir, sn, tele_type,
+				merges[i], saved_areas);
 		if (err != 0)
 			samsung_print_error(err);
 	}
@@ -1481,7 +1500,8 @@ static int vs_internal_log(int argc, char **argv, struct command *acmd,
 					DUMP_TYPE_HOST_0);
 		else
 			try_get_telemetry(hdl, &ctrl, dump_save_dir, sn,
-					DUMP_TYPE_HOST_0, tele_data_area, true);
+					DUMP_TYPE_HOST_0, tele_data_area, true,
+					NULL);
 	}
 
 	if (WANT_DUMP(DUMP_TYPE_HOST_1)) {
@@ -1490,7 +1510,8 @@ static int vs_internal_log(int argc, char **argv, struct command *acmd,
 					DUMP_TYPE_HOST_1);
 		else
 			try_get_telemetry(hdl, &ctrl, dump_save_dir, sn,
-					DUMP_TYPE_HOST_1, tele_data_area, true);
+					DUMP_TYPE_HOST_1, tele_data_area, true,
+					NULL);
 	}
 
 	if (WANT_DUMP(DUMP_TYPE_CTLR)) {
@@ -1499,7 +1520,8 @@ static int vs_internal_log(int argc, char **argv, struct command *acmd,
 					DUMP_TYPE_CTLR);
 		else
 			try_get_telemetry(hdl, &ctrl, dump_save_dir, sn,
-					DUMP_TYPE_CTLR, tele_data_area, true);
+					DUMP_TYPE_CTLR, tele_data_area, true,
+					NULL);
 	}
 
 	if (WANT_DUMP(DUMP_TYPE_VENDOR)) {
@@ -1553,7 +1575,7 @@ static struct command *commands[] = {
 static struct plugin plugin = {
 	.name = NVME_PLUGIN_NAME,
 	.desc = "Samsung vendor specific extensions",
-	.version = SAMSUNG_PLUGIN_VERSION,
+	.version = NVME_VERSION,
 };
 
 NVME_PLUGIN_INIT(register_plugin)
