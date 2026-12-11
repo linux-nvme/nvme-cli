@@ -3545,29 +3545,30 @@ struct micron_common_log_header  {
 };
 
 /* helper function to retrieve logs with specific offset and max chunk size */
-int nvme_get_log_lpo(struct libnvme_transport_handle *hdl, __u8 log_id, __u32 lpo, __u32 chunk,
-		     __u32 data_len, void *data)
+static int nvme_get_log_lpo(struct libnvme_transport_handle *hdl,
+			    __u8 log_id, __u32 lpo, __u32 chunk,
+			    __u32 data_len, void *data)
 {
-	__u32 offset = lpo, xfer_len = data_len;
 	struct libnvme_passthru_cmd cmd;
+	__u32 done = 0, xfer_len;
 	void *ptr = data;
 	int ret = 0;
 
-	/* divide data into multiple chunks */
-	do {
-		xfer_len = data_len - offset;
+	/* divide data into multiple chunks, each read at lpo + bytes done */
+	while (done < data_len) {
+		xfer_len = data_len - done;
 		if (xfer_len > chunk)
 			xfer_len = chunk;
 
 		nvme_init_get_log(&cmd, NVME_NSID_ALL, log_id, NVME_CSI_NVM,
 				  ptr, xfer_len);
-		nvme_init_get_log_lpo(&cmd, lpo);
+		nvme_init_get_log_lpo(&cmd, (__u64)lpo + done);
 		ret = libnvme_get_log(hdl, &cmd, false, xfer_len);
 		if (ret)
 			return ret;
-		offset += xfer_len;
+		done += xfer_len;
 		ptr += xfer_len;
-	} while (offset < data_len);
+	}
 	return ret;
 }
 
