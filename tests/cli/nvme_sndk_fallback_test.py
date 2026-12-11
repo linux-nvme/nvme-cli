@@ -15,8 +15,9 @@ import os
 
 from tests.cli.nvme_mock import MockTestCase, main
 
-# libnvme reports it with --verbose for each global context it creates
-_HOSTID_NOTICE = 'no stable host identifier'
+# libnvme emits one of these once per global context at debug verbosity when
+# test-base-dir has no hostid file, regardless of /etc/nvme/hostid.
+_HOSTID_MARKERS = ('no stable host identifier', 'host identifier taken from')
 _WDC_UNSUPPORTED = 'ERROR: WDC: unsupported device for this command'
 
 
@@ -29,11 +30,12 @@ class SndkFallbackTest(MockTestCase):
         self.write_sysfs_pci_ctrl(vid=0x1b96, did=0x0001)
 
     def _fallback(self, command, *options):
-        result = self.nvme('sndk', command, self.ctrl, *options, '--verbose')
+        result = self.nvme('sndk', command, self.ctrl, *options,
+                           '--verbose', '--verbose')
         self.assertIn(_WDC_UNSUPPORTED, result.stderr)
         # one global context: the command line was parsed once
-        self.assertEqual(result.stderr.count(_HOSTID_NOTICE), 1,
-                         result.stderr)
+        count = sum(result.stderr.count(m) for m in _HOSTID_MARKERS)
+        self.assertEqual(count, 1, result.stderr)
 
     def test_vs_internal_log(self):
         self._fallback('vs-internal-log', '--output-file',
