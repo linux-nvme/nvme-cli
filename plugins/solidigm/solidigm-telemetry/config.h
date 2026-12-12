@@ -10,9 +10,10 @@
 #define STR_HEX32_SIZE sizeof("0x00000000")
 #define UNKNOWN_ENUM_VALUE "UNKNOWN_ENUM_VALUE"
 
-bool sldm_config_get_struct_by_key_version(const struct json_object *config, char *key,
-					  int version_major, int version_minor,
-					  struct json_object **value);
+bool sldm_config_get_struct_by_key_version(const struct json_object *config,
+					   const char *key, int version_major,
+					   int version_minor,
+					   struct json_object **value);
 bool solidigm_config_get_struct_by_token_version(const struct json_object *obj,
 					  int key, int subkey,
 					  int subsubkey,

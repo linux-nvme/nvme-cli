@@ -85,9 +85,10 @@ static bool config_get_by_version(const struct json_object *obj,
 	return false;
 }
 
-bool sldm_config_get_struct_by_key_version(const struct json_object *config, char *key,
-					  int version_major, int version_minor,
-					  struct json_object **value)
+bool sldm_config_get_struct_by_key_version(const struct json_object *config,
+					   const char *key, int version_major,
+					   int version_minor,
+					   struct json_object **value)
 {
 	struct json_object *token = NULL;
 
