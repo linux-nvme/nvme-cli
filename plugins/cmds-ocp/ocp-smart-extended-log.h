@@ -10,6 +10,7 @@
 #include "plugin.h"
 
 #include <nvme/types.h>
+#include <shared/compiler-attributes-util.h>
 
 struct command;
 struct plugin;
@@ -84,7 +85,7 @@ struct plugin;
  * @log_page_version:				Log page version
  * @log_page_guid:				Log page GUID
  */
-struct ocp_smart_extended_log {
+struct __packed ocp_smart_extended_log {
 	__u8   physical_media_units_written[16];	/* [15:0] */
 	__u8   physical_media_units_read[16];		/* [31:16] */
 	__u8   bad_user_nand_blocks_raw[6];		/* [37:32] */
