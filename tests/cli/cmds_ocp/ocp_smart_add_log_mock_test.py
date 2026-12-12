@@ -24,7 +24,7 @@ between the two shows up as a failure here.
 
 Tests in this module verify:
   * Every field decodes to the expected value, at every log page version
-    0..7, in all three output modes -- and that fields above the
+    0..8, in all three output modes -- and that fields above the
     reported version are absent rather than printed as garbage.
   * The three printers agree with each other field by field.
   * The log page GUID is rendered correctly, and a page carrying a

@@ -25,6 +25,9 @@
 
 _Static_assert(sizeof(struct ocp_smart_extended_log) == 512,
 	"ocp_smart_extended_log is not 512 bytes");
+_Static_assert(offsetof(struct ocp_smart_extended_log,
+			pcie_uncorrectable_err_count) == 366,
+	"pcie_uncorrectable_err_count is not at byte 366");
 _Static_assert(offsetof(struct ocp_smart_extended_log, log_page_version) == 494,
 	"log_page_version is not at byte 494");
 
