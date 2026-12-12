@@ -302,6 +302,11 @@ static void json_smart_extended_log_v1(struct ocp_smart_extended_log *log)
 	case 0 ... 1:
 		break;
 	default:
+	case 7:
+		json_object_add_value_uint64(root,
+			"PCIe uncorrectable error count",
+			le64_to_cpu(log->pcie_uncorrectable_err_count));
+		fallthrough;
 	case 6:
 		json_object_add_value_uint(root, "Form factor",
 						log->form_factor);
@@ -471,6 +476,10 @@ static void json_smart_extended_log_v2(struct ocp_smart_extended_log *log)
 	case 0 ... 1:
 		break;
 	default:
+	case 7:
+		json_object_add_value_uint64(root, "pcie_uncorrectable_errors",
+			le64_to_cpu(log->pcie_uncorrectable_err_count));
+		fallthrough;
 	case 6:
 		json_object_add_value_uint(root, "form_factor",
 			log->form_factor);

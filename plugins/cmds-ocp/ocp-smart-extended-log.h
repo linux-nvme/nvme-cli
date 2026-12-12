@@ -81,7 +81,8 @@ struct plugin;
  * @dssd_firmware_build_label:			Dssd firmware build label
  * @die_in_use_bad_nand_block_raw:		Die in use badnandblock-Raw
  * @die_in_use_bad_nand_block_normalized:	Die in use badnandblock-Normal
- * @rsvd366:					Reserved
+ * @pcie_uncorrectable_err_count:		PCIe Uncorrectable Error Count
+ * @rsvd374:					Reserved
  * @log_page_version:				Log page version
  * @log_page_guid:				Log page GUID
  */
@@ -150,7 +151,8 @@ struct __packed ocp_smart_extended_log {
 	__u8   dssd_firmware_build_label[64];		/* [357:294] */
 	__u8   die_in_use_bad_nand_block_raw[6];	/* [363:358] */
 	__le16 die_in_use_bad_nand_block_normalized;	/* [365:364] */
-	__u8   rsvd366[128];				/* [493:366] */
+	__le64 pcie_uncorrectable_err_count;		/* [373:366] */
+	__u8   rsvd374[120];				/* [493:374] */
 	__le16 log_page_version;			/* [495:494] */
 	__u8   log_page_guid[16];			/* [511:496] */
 };

@@ -58,9 +58,9 @@ OCP_UUID = bytes((
 ))
 
 # Highest log page version the printers distinguish. Their switch
-# statements group `default:` with `case 6`, so anything above this is
-# rendered as version 6.
-MAX_LOG_PAGE_VERSION = 6
+# statements group `default:` with `case 7`, so anything above this is
+# rendered as version 7.
+MAX_LOG_PAGE_VERSION = 7
 
 
 class C0Field(NamedTuple):
@@ -322,6 +322,10 @@ FIELDS: Tuple[C0Field, ...] = (
             'Die in use badnandblock-Normal',
             'Die use badnandblock normal',
             'die_in_use_bad_nand_block_normalized'),
+    C0Field('pcie_uncorrectable_error_count', 366, 8, 'le64', 7,
+            'PCIe uncorrectable error count',
+            'PCIe uncorrectable error count',
+            'pcie_uncorrectable_errors'),
     C0Field('log_page_version', 494, 2, 'le16', 0,
             'Log page version',
             'Log page version',

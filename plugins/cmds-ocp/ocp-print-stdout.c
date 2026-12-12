@@ -178,6 +178,10 @@ static void stdout_smart_extended_log(struct ocp_smart_extended_log *log, unsign
 	case 0 ... 1:
 		break;
 	default:
+	case 7:
+		printf("  PCIe uncorrectable error count		%"PRIu64"\n",
+			le64_to_cpu(log->pcie_uncorrectable_err_count));
+		fallthrough;
 	case 6:
 		printf("  Form factor					%d\n",
 			log->form_factor);
