@@ -7,6 +7,7 @@
  */
 
 #include <errno.h>
+#include <stddef.h>
 #include <stdio.h>
 
 #include <libnvme.h>
@@ -21,6 +22,11 @@
 #include "plugin.h"
 
 /* C0 SCAO Log Page */
+
+_Static_assert(sizeof(struct ocp_smart_extended_log) == 512,
+	"ocp_smart_extended_log is not 512 bytes");
+_Static_assert(offsetof(struct ocp_smart_extended_log, log_page_version) == 494,
+	"log_page_version is not at byte 494");
 
 static const __u8 scao_guid[GUID_LEN] = {
 	0xC5, 0xAF, 0x10, 0x28,
