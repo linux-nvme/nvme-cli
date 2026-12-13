@@ -218,6 +218,7 @@ adoc_sources_man1 = [
     'nvme-nvme-mi-send',
     'nvme-ocp-clear-fw-activate-history',
     'nvme-ocp-clear-pcie-correctable-errors',
+    'nvme-ocp-clear-pcie-uncorrectable-errors',
     'nvme-ocp-device-capability-log',
     'nvme-ocp-eol-plp-failure-mode',
     'nvme-ocp-error-recovery-log',

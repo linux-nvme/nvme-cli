@@ -147,3 +147,12 @@ int ocp_clear_pcie_correctable_errors(int argc, char **argv,
 
 	return ocp_clear_feature(argc, argv, desc, OCP_FID_CPCIE);
 }
+
+int ocp_clear_pcie_uncorrectable_errors(int argc, char **argv,
+					struct command *command,
+					struct plugin *plugin)
+{
+	const char *desc = "OCP Clear PCIe Uncorrectable Error Counters";
+
+	return ocp_clear_feature(argc, argv, desc, OCP_FID_CUPCIE);
+}

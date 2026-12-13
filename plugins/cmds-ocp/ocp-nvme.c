@@ -31,7 +31,7 @@
 #include "plugins/cmds-feat/feat-print.h"
 #include "plugin.h"
 
-#define OCP_PLUGIN_VERSION   "3.3.1"
+#define OCP_PLUGIN_VERSION   "3.3.2"
 
 #include "ocp-clear-features.h"
 #include "ocp-fw-activation-history.h"
@@ -2470,6 +2470,13 @@ static int clear_pcie_correctable_error_counters(int argc, char **argv, struct c
 	return ocp_clear_pcie_correctable_errors(argc, argv, acmd, plugin);
 }
 
+static int clear_pcie_uncorrectable_error_counters(int argc, char **argv,
+						   struct command *acmd,
+						   struct plugin *plugin)
+{
+	return ocp_clear_pcie_uncorrectable_errors(argc, argv, acmd, plugin);
+}
+
 static int get_clear_pcie_correctable_error_counters(int argc, char **argv, struct command *acmd,
 						      struct plugin *plugin)
 {
@@ -3072,6 +3079,12 @@ static struct command clear_pcie_correctable_error_counters_cmd = {
 	.fn = clear_pcie_correctable_error_counters,
 };
 
+static struct command clear_pcie_uncorrectable_error_counters_cmd = {
+	.name = "clear-pcie-uncorrectable-errors",
+	.help = "Clear PCIe Uncorrectable Error Counters",
+	.fn = clear_pcie_uncorrectable_error_counters,
+};
+
 static struct command fw_activation_history_log_cmd = {
 	.name = "fw-activate-history",
 	.help = "Retrieve Firmware Activation History Log Page",
@@ -3219,6 +3232,7 @@ static struct command *commands[] = {
 	&clear_fw_update_history_cmd,
 	&eol_plp_failure_mode_cmd,
 	&clear_pcie_correctable_error_counters_cmd,
+	&clear_pcie_uncorrectable_error_counters_cmd,
 	&fw_activation_history_log_cmd,
 	&ocp_unsupported_requirements_log_cmd,
 	&ocp_error_recovery_log_cmd,
