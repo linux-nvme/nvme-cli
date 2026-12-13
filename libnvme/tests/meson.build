@@ -424,6 +424,13 @@ foreach hdr : [
     test('libnvme - header/' + hdr, exe, suite: 'check')
 endforeach
 
+layout_checks = executable(
+    'test-layout-checks',
+    ['layout-checks.c'],
+    dependencies: [libnvme_dep],
+)
+test('libnvme - layout-checks', layout_checks, suite: 'check')
+
 if want_sed
     foreach hdr : [
         'sed',
