@@ -205,6 +205,9 @@ linknvme:nvme-ocp-clear-fw-activate-history[1]::
 linknvme:nvme-ocp-clear-pcie-correctable-errors[1]::
 	Clear PCIe Correctable Error Counters
 
+linknvme:nvme-ocp-clear-pcie-uncorrectable-errors[1]::
+	Clear PCIe Uncorrectable Error Counters
+
 linknvme:nvme-ocp-device-capability-log[1]::
 	Retrieve Device Capabilities Log Page
 

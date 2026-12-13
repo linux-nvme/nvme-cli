@@ -309,6 +309,7 @@ enum ocp_dssd_feature_id {
 	OCP_FID_TEL_CFG, /* Telemetry Profile */
 	OCP_FID_DAEC, /* DSSD Asynchronous Event Configuration */
 	OCP_FID_IWTC, /* Idle Wake Up Time Configuration */
+	OCP_FID_CUPCIE = 0xcd, /* Clear PCIe Uncorrectable Error Counters */
 };
 
 /*

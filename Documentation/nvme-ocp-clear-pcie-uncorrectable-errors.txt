@@ -1,0 +1,49 @@
+nvme-ocp-clear-pcie-uncorrectable-errors(1)
+===========================================
+
+NAME
+----
+nvme-ocp-clear-pcie-uncorrectable-errors - Clear PCIe uncorrectable error counters
+
+SYNOPSIS
+--------
+[verse]
+'nvme' [<global-options>] 'ocp clear-pcie-uncorrectable-errors' <device>
+			[--no-uuid | -n]
+
+DESCRIPTION
+-----------
+For the NVMe device given, clear the PCIe uncorrectable error counters
+(OCP 2.8 Feature Identifier CDh). The SMART / Health Information Extended
+log page (C0h) reports their sum as the PCIe Uncorrectable Error Count.
+
+The <device> parameter is mandatory and may be either the NVMe character
+device (ex: /dev/nvme0) or block device (ex: /dev/nvme0n1).
+
+This command with no option added, will try to automatically detect the
+parameters of the command. This will work successfully or fail gracefully for
+devices supporting UUID for Vendor Specific Information (NVMe 1.4 or later,
+OCP 2.0 requires NVMe 1.4b). For devices that do not support OCP 2.0 the
+command will fail gracefully, unless the --no-uuid option is provided.
+
+On success it returns 0, error code otherwise.
+
+OPTIONS
+-------
+-n::
+--no-uuid::
+	Do not try to automatically detect UUID index for this command
+
+include::global-options.txt[]
+
+EXAMPLES
+--------
+* Clears the PCIe uncorrectable error counters of the device:
++
+------------
+# nvme ocp clear-pcie-uncorrectable-errors /dev/nvme0
+------------
+
+NVME
+----
+Part of the nvme-user suite.
