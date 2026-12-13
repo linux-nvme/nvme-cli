@@ -529,6 +529,7 @@ int libnvme_ns_open(struct libnvme_global_ctx *ctx, const char *sys_path,
 	return 0;
 
 free_ns:
+	libnvme_ns_release_transport_handle(n);
 	free(n->generic_name);
 	free(n->name);
 free_ns_head:
