@@ -406,6 +406,10 @@ if python3.found()
         subdir('huawei')
     endif
 
+    if 'ibm' in selected_plugins
+        subdir('ibm')
+    endif
+
     if 'wdc' in selected_plugins
         subdir('wdc')
     endif
