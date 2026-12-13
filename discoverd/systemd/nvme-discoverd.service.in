@@ -30,5 +30,24 @@ Restart=on-failure
 RuntimeDirectory=nvme/discoverd nvme/discoverd/units nvme/discoverd/controllers
 RuntimeDirectoryPreserve=yes
 
+# Sandboxing. nvme-discoverd needs /dev/nvme-fabrics, D-Bus (AF_UNIX),
+# mDNS/TCP/UDP discovery (AF_INET/AF_INET6), udev netlink (AF_NETLINK),
+# and write access to /run/nvme and /run/udev/rules.d.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/run/nvme /run/udev/rules.d
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+LimitCORE=0
+
 [Install]
 WantedBy=multi-user.target
