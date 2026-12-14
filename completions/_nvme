@@ -13064,7 +13064,7 @@ _nvme () {
 				-I':alias for --hostid'
 				--hostnqn=':user-defined hostnqn'
 				-q':alias for --hostnqn'
-				--idempotent':exit 0 if already connected'
+				--idempotent':exit 0 if the controller already exists'
 				--keep-alive-tmo=':keep alive timeout period in seconds'
 				-k':alias for --keep-alive-tmo'
 				--keyring=':Keyring for TLS key lookup (key id or keyring name)'

@@ -1283,7 +1283,7 @@ int fabrics_connect(const char *desc, int argc, char **argv)
 		OPT_FILE("devid-file", 0, &devid_file,
 			 "write connected device name to FILE"),
 		OPT_FLAG("idempotent", 0, &idempotent,
-			 "exit 0 if already connected"),
+			 "exit 0 if the controller already exists"),
 		OPT_FLAG("discovery", 0, &discovery,
 			 "the target is a discovery controller"),
 		OPT_END()
@@ -1401,6 +1401,10 @@ do_connect:
 		pre_os_record_args(ctx, discovery, &fa, NULL);
 
 	ret = libnvmf_connect(ctx, fctx);
+	if (ret == -ENVME_CONNECT_RETRYING && idempotent) {
+		nvme_show_error("%s", libnvme_strerror(-ret));
+		ret = 0;
+	}
 	if (ret == -ENVME_CONNECT_ALREADY && idempotent)
 		ret = 0;
 	if (ret == -ENVME_CONNECT_DRY_RUN)

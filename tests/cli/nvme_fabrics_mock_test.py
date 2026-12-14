@@ -106,6 +106,10 @@ class FabricsController(MockController):
         # it in sysfs, with its ctrl_loss_tmo, and its subsystem the type
         # and the kernel's iopolicy (for the vendor defaults).
         self.sysfs_model = None
+        # On: the connect creates the controller, but it stays connecting
+        # and joins no subsystem, as an FC controller whose first connect
+        # failed.
+        self.connect_incomplete = False
         self.controllers = {}        # maps instance (int) -> dict of connect options
         self.log_page_fetch_count = {}  # maps subsysnqn (str) -> completed-fetch count
         # Host network and CPU setup for the default --nr-io-queues. An
@@ -194,8 +198,13 @@ class FabricsController(MockController):
         if self.sysfs_model:
             attrs['model'] = self.sysfs_model
             attrs['ctrl_loss_tmo'] = self.controllers[inst]['ctrl_loss_tmo']
+        if self.connect_incomplete:
+            attrs['state'] = 'connecting'
         write_sysfs_ctrl(self.sysfs_dir, inst, transport, addr_str,
                          subsysnqn, **attrs)
+        if self.connect_incomplete:
+            (Path(self.sysfs_dir) / 'sys/class/nvme-subsystem' /
+             f'nvme-subsys{inst}' / f'nvme{inst}').rmdir()
         if self.sysfs_model:
             subsys = (Path(self.sysfs_dir) / 'sys/class/nvme-subsystem' /
                       f'nvme-subsys{inst}')
@@ -414,6 +423,35 @@ class FabricsMockCLITest(MockTestCase):
         self.assertEqual((ctrl_path / "transport").read_text().strip(), "tcp")
         self.assertEqual(self._subsysnqn(0), subsysnqn)
         self.assertIn("traddr=192.168.1.10", (ctrl_path / "address").read_text())
+
+    _FC_CONNECT_ARGS = ('connect', '-t', 'fc',
+                        '-a', 'nn-0x10001100ab000001:pn-0x20001100ab000001',
+                        '-w', 'nn-0x10001100aa000001:pn-0x20001100aa000001',
+                        '-n', 'nqn.2026-12.test:fc')
+
+    def test_connect_incomplete(self):
+        """The kernel creates the controller, but its first connect fails
+        and the kernel retries it (FC). The connect fails, keeps the
+        controller and writes its name into the devid file."""
+        self.server.connect_incomplete = True
+        devid = Path(self.base_dir) / 'devid'
+        res = self._run(*self._FC_CONNECT_ARGS, f'--devid-file={devid}',
+                        expect_fail=True)
+        self.assertIn('connect not complete, kernel retrying', res.stderr)
+        self.assertEqual(devid.read_text(), 'nvme0\n')
+        self._assert_persisted(0)
+
+    def test_connect_incomplete_idempotent(self):
+        """With --idempotent, an incomplete connect succeeds: the
+        controller exists. The owner is recorded."""
+        self.server.connect_incomplete = True
+        devid = Path(self.base_dir) / 'devid'
+        res = self._run(*self._FC_CONNECT_ARGS, '--idempotent',
+                        '--owner=discoverd', f'--devid-file={devid}')
+        self.assertIn('connect not complete, kernel retrying', res.stderr)
+        self.assertEqual(devid.read_text(), 'nvme0\n')
+        self.assertEqual(self._owner(0), 'discoverd')
+        self._assert_persisted(0)
 
     def _vendor_attr(self, instance, attr):
         if attr == 'iopolicy':
