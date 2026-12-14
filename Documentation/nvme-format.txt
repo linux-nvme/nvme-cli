@@ -65,7 +65,7 @@ OPTIONS
 	Block Size: This field is used to specify the target block size to
 	format to. Potential lbaf values will be scanned and the lowest
 	numbered will be selected for the format operation. Conflicts with
-	--lbaf argument.
+	--lbaf argument. Cannot be used when all namespaces are formatted.
 
 -s <ses>::
 --ses=<ses>::

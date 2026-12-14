@@ -864,6 +864,14 @@ static int format_cmd(int argc, char **argv, struct command *acmd, struct plugin
 		return -EINVAL;
 	}
 
+	if (cfg.bs && cfg.namespace_id == NVME_NSID_ALL) {
+		nvme_show_error(
+		    "Block size %"PRIu64" cannot be used with all namespaces",
+		    (uint64_t)cfg.bs);
+		nvme_show_error("Please specify LBAF directly");
+		return -EINVAL;
+	}
+
 	if (cfg.namespace_id != NVME_NSID_ALL) {
 		ns = libnvme_alloc(sizeof(*ns));
 		if (!ns)
