@@ -460,6 +460,7 @@ static const char * const libnvme_status[] = {
 	[ENVME_CONNECT_IGNORED] = "connection ignored",
 	[ENVME_CONNECT_NOKEY] = "TLS PSK or KX-HMAC-CHAP secret not available",
 	[ENVME_CONNECT_DRY_RUN] = "not connected in dry-run mode",
+	[ENVME_CONNECT_RETRYING] = "connect not complete, kernel retrying",
 };
 
 __shr_public const char *libnvme_errno_to_string(int status)

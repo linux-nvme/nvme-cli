@@ -2098,7 +2098,7 @@ __shr_public int libnvmf_add_ctrl(struct libnvme_host *h, struct libnvme_ctrl *c
 {
 	struct libnvme_subsystem *s;
 	__cleanup_free char *argstr = NULL;
-	int ret;
+	int instance, ret;
 
 	/* Are duplicate connections allowed on existing controller */
 	if (libnvme_ctrl_get_name(c) && !c->cfg.duplicate_connect)
@@ -2133,15 +2133,24 @@ __shr_public int libnvmf_add_ctrl(struct libnvme_host *h, struct libnvme_ctrl *c
 	if (ret)
 		return ret;
 
-	ret = __nvmf_add_ctrl(h->ctx, argstr);
-	if (ret < 0)
-		return ret;
+	instance = __nvmf_add_ctrl(h->ctx, argstr);
+	if (instance < 0)
+		return instance;
 
-	libnvme_msg(h->ctx, LIBNVME_LOG_INFO, "nvme%d: %s connected\n", ret,
-		 libnvme_ctrl_get_subsysnqn(c));
-	libnvmf_vendor_apply_connected(h->ctx, ret,
+	ret = libnvme_init_ctrl(h, c, instance);
+	if (ret == -ENVME_CONNECT_RETRYING) {
+		libnvme_msg(h->ctx, LIBNVME_LOG_INFO,
+			    "nvme%d: %s connect not complete, kernel retrying\n",
+			    instance, libnvme_ctrl_get_subsysnqn(c));
+		return ret;
+	}
+
+	libnvme_msg(h->ctx, LIBNVME_LOG_INFO, "nvme%d: %s connected\n",
+		    instance, libnvme_ctrl_get_subsysnqn(c));
+	libnvmf_vendor_apply_connected(h->ctx, instance,
 				       ctrl_loss_tmo_for(h->ctx, c));
-	return libnvme_init_ctrl(h, c, ret);
+
+	return ret;
 }
 
 __shr_public int libnvmf_connect_ctrl(struct libnvme_ctrl *c)
@@ -4687,6 +4696,11 @@ static int connect_ctrl(struct libnvme_global_ctx *ctx,
 		return err;
 
 	err = libnvme_add_ctrl(fctx, h, c);
+	if (err == -ENVME_CONNECT_RETRYING) {
+		write_devid_file(fctx, devid_fd, c, written);
+		libnvme_free_ctrl(c);
+		return err;
+	}
 	if (err) {
 		/*
 		 * Kernel-level race: something else connected between our
