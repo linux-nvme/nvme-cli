@@ -3587,7 +3587,7 @@ static int get_common_log(struct libnvme_transport_handle *hdl, uint8_t id, uint
 		return ret;
 	}
 
-	if (hdr.id != id || !hdr.log_size || !hdr.max_size ||
+	if (hdr.id != id || hdr.log_size < sizeof(hdr) || !hdr.max_size ||
 		hdr.write_pointer < sizeof(hdr)) {
 		nvme_show_error(
 			"invalid log data for LOG: 0x%X, id: 0x%X, size: %u, max: %u, wp: %u, flags: %u, np: %u\n"
@@ -3630,6 +3630,12 @@ static int get_common_log(struct libnvme_transport_handle *hdl, uint8_t id, uint
 		 * hdr.log_size > hdr.max_size; also ignore over-written log data; we
 		 * also ignore collisions for now
 		 */
+		if (hdr.write_pointer > hdr.max_size) {
+			nvme_show_error(
+				"invalid write pointer for LOG: 0x%X, wp: %u, max: %u",
+				id, hdr.write_pointer, hdr.max_size);
+			return 1;
+		}
 		buffer = (uint8_t *)libnvme_alloc(hdr.max_size + sizeof(hdr));
 		if (!buffer) {
 			nvme_show_error("malloc of %zu bytes failed for log: 0x%X",
