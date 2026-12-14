@@ -55,8 +55,11 @@ OPTIONS
 	is given, and creates I/O queues for it.
 
 --idempotent::
-	Exit with status 0 if the requested controller is already
-	connected instead of reporting an error.
+	Exit with status 0 if the requested controller already exists
+	instead of reporting an error. The controller exists if it is
+	already connected, or if the kernel created it and retries its
+	first connect (FC). In both cases, the device name is written to
+	the file given with --devid-file.
 
 --owner=<NAME>::
 	Record NAME as the owner of the connected controller in the NVMe
