@@ -122,6 +122,21 @@ class FormatCommandTest(MockTestCase):
         self.assertEqual((cmd.nsid, cmd.cdw10), (NSID_ALL, 0))
         self.assertEqual(self.server.identifies(CNS_NS), [])
 
+    def test_all_namespaces_lbaf(self):
+        cmd = self.format(self.ctrl, '--namespace-id=0xffffffff', '--lbaf=2')
+        self.assertEqual((cmd.nsid, cmd.cdw10), (NSID_ALL, 2))
+
+    def test_all_namespaces_block_size(self):
+        self.assertRefused([self.ctrl, '--namespace-id=0xffffffff',
+                            '--block-size=4096'],
+                           'cannot be used with all namespaces')
+
+    def test_all_namespaces_block_size_fna(self):
+        self.server.identify[CNS_CTRL] = id_ctrl(fna=FNA_FMT_ALL_NAMESPACES)
+        self.assertRefused([self.ctrl, '--namespace-id=1',
+                            '--block-size=4096'],
+                           'cannot be used with all namespaces')
+
     def test_no_namespace(self):
         self.assertRefused([self.ctrl], 'Invalid namespace ID')
         self.server.ioctls[NVME_IOCTL_ID] = 0     # no namespace
