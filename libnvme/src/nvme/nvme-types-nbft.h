@@ -1014,7 +1014,7 @@ struct nbft_security {
 	struct nbft_heap_obj sec_hash_func_obj;
 	struct nbft_heap_obj sec_keypath_obj;
 	__u8 reserved2[22];
-};
+} __attribute__((packed));
 
 /**
  * enum nbft_security_flags - Security Profile Descriptor Flags (Figure 24)
