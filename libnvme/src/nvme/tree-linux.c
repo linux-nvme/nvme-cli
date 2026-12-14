@@ -304,7 +304,7 @@ __shr_public int libnvme_init_ctrl(
 		libnvme_msg(h->ctx, LIBNVME_LOG_ERR,
 			 "Failed to lookup subsystem name for %s\n",
 			 c->name);
-		return ENVME_CONNECT_LOOKUP_SUBSYS_NAME;
+		return -ENVME_CONNECT_LOOKUP_SUBSYS_NAME;
 	}
 
 	ret = libnvme_get_subsystem(h->ctx, h, subsys_name, c->subsysnqn, &s);
