@@ -14,8 +14,8 @@ Usage: python3 nvme_zns_test.py <path-to-nvme-binary> <mock-lib>
 import os
 
 from tests.cli.nvme_mock import (CNS_CSI_NS, CNS_NS, HAVE_GET_LOG,
-                                 HAVE_JSON, NVME_IOCTL_ID, MockTestCase,
-                                 Reply, id_ns, main)
+                                 HAVE_JSON, NO_FORK_WRAPPER, NVME_IOCTL_ID,
+                                 MockTestCase, Reply, id_ns, main)
 from tests.cli.nvme_mock_ipc import run_nvme
 
 OPC_ZONE_MGMT_SEND = 0x79
@@ -274,9 +274,7 @@ class ZnsPrintTest(ZnsTestBase):
     def test_zone_list_in_process(self):
         if os.geteuid() == 0:
             self.skipTest('process limits do not apply to root')
-        wrapper = self.file('nvme-no-fork',
-                            b'#!/bin/sh\nulimit -u 1 || exit 99\n'
-                            b'exec "$REAL_NVME" "$@"\n')
+        wrapper = self.file('nvme-no-fork', NO_FORK_WRAPPER.encode())
         os.chmod(wrapper, 0o755)
         env = dict(self.env, REAL_NVME=self.nvme_bin, NVME_SANDBOX='1')
         env.pop('NVME_PRIVSEP_TEST_HELPER', None)
