@@ -31,7 +31,8 @@ Tests in this module verify:
   * The per-model log page sets, and the serial number being sanitised
     before it names a directory.
   * The common-format logs being read whole, chunk by chunk, and a wrapped
-    one in order from its write pointer.
+    one in order from its write pointer, and a header whose sizes would
+    overrun the buffer being refused.
   * Error handling for a non-existent device.
 
 Usage: python3 micron_vs_internal_log_mock_test.py <nvme-binary> <mock-lib>
@@ -686,6 +687,26 @@ class TestMicronInternalLogPackage(InternalLogTestBase):
                 self.assertEqual(self.common_payload_reads(0xE3),
                                  _chunks(wp, max_size - wp)
                                  + _chunks(hdr_size, wp - hdr_size))
+
+    def test_inconsistent_common_log_header_is_rejected(self):
+        """A header whose sizes would overrun the buffer is not followed."""
+        self.require_tool('zip')
+        cases = (
+            ("log size inside the header",
+             pack_common_log(0xE3, 0x1000, 16, 0x8000, 0x20)),
+            ("write pointer past the maximum size",
+             pack_common_log(0xE3, 0x8000, 0x8000, 0x8000, 0x9000)),
+        )
+        for label, image in cases:
+            with self.subTest(header=label):
+                self.server.logs[0xE3] = image
+                self.server.commands.clear()
+                path = self.collect(f"{label.replace(' ', '_')}.zip")
+
+                self.assertNotIn("Controller/nvmelog_E3.bin",
+                                 self.entries(path))
+                self.assertEqual(len(self.server.log_reads(0xE3)), 1,
+                                 "more than the header was read")
 
     # ---------------------------------------------------------------- #
     # Serial handling                                                  #
