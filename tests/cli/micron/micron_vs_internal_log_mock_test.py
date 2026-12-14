@@ -30,6 +30,8 @@ Tests in this module verify:
     identify strings the drive reported.
   * The per-model log page sets, and the serial number being sanitised
     before it names a directory.
+  * The common-format logs being read whole, chunk by chunk, and a wrapped
+    one in order from its write pointer.
   * Error handling for a non-existent device.
 
 Usage: python3 micron_vs_internal_log_mock_test.py <nvme-binary> <mock-lib>
@@ -92,6 +94,28 @@ _FAMILY_LOGS = {
 _NEVER_READ = {0xE1, 0xE5}
 
 _SERIAL = "MOCKSN0001"
+
+# Logs in the Micron common format: a 32-byte header (id, version, pn,
+# log_size, max_size, write_pointer, next_pointer, overwritten_bytes, flags)
+# whose payload the plugin reads in chunks of _COMMON_CHUNK bytes.
+_COMMON_LOGS = (0xE3, 0xE4, 0xE8, 0xEA)
+_COMMON_HDR = struct.Struct('<BBHIIIIIB7x')
+_COMMON_CHUNK = 0x4000
+
+
+def pack_common_log(lid, size, log_size, max_size, write_pointer):
+    """A common-format log of @size bytes. Each dword past the header holds
+    its own offset, so a chunk read from the wrong place shows in the file."""
+    buf = bytearray(struct.pack(f'<{size // 4}I', *range(0, size, 4)))
+    _COMMON_HDR.pack_into(buf, 0, lid, 1, 0, log_size, max_size,
+                          write_pointer, write_pointer, 0, 0)
+    return bytes(buf)
+
+
+def _chunks(lpo, length):
+    """The (offset, length) of each read of @length bytes from @lpo."""
+    return [(off, min(_COMMON_CHUNK, lpo + length - off))
+            for off in range(lpo, lpo + length, _COMMON_CHUNK)]
 
 
 class InternalLogTestBase(TestMicronMock):
@@ -610,6 +634,58 @@ class TestMicronInternalLogPackage(InternalLogTestBase):
 
         self.assertNotIn(LID_TELEMETRY_HOST, read)
         self.assertNotIn(LID_TELEMETRY_CTRL, read)
+
+    # ---------------------------------------------------------------- #
+    # Common-format logs                                               #
+    # ---------------------------------------------------------------- #
+
+    def common_payload_reads(self, lid):
+        """The (offset, length) of each read of @lid after its header."""
+        reads = self.server.log_reads(lid)
+        self.assertTrue(reads, f"log 0x{lid:02X} was not read")
+        self.assertEqual(reads[0].lpo, 0, "the header is not read first")
+        return [(c.lpo, c.data_len) for c in reads[1:]]
+
+    def test_common_log_is_read_across_chunks(self):
+        """A payload of several chunks is read once, chunk by chunk."""
+        self.require_tool('zip')
+        log_size = _COMMON_HDR.size + 0x9000
+        images = {lid: pack_common_log(lid, log_size, log_size, 0x20000,
+                                       log_size)
+                  for lid in _COMMON_LOGS}
+        self.server.logs.update(images)
+        self.server.commands.clear()
+        path = self.collect()
+
+        for lid, image in images.items():
+            with self.subTest(lid=f"0x{lid:02X}"):
+                data = self.read_entry(path,
+                                       f"Controller/nvmelog_{lid:02X}.bin")
+
+                self.assertEqual(data, image)
+                self.assertEqual(self.common_payload_reads(lid),
+                                 _chunks(_COMMON_HDR.size, 0x9000))
+
+    def test_wrapped_common_log_is_read_from_the_write_pointer(self):
+        """A full log is read from the write pointer to the end, then from
+        the end of the header up to the write pointer."""
+        self.require_tool('zip')
+        max_size = 0x10000
+        hdr_size = _COMMON_HDR.size
+        for wp in (0x6020, 0xC020):
+            with self.subTest(write_pointer=hex(wp)):
+                image = pack_common_log(0xE3, max_size, max_size, max_size,
+                                        wp)
+                self.server.logs[0xE3] = image
+                self.server.commands.clear()
+                path = self.collect(f"wrapped_{wp:x}.zip")
+                data = self.read_entry(path, "Controller/nvmelog_E3.bin")
+
+                self.assertEqual(data, image[:hdr_size] + image[wp:]
+                                 + image[hdr_size:wp])
+                self.assertEqual(self.common_payload_reads(0xE3),
+                                 _chunks(wp, max_size - wp)
+                                 + _chunks(hdr_size, wp - hdr_size))
 
     # ---------------------------------------------------------------- #
     # Serial handling                                                  #
