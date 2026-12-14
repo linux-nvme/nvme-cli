@@ -24,8 +24,9 @@ import unittest
 from pathlib import Path
 
 from tests.cli.nvme_mock import (CNS_CTRL, HAVE_JSON, HAVE_LIBKMOD,
-                                 MockController, MockTestCase, Reply, id_ctrl,
-                                 main, write_sysfs_ctrl)
+                                 NO_FORK_WRAPPER, MockController,
+                                 MockTestCase, Reply, id_ctrl, main,
+                                 write_sysfs_ctrl)
 from tests.cli.nvme_mock_ipc import NIC_QUEUES_FMT, run_nvme
 
 # The vendor defaults libnvme ships.
@@ -399,8 +400,7 @@ class FabricsMockCLITest(MockTestCase):
             self.skipTest('process limits do not apply to root')
         conf = self._config_show_conf()
         wrapper = Path(self.tmp) / 'nvme-no-fork'
-        wrapper.write_text('#!/bin/sh\nulimit -u 1 || exit 99\n'
-                           'exec "$REAL_NVME" "$@"\n')
+        wrapper.write_text(NO_FORK_WRAPPER)
         wrapper.chmod(0o755)
         env = dict(self.env, REAL_NVME=self.nvme_bin, NVME_SANDBOX='1')
         env.pop('NVME_PRIVSEP_TEST_HELPER', None)

@@ -67,6 +67,14 @@ HAVE_LIBKMOD = os.environ.get('NVME_TEST_LIBKMOD', '1') == '1'
 # Built with the log plugin, which has the get-log command.
 HAVE_GET_LOG = os.environ.get('NVME_TEST_GET_LOG', '1') == '1'
 
+# Runs $REAL_NVME with no child process allowed, or exits 99 when the
+# shell cannot set that limit. dash, the /bin/sh of Debian and Ubuntu,
+# has no ulimit -u: its option for the process limit is -p.
+NO_FORK_WRAPPER = ('#!/bin/sh\n'
+                   'ulimit -u 1 2>/dev/null || ulimit -p 1 2>/dev/null '
+                   '|| exit 99\n'
+                   'exec "$REAL_NVME" "$@"\n')
+
 # Admin command opcodes
 OPC_GET_LOG_PAGE = 0x02
 OPC_IDENTIFY = 0x06
@@ -534,8 +542,7 @@ class MockTestCase(TestNVMeBase):
             self.skipTest('process limits do not apply to root')
         wrapper = os.path.join(self.tmp, 'nvme-no-fork')
         with open(wrapper, 'w', encoding='utf-8') as f:
-            f.write('#!/bin/sh\nulimit -u 1 || exit 99\n'
-                    'exec "$REAL_NVME" "$@"\n')
+            f.write(NO_FORK_WRAPPER)
         os.chmod(wrapper, 0o755)
         env = dict(self.env, REAL_NVME=self.nvme_bin)
         # starting the privsep helper needs a child process too
