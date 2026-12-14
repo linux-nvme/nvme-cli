@@ -301,6 +301,13 @@ __shr_public int libnvme_init_ctrl(
 
 	ret = libnvme_ctrl_lookup_subsystem_name(h->ctx, name, &subsys_name);
 	if (ret) {
+		/*
+		 * The FC transport creates the controller even if its first
+		 * connect fails, and retries in the background. The
+		 * controller joins a subsystem once it connects.
+		 */
+		if (shr_streq0(c->state, "connecting"))
+			return -ENVME_CONNECT_RETRYING;
 		libnvme_msg(h->ctx, LIBNVME_LOG_ERR,
 			 "Failed to lookup subsystem name for %s\n",
 			 c->name);
