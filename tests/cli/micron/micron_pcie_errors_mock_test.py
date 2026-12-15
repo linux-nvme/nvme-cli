@@ -13,7 +13,8 @@ error state, and both pick their route from the drive model:
   M5407             a vendor 0xD6 admin command, which returns per-field
                     error counters for vs-pcie-stats and clears them for
                     clear-pcie-correctable-errors.
-  M51CX/BY/CY       a vendor 0xC3 feature, for the clear command only.
+  M51CX/BY/CY       a vendor 0xC3 feature clearing the drive's counters,
+                    then the AER route, for the clear command only.
   anything else     the PCIe AER status registers, read and written
                     directly in the device's PCI config space (the
                     "config" sysfs attribute the controller's "device"
@@ -27,8 +28,10 @@ modeling the AER capability and its two status registers, so all three
 routes and their failure modes are covered.
 
 Tests in this module verify:
-  * Which route each model takes, and the fall-back to AER when the vendor
-    route fails.
+  * Which route each model takes, and the fall-back to AER when the M5407
+    vendor route fails.
+  * M51CX/BY/CY clearing the AER register after the 0xC3 feature, and
+    failing when either the feature or that AER clear fails.
   * vs-pcie-stats decoding: per-field counters from 0xD6, single status bits
     from the AER registers, the three text layouts and the JSON form.
   * clear-pcie-correctable-errors writing all ones to the correctable status
@@ -53,6 +56,7 @@ _STATS = "vs-pcie-stats"
 _CLEAR = "clear-pcie-correctable-errors"
 
 _FID_CLEAR_PCI_CORRECTABLE = 0xC3
+_C3H_FAILED_MSG = "Failed to clear the drive's PCIe correctable error counters"
 
 _JSON_KEY = "PCIE Stats"
 
@@ -409,27 +413,48 @@ class TestMicronVsPcieStats(PcieTestBase):
 class TestMicronClearPcieCorrectableErrors(PcieTestBase):
     """clear-pcie-correctable-errors across its three routes."""
 
-    def test_hyperscale_models_use_the_vendor_feature(self):
-        """M51CX/BY/CY clear through the 0xC3 feature, not the AER route.
+    def test_hyperscale_models_clear_the_feature_and_the_aer_register(self):
+        """M51CX/BY/CY clear through the 0xC3 feature and then the AER route.
 
-        No AER capability is installed: a wrongful fall back to it would
-        fail outright instead of silently passing this test.
+        The 0xC3 feature clears the drive's own counters (OCP C0h log), not
+        the AER status register vs-pcie-stats reports for these models, so
+        that register is cleared as well.
         """
         for model in ('M51CX', 'M51BY', 'M51CY'):
             with self.subTest(model=model):
                 self.select_model(model)
                 self.server.commands.clear()
+                self.install_aer(correctable=0xFF)
                 result = self.run_plugin_cmd_check(_CLEAR, args="--verbose")
 
                 written = [c for c in self.server.commands
                            if c.fid == _FID_CLEAR_PCI_CORRECTABLE]
                 self.assertTrue(written, "the 0xC3 feature was never written")
+                self.assertEqual(self.correctable_value(), 0xffffffff)
+                self.assertIn("Device correctable errors detected:",
+                              result.stdout)
                 self.assertIn("Device correctable errors cleared!",
                               result.stdout + result.stderr)
+
+    def test_hyperscale_aer_failure_fails_the_command(self):
+        """A failed AER clear after a successful 0xC3 feature is a failure,
+        not reported as cleared."""
+        self.select_model('M51CX')
+        self.install_config_without_aer()
+        result = self.run_plugin_cmd(_CLEAR, args="--verbose")
+
+        written = [c for c in self.server.commands
+                   if c.fid == _FID_CLEAR_PCI_CORRECTABLE]
+        self.assertTrue(written, "the 0xC3 feature was never written")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Device has no PCIe AER capability", result.stderr)
+        self.assertNotIn("Device correctable errors cleared!",
+                         result.stdout + result.stderr)
 
     def test_vendor_feature_sets_the_clear_bit(self):
         """The clear request is the top bit of the feature value."""
         self.select_model('M51CX')
+        self.install_aer()
         self.run_plugin_cmd_check(_CLEAR)
         written = [c for c in self.server.commands
                    if c.fid == _FID_CLEAR_PCI_CORRECTABLE]
@@ -446,33 +471,41 @@ class TestMicronClearPcieCorrectableErrors(PcieTestBase):
         self.assertIn("Device correctable errors cleared!",
                       result.stdout + result.stderr)
 
-    def test_vendor_feature_failure_falls_back_to_aer(self):
-        """A drive rejecting 0xC3 still gets cleared through the AER route."""
+    def assert_feature_failure_fails_the_command(self, result):
+        """The command failed on the 0xC3 feature, named it, and left the
+        AER register alone."""
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(_C3H_FAILED_MSG, result.stderr)
+        self.assertNotIn("Device correctable errors cleared!",
+                         result.stdout + result.stderr)
+        self.assertNotIn("Device correctable errors detected:", result.stdout)
+        self.assertEqual(self.correctable_value(), 0xFF)
+
+    def test_vendor_feature_failure_fails_the_command(self):
+        """A drive rejecting 0xC3 fails the command without an AER clear.
+
+        The AER clear does not clear the drive's counters, so it is no
+        substitute for the feature.
+        """
         self.select_model('M51CX')
         self.server.features[_FID_CLEAR_PCI_CORRECTABLE] = SC_INVALID_FIELD
         self.install_aer(correctable=0xFF)
-        result = self.run_plugin_cmd_check(_CLEAR)
+        result = self.run_plugin_cmd(_CLEAR, args="--verbose")
 
-        # Real AER hardware clears on a write of all ones (write-1-to-clear);
-        # the fake config file is a plain file with no such behavior, so it
-        # just keeps whatever was last written -- that is enough to confirm
-        # the write happened at all, and at the right offset.
-        self.assertEqual(self.correctable_value(), 0xffffffff)
-        self.assertIn("Device correctable errors detected:", result.stdout)
+        self.assert_feature_failure_fails_the_command(result)
 
-    def test_non_zero_feature_result_falls_back_to_aer(self):
+    def test_non_zero_feature_result_fails_the_command(self):
         """The feature reporting a non-zero result counts as a failure.
 
-        The plugin promotes the completion result to its return value, so a
-        drive that accepts the command but reports a problem must not be
+        A drive that accepts the command but reports a problem must not be
         treated as a successful clear.
         """
         self.select_model('M51CX')
         self.server.features[_FID_CLEAR_PCI_CORRECTABLE] = Reply(result=1)
         self.install_aer(correctable=0xFF)
-        self.run_plugin_cmd_check(_CLEAR)
+        result = self.run_plugin_cmd(_CLEAR, args="--verbose")
 
-        self.assertEqual(self.correctable_value(), 0xffffffff)
+        self.assert_feature_failure_fails_the_command(result)
 
     def test_aer_route_writes_all_ones_to_the_correctable_register(self):
         """Clearing writes ones to every bit of the correctable register,

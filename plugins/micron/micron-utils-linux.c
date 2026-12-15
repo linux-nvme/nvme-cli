@@ -64,6 +64,11 @@ static int open_aer_cap(const char *ctrl_name, int flags,
 	return 0;
 }
 
+bool micron_pcie_aer_supported(void)
+{
+	return true;
+}
+
 int micron_get_pcie_aer_errors(struct libnvme_transport_handle *hdl,
 	__u32 *correctable_errors, __u32 *uncorrectable_errors)
 {

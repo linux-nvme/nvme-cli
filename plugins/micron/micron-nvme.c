@@ -1051,17 +1051,31 @@ static int micron_clear_pcie_correctable_errors(int argc, char **argv,
 	if (err)
 		return err;
 
-	/* For M51CX models, PCIe errors are cleared using 0xC3 feature
-	 * and for M5407 models, PCIe errors are cleared using 0xD6 command
-	 * If these fail, proceed with sysfs interface to set/clear bits
+	/*
+	 * M51CX/BY/CY clear the drive's counters with feature C3h, and M5407
+	 * with opcode 0xD6, which falls back to the AER registers when it
+	 * fails.
 	 */
 	if (model == M51CX || model == M51BY || model == M51CY) {
 		err = nvme_set_features_simple(hdl, 0, fid, false, 1U << 31,
 				&result);
-		if (!err)
-			err = (int)result;
-		if (!err) {
+		if (!err && result)
+			err = -EIO;
+		if (err) {
+			nvme_show_error_status(err,
+				"Failed to clear the drive's PCIe correctable error counters");
+			return err;
+		}
+		/*
+		 * C3h clears the drive's counters in the C0h log, not the AER
+		 * status register vs-pcie-stats reports for these models, so
+		 * that register is cleared below as well where the platform
+		 * can reach it.
+		 */
+		if (!micron_pcie_aer_supported()) {
 			nvme_show_verbose_result("Device correctable errors cleared!");
+			nvme_show_verbose_result(
+				"Clearing the PCIe AER correctable error status is not supported on the current platform");
 			return 0;
 		}
 	} else if (model == M5407) {
