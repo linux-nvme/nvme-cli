@@ -49,7 +49,7 @@ class TestNVMeGetLbaStatusCmd(TestNVMe):
                 - 0 on success, error code on failure.
         """
         get_lba_status_cmd = f"{self.nvme_bin} get-lba-status {self.ctrl} " + \
-            f"--namespace-id={str(self.ns1)} " + \
+            f"--namespace-id={str(self.default_nsid)} " + \
             f"--start-lba={str(self.start_lba)} " + \
             f"--max-dw={str(self.max_dw)} " + \
             f"--action={str(self.action)} " + \
