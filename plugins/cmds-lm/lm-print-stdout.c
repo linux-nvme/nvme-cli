@@ -109,9 +109,11 @@ static void stdout_controller_state_data(struct nvme_lm_controller_state_data *d
 			       le16_to_cpu(cq->iocqqsize));
 			printf("%-45s: 0x%x\n", "I/O Completion Queue Identifier (IOCQQID)",
 			       le16_to_cpu(cq->iocqqid));
-			printf("%-45s: 0x%x\n", "I/O Completion Queue Head Pointer (IOSQHP)",
+			printf("%-45s: 0x%x\n",
+			       "I/O Completion Queue Head Pointer (IOCQHP)",
 			       le16_to_cpu(cq->iocqhp));
-			printf("%-45s: 0x%x\n", "I/O Completion Queue Tail Pointer (IOSQTP)",
+			printf("%-45s: 0x%x\n",
+			       "I/O Completion Queue Tail Pointer (IOCQTP)",
 			       le16_to_cpu(cq->iocqtp));
 			printf("%-45s: 0x%x\n", "I/O Completion Queue Attributes (IOCQA)", iocqa);
 			if (human) {
