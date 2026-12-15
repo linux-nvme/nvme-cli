@@ -4122,8 +4122,10 @@ enum nvme_lm_ctrl_data_queue_fid {
  *
  * @hp:		Head Pointer
  * @tpt:	Tail Pointer Trigger
+ * @rsvd8:	Reserved
  */
 struct nvme_lm_ctrl_data_queue_fid_data {
 	__le32 hp;
 	__le32 tpt;
+	__u8   rsvd8[504];
 };
