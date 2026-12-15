@@ -493,7 +493,7 @@ static int lm_migration_recv(int argc, char **argv, struct command *acmd, struct
 		nvme_show_status(err);
 	else if (cfg.sel == NVME_LM_SEL_GET_CONTROLLER_STATE) {
 		if (flags == NORMAL)
-			printf("CDW0: 0x%"PRIu64": Controller %sSuspended\n",
+			printf("CDW0: 0x%"PRIx64": Controller %sSuspended\n",
 			       (uint64_t)cmd.result,
 			       (cmd.result & NVME_LM_GET_CONTROLLER_STATE_CSUP) ?
 			       "" : "NOT ");

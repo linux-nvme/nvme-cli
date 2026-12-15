@@ -68,7 +68,7 @@ static void stdout_controller_state_data(struct nvme_lm_controller_state_data *d
 			__u16 iosqa = le16_to_cpu(sq->iosqa);
 
 			printf("\nNVMe I/O Submission Queue Data [%d]:\n", i);
-			printf("%-45s: 0x%"PRIu64"\n", "PRP Entry 1 (IOSQPRP1)",
+			printf("%-45s: 0x%"PRIx64"\n", "PRP Entry 1 (IOSQPRP1)",
 			       le64_to_cpu(sq->iosqprp1));
 			printf("%-45s: 0x%x\n", "Queue Size (IOSQQSIZE)",
 			       le16_to_cpu(sq->iosqqsize));
@@ -102,7 +102,8 @@ static void stdout_controller_state_data(struct nvme_lm_controller_state_data *d
 			__u32 iocqa = le32_to_cpu(cq->iocqa);
 
 			printf("\nNVMe I/O Completion Queue Data [%d]:\n", i);
-			printf("%-45s: 0x%"PRIu64"\n", "I/O Completion PRP Entry 1 (IOCQPRP1)",
+			printf("%-45s: 0x%"PRIx64"\n",
+			       "I/O Completion PRP Entry 1 (IOCQPRP1)",
 			       le64_to_cpu(cq->iocqprp1));
 			printf("%-45s: 0x%x\n", "I/O Completion Queue Size (IOCQQSIZE)",
 			       le16_to_cpu(cq->iocqqsize));

@@ -313,6 +313,16 @@ class LmMigrationRecvTest(MockTestCase):
                          [str((8 + 24) // 4)])
         self.assertEqual(values(out, 'Vendor Specific Size'), ['0'])
 
+    def test_hex_values(self):
+        data = ctrl_state(nvme_ctrl_state([sq_state(**SQ0)],
+                                          [cq_state(**CQ0)]))
+        out = self.recv(data, result=0x11).stdout
+        self.assertIn('CDW0: 0x11: Controller Suspended', out)
+        self.assertEqual(values(out, 'PRP Entry 1 (IOSQPRP1)'),
+                         ['0x123456789000'])
+        self.assertEqual(values(out, 'I/O Completion PRP Entry 1'),
+                         ['0xabcdef000'])
+
     def test_queues(self):
         data = ctrl_state(nvme_ctrl_state(
             [sq_state(**SQ0), sq_state(**SQ1)],
