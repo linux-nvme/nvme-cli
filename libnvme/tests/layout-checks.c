@@ -90,6 +90,9 @@ _Static_assert(_Alignof(struct nvme_ns_id_desc) == 1,
 _Static_assert(offsetof(struct nvme_eom_lane_desc, edlen) == 16,
 	       "nvme_eom_lane_desc.edlen");
 
+_Static_assert(sizeof(struct nvme_lm_ctrl_data_queue_fid_data) == 512,
+	       "nvme_lm_ctrl_data_queue_fid_data size");
+
 int main(void)
 {
 	return 0;

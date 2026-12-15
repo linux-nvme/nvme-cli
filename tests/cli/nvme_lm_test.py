@@ -573,6 +573,13 @@ class LmCdqFeatureTest(MockTestCase):
         self.assertIn('Head Pointer: 0x5', out)
         self.assertIn('Tail Pointer Trigger: 0x7', out)
 
+    def test_get_reads_the_whole_data_structure(self):
+        # the data structure of the feature is 512 bytes (Figure 511)
+        self.server.features[FID_CTRL_DATA_QUEUE] = struct.pack('<II', 5, 7)
+        self.assertOk(self.nvme('lm', 'get-cdq', self.ctrl, '--cdqid=2'))
+        cmd, = self.server.admin_cmds(OPC_GET_FEATURES)
+        self.assertEqual(cmd.data_len, 512)
+
     @needs_json
     def test_get_json(self):
         self.server.features[FID_CTRL_DATA_QUEUE] = struct.pack('<II', 5, 7)
