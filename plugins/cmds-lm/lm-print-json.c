@@ -19,6 +19,8 @@ static void json_controller_state_data(struct nvme_lm_controller_state_data *dat
 	struct json_object *nvmecs = json_create_object();
 	struct json_object *iosqs = json_create_array();
 	struct json_object *iocqs = json_create_array();
+	__u16 niosq = le16_to_cpu(data->data.hdr.niosq);
+	__u16 niocq = le16_to_cpu(data->data.hdr.niocq);
 
 	json_object_add_value_uint(root, "version",
 				   le16_to_cpu(data->hdr.ver));
@@ -34,13 +36,13 @@ static void json_controller_state_data(struct nvme_lm_controller_state_data *dat
 	json_object_add_value_uint(nvmecs, "version",
 				   le16_to_cpu(data->data.hdr.ver));
 	json_object_add_value_uint(nvmecs, "number of io submission queues",
-				   le16_to_cpu(data->data.hdr.niosq));
+				   niosq);
 	json_object_add_value_uint(nvmecs, "number of io completion queues",
-				   le16_to_cpu(data->data.hdr.niocq));
+				   niocq);
 
 	json_object_add_value_array(nvmecs, "io submission queue list", iosqs);
 
-	for (int i = 0; i < data->data.hdr.niosq; i++) {
+	for (int i = 0; i < niosq; i++) {
 		struct nvme_lm_io_submission_queue_data *sq = &data->data.sqs[i];
 		struct json_object *sq_obj = json_create_object();
 
@@ -64,7 +66,7 @@ static void json_controller_state_data(struct nvme_lm_controller_state_data *dat
 
 	json_object_add_value_array(nvmecs, "io completion queue list", iocqs);
 
-	for (int i = 0; i < data->data.hdr.niocq; i++) {
+	for (int i = 0; i < niocq; i++) {
 		struct nvme_lm_io_completion_queue_data *cq = &data->data.cqs[i];
 		struct json_object *cq_obj = json_create_object();
 

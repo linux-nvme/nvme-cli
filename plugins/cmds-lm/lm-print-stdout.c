@@ -24,7 +24,8 @@ static void stdout_controller_state_data(struct nvme_lm_controller_state_data *d
 
 	if (sizeof(struct nvme_lm_controller_state_data_header) <= len) {
 		printf("Header:\n");
-		printf("%-45s: 0x%x\n", "Version (VER)", data->hdr.ver);
+		printf("%-45s: 0x%x\n", "Version (VER)",
+		       le16_to_cpu(data->hdr.ver));
 		printf("%-45s: 0x%x\n", "Controller State Attributes (CSATTR)", data->hdr.csattr);
 		if (human)
 			printf("  [0:0] : 0x%x Controller %sSuspended\n",
@@ -44,16 +45,16 @@ static void stdout_controller_state_data(struct nvme_lm_controller_state_data *d
 		return;
 
 	if (sizeof(struct nvme_lm_nvme_controller_state_data_header) <= len) {
-		int niosq = data->data.hdr.niosq;
-		int niocq = data->data.hdr.niocq;
+		int niosq = le16_to_cpu(data->data.hdr.niosq);
+		int niocq = le16_to_cpu(data->data.hdr.niocq);
 
 		printf("\nNVMe Controller State Data Structure:\n");
 		printf("%-45s: 0x%x\n", "Version (VER)",
 		       le16_to_cpu(data->data.hdr.ver));
 		printf("%-45s: %d\n", "Number of I/O Submission Queues (NIOSQ)",
-		       le16_to_cpu(niosq));
+		       niosq);
 		printf("%-45s: %d\n", "Number of I/O Completion Queues (NIOCQ)",
-		       le16_to_cpu(niocq));
+		       niocq);
 
 		len -= sizeof(struct nvme_lm_nvme_controller_state_data_header);
 
