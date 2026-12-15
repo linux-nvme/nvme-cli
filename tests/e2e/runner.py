@@ -354,8 +354,6 @@ def build_config(args: argparse.Namespace) -> dict:
     for key, value in overrides.items():
         if value is not None:
             config[key] = value
-    if args.validate_pci_device is not None:
-        config['do_validate_pci_device'] = args.validate_pci_device
     if args.collect_device_data is not None:
         config['collect_device_data'] = args.collect_device_data
 
@@ -467,15 +465,6 @@ def main() -> None:
                              "with are skipped automatically at run time "
                              "regardless of this flag.".format(
                                  ', '.join(plugin_names) or '(none found)'))
-    validate_group = parser.add_mutually_exclusive_group()
-    validate_group.add_argument(
-        '--validate-pci-device', dest='validate_pci_device',
-        action='store_true', default=None,
-        help='Require the target device to be a PCI NVMe device (default)')
-    validate_group.add_argument(
-        '--no-validate-pci-device', dest='validate_pci_device',
-        action='store_false',
-        help='Skip the PCI-subsystem check, e.g. for emulated devices')
     collect_group = parser.add_mutually_exclusive_group()
     collect_group.add_argument(
         '--collect-device-data', dest='collect_device_data',

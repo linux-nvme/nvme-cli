@@ -30,7 +30,7 @@ nvme-cli tests
     never assumed -- pass it explicitly with -De2e-controller=/dev/nvme0
     -De2e-ns1=/dev/nvme0n1 (meson setup errors out otherwise). See
     -De2e-log-dir=, -De2e-log-level=, -De2e-nvme-bin= and
-    -De2e-validate-pci-device= for the remaining options.
+    -De2e-collect-device-data= for the remaining options.
 
 Walk-Through Example for writing a new e2e testcase
 ----------------------------------------------------
