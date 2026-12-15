@@ -164,7 +164,7 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 		if (!type) {
 			SOLIDIGM_LOG_WARNING(
 				"Warning: Structure '%s' property 'type' is not a string.",
-				name);
+				json_path);
 			return -1;
 		}
 	}
@@ -172,7 +172,7 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 	if (!json_object_object_get_ex(struct_def, "offsetBit", &obj)) {
 		SOLIDIGM_LOG_WARNING(
 			    "Warning: Structure '%s' missing property 'offsetBit'.",
-			    name);
+			    json_path);
 		return  -1;
 	}
 
@@ -181,7 +181,7 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 	if (!json_object_object_get_ex(struct_def, "sizeBit", &obj)) {
 		SOLIDIGM_LOG_WARNING(
 			    "Warning: Structure '%s' missing property 'sizeBit'.",
-			    name);
+			    json_path);
 		return  -1;
 	}
 
@@ -199,7 +199,7 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 				       &obj_arraySizeArray)) {
 		SOLIDIGM_LOG_WARNING(
 			    "Warning: Structure '%s' missing property 'arraySize'.",
-			    name);
+			    json_path);
 		return  -1;
 	}
 
@@ -207,13 +207,13 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 	if (!array_rank) {
 		SOLIDIGM_LOG_WARNING(
 			    "Warning: '%s' arraySize does not support flexible arrays.",
-			    name);
+			    json_path);
 		return -1;
 	}
 	if (array_rank > MAX_ARRAY_RANK) {
 		SOLIDIGM_LOG_WARNING(
 		    "Warning: Structure '%s' 'arraySize' exceeds maximum %d dimensions.",
-		    name, MAX_ARRAY_RANK);
+		    json_path, MAX_ARRAY_RANK);
 		return -1;
 	}
 
