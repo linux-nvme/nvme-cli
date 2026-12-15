@@ -344,7 +344,7 @@ static int lm_migration_send(int argc, char **argv, struct command *acmd, struct
 			nvme_show_error("Unexpected fields for %s",
 					ARGSTR(lm_migration_send_select_argstr, cfg.sel));
 			return -EINVAL;
-		} else if (!strlen(cfg.input)) {
+		} else if (!cfg.input || !strlen(cfg.input)) {
 			nvme_show_error("Expected file for %s",
 					ARGSTR(lm_migration_send_select_argstr, cfg.sel));
 			return -EINVAL;
