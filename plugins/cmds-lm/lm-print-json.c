@@ -20,6 +20,7 @@ static void json_controller_state_data(struct nvme_lm_controller_state_data *dat
 		return;
 	}
 	len -= sizeof(data->hdr);
+	len = lm_nvme_controller_state_len(data, len);
 
 	struct json_object *root = json_create_object();
 	struct json_object *nvmecs, *iosqs, *iocqs;

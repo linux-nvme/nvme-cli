@@ -2,6 +2,8 @@
 
 #include <libnvme.h>
 
+#include <shared/uint128-util.h>
+
 #include "lm-print.h"
 #include "nvme-print.h"
 
@@ -21,6 +23,21 @@ static struct lm_print_ops *lm_print_ops(nvme_print_flags_t flags)
 		ops = lm_get_stdout_print_ops(flags);
 
 	return ops;
+}
+
+/*
+ * The length of the NVMe Controller State in @data: NVMECSS dwords
+ * (Figure 431), but no more than the @len bytes after the header.
+ */
+size_t lm_nvme_controller_state_len(struct nvme_lm_controller_state_data *data,
+				    size_t len)
+{
+	shr_uint128_t nvmecss = le128_to_cpu(data->hdr.nvmecss);
+
+	if (nvmecss.words[0] || nvmecss.words[1] || nvmecss.words[2] ||
+	    nvmecss.words[3] > len / 4)
+		return len;
+	return (size_t)nvmecss.words[3] * 4;
 }
 
 void lm_show_controller_state_data(struct nvme_lm_controller_state_data *data, size_t len,
