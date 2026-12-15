@@ -346,10 +346,12 @@ class LmMigrationRecvTest(MockTestCase):
                          ['0x3f', '0x1f'])
         self.assertEqual(values(out, 'I/O Completion Queue Identifier'),
                          ['0x1', '0x2'])
-        self.assertEqual(values(out, 'I/O Completion Queue Head Pointer'),
-                         ['0x3', '0x0'])
-        self.assertEqual(values(out, 'I/O Completion Queue Tail Pointer'),
-                         ['0x4', '0x1'])
+        self.assertEqual(
+            values(out, 'I/O Completion Queue Head Pointer (IOCQHP)'),
+            ['0x3', '0x0'])
+        self.assertEqual(
+            values(out, 'I/O Completion Queue Tail Pointer (IOCQTP)'),
+            ['0x4', '0x1'])
         self.assertEqual(values(out, 'I/O Completion Queue Attributes'),
                          ['0x50007', '0x60002'])
 
