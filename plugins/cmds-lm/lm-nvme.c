@@ -413,6 +413,7 @@ static int lm_migration_recv(int argc, char **argv, struct command *acmd, struct
 	void *data = NULL;
 	int err = -1;
 	__u16 mos;
+	__u32 len;
 
 	struct config {
 		__u8 sel;
@@ -475,14 +476,15 @@ static int lm_migration_recv(int argc, char **argv, struct command *acmd, struct
 		}
 	}
 
-	data = libnvme_alloc_huge((cfg.numd + 1) << 2, &mh);
+	len = (cfg.numd + 1) << 2;	/* NUMD is 0's based */
+	data = libnvme_alloc_huge(len, &mh);
 	if (!data)
 		return -ENOMEM;
 
 	mos = NVME_SET(cfg.csvi, LM_GET_CONTROLLER_STATE_CSVI);
 	nvme_init_lm_migration_recv(&cmd, cfg.offset, mos, cfg.cntlid,
 				    cfg.csuuidi, cfg.sel, cfg.uidx, 0, data,
-				    (cfg.numd + 1) << 2);
+				    len);
 	err = libnvme_exec_admin_passthru(hdl, &cmd);
 	if (err < 0)
 		nvme_show_error("ERROR: nvme_lm_migration_recv() failed %s",
@@ -497,14 +499,14 @@ static int lm_migration_recv(int argc, char **argv, struct command *acmd, struct
 			       "" : "NOT ");
 
 		if (cfg.output && strlen(cfg.output)) {
-			if (fwrite(data, 1, cfg.numd << 2, fd) != (cfg.numd << 2)) {
+			if (fwrite(data, 1, len, fd) != len) {
 				nvme_show_error("ERROR: %s: failed to write buffer to output file",
 						libnvme_strerror(errno));
 				err = -errno;
 			}
 		} else {
 			lm_show_controller_state_data((struct nvme_lm_controller_state_data *)data,
-						      (cfg.numd + 1) << 2, cfg.offset, flags);
+						      len, cfg.offset, flags);
 		}
 	}
 
