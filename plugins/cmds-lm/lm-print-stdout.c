@@ -117,7 +117,7 @@ static void stdout_controller_state_data(struct nvme_lm_controller_state_data *d
 			if (human) {
 				printf("  [31:16] : 0x%x I/O Completion Queue Interrupt Vector "
 				       "(IOCQIV)\n",
-				       NVME_GET(iocqa, LM_IOCQIEN));
+				       NVME_GET(iocqa, LM_IOCQIV));
 				printf("  [2:2] : 0x%x Slot 0 Phase Tag (S0PT)\n",
 				       NVME_GET(iocqa, LM_S0PT));
 				printf("  [1:1] : 0x%x Interrupts %sEnabled (IOCQIEN)\n",

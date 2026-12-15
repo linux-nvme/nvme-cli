@@ -366,6 +366,10 @@ class LmMigrationRecvTest(MockTestCase):
         self.assertIn('[2:1] : 0x1 Queue Priority (IOSQQPRIO)', out)
         self.assertIn('[0:0] : 0x0 Queue NOT Physically Contiguous '
                       '(IOSQPC)', out)
+        self.assertIn('[31:16] : 0x5 I/O Completion Queue Interrupt Vector '
+                      '(IOCQIV)', out)
+        self.assertIn('[31:16] : 0x6 I/O Completion Queue Interrupt Vector '
+                      '(IOCQIV)', out)
         self.assertIn('[2:2] : 0x1 Slot 0 Phase Tag (S0PT)', out)
         self.assertIn('[2:2] : 0x0 Slot 0 Phase Tag (S0PT)', out)
         self.assertIn('[1:1] : 0x1 Interrupts Enabled (IOCQIEN)', out)
