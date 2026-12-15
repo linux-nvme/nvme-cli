@@ -59,6 +59,16 @@ def nvme_ctrl_state(sqs=(), cqs=(), niosq=None, niocq=None):
             b''.join(cqs))
 
 
+def nvme_ctrl_state_v1():
+    """A version 1 NVMe Controller State data structure (NVM Express
+    Base Specification 2.4, Figure 432), with an outstanding Asynchronous
+    Event Request and one I/O Submission Queue: the state of the Admin
+    Queues comes before NIOSQ and NIOCQ, at bytes 59:56."""
+    return (struct.pack('<HHH', 1, 1, 0) + bytes(50) +
+            struct.pack('<HH', 1, 0) + sq_state(**SQ0) +
+            struct.pack('<H2x', 0x1234))
+
+
 def ctrl_state(nvmecs=b'', vsd=b'', csattr=0):
     """A Controller State data structure (Figure 431): the header, the
     NVMe Controller State and the vendor specific data, their sizes in
@@ -414,6 +424,19 @@ class LmMigrationRecvTest(MockTestCase):
             'nvme controller state']
         sq, = cs['io submission queue list']
         self.assertEqual(sq['io submission queue size'], SQ0['qsize'])
+
+    def test_nvme_controller_state_version_1_not_decoded(self):
+        result = self.recv(ctrl_state(nvme_ctrl_state_v1()))
+        self.assertEqual(values(result.stdout, 'Version (VER)'),
+                         ['0x0', '0x1'])
+        self.assertNotIn('Number of I/O Submission Queues', result.stdout)
+        self.assertIn('version 1 not decoded', result.stderr)
+
+    @needs_json
+    def test_nvme_controller_state_version_1_not_decoded_json(self):
+        out = json.loads(self.recv(ctrl_state(nvme_ctrl_state_v1()), '-o',
+                                   'json').stdout)
+        self.assertEqual(out['nvme controller state'], {'version': 1})
 
     def test_submission_queues_truncated(self):
         nvmecs = nvme_ctrl_state([sq_state(**SQ0), sq_state(**SQ1)])

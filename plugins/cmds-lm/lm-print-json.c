@@ -24,6 +24,7 @@ static void json_controller_state_data(struct nvme_lm_controller_state_data *dat
 
 	struct json_object *root = json_create_object();
 	struct json_object *nvmecs, *iosqs, *iocqs;
+	__u16 ver = le16_to_cpu(data->data.hdr.ver);
 	__u16 niosq = le16_to_cpu(data->data.hdr.niosq);
 	__u16 niocq = le16_to_cpu(data->data.hdr.niocq);
 
@@ -42,8 +43,10 @@ static void json_controller_state_data(struct nvme_lm_controller_state_data *dat
 	nvmecs = json_create_object();
 	json_object_add_value_object(root, "nvme controller state", nvmecs);
 
-	json_object_add_value_uint(nvmecs, "version",
-				   le16_to_cpu(data->data.hdr.ver));
+	json_object_add_value_uint(nvmecs, "version", ver);
+	/* only version 0 is decoded: version 1 has another layout */
+	if (ver)
+		goto print;
 	json_object_add_value_uint(nvmecs, "number of io submission queues",
 				   niosq);
 	json_object_add_value_uint(nvmecs, "number of io completion queues",

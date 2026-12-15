@@ -46,12 +46,17 @@ static void stdout_controller_state_data(struct nvme_lm_controller_state_data *d
 		return;
 
 	if (sizeof(struct nvme_lm_nvme_controller_state_data_header) <= len) {
+		int ver = le16_to_cpu(data->data.hdr.ver);
 		int niosq = le16_to_cpu(data->data.hdr.niosq);
 		int niocq = le16_to_cpu(data->data.hdr.niocq);
 
 		printf("\nNVMe Controller State Data Structure:\n");
-		printf("%-45s: 0x%x\n", "Version (VER)",
-		       le16_to_cpu(data->data.hdr.ver));
+		printf("%-45s: 0x%x\n", "Version (VER)", ver);
+		/* only version 0 is decoded: version 1 has another layout */
+		if (ver) {
+			nvme_show_error("WARNING: version %d not decoded", ver);
+			return;
+		}
 		printf("%-45s: %d\n", "Number of I/O Submission Queues (NIOSQ)",
 		       niosq);
 		printf("%-45s: %d\n", "Number of I/O Completion Queues (NIOCQ)",
