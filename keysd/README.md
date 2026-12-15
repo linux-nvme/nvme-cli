@@ -11,6 +11,12 @@ A daemon that puts NVMe/TCP TLS pre-shared keys (PSKs) and KX-HMAC-CHAP secrets 
 - **KMIP in a separate process.** `nvme-keysd-kmip` does all communication with the KMS, over TLS. It runs with a dynamic user and no privileges. systemd starts one instance per connection to its Varlink socket. The daemon itself never parses KMS replies.
 - **No key material in logs or core dumps.** The daemon disables core dumps at startup (`PR_SET_DUMPABLE`).
 
+## Relation to `70-nvmf-keys.rules`
+
+The udev rule `70-nvmf-keys.rules` imports the plain-text keys of `/etc/nvme/tls-keys` into the keyring when `nvme_tcp` loads. nvme-keysd is meant to replace it.
+
+nvme-keysd does not read `/etc/nvme/tls-keys`, and it does not disable the rule: a host can still have keys only in that file. To move a host to nvme-keysd, provide its keys through `tls-key-source` and remove `/etc/nvme/tls-keys`. Without the file, the rule does nothing.
+
 ## Source layout
 
 nvme-keysd:
