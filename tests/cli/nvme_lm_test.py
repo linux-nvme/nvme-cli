@@ -228,6 +228,13 @@ class LmMigrationSendTest(MockTestCase):
         self.assertEqual(cmd.cdw15, 4)
         self.assertEqual(cmd.data, state)
 
+    def test_set_controller_state_needs_a_file(self):
+        result = self.nvme('lm', 'migration-send', self.ctrl, '--sel=2')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Expected file for Set Controller State',
+                      result.stderr)
+        self.assertEqual(self.send_cmds(), [])
+
     def test_suspend_refuses_state_fields(self):
         result = self.nvme('lm', 'migration-send', self.ctrl, '--sel=0',
                            '--csvi=1')
