@@ -46,49 +46,39 @@ static void telemetry_json_path_index(char *path, size_t path_size,
 
 static bool telemetry_log_get_value(const struct telemetry_log *tl,
 				    uint64_t offset_bit, uint32_t size_bit,
-				    bool is_signed, struct json_object **val_obj)
+				    bool is_signed, const char *json_path,
+				    struct json_object **val_obj)
 {
 	uint32_t offset_bit_from_byte = 0;
 	uint64_t offset_byte = 0;
 	uint32_t size_byte = 0;
 	uint64_t val = 0;
+	char warning[MAX_WARNING_SIZE];
 
 	if (!size_bit) {
-		char err_msg[MAX_WARNING_SIZE];
-
-		snprintf(err_msg, MAX_WARNING_SIZE,
+		snprintf(warning, sizeof(warning),
 			 "Value with size_bit=0 not supported.");
-		*val_obj = json_object_new_string(err_msg);
-
-		return false;
+		goto warning;
 	}
 	offset_byte = offset_bit / NUM_BITS_IN_BYTE;
 	offset_bit_from_byte = offset_bit % NUM_BITS_IN_BYTE;
 	if (size_bit > sizeof(uint64_t) * NUM_BITS_IN_BYTE -
 		       offset_bit_from_byte) {
-		char err_msg[MAX_WARNING_SIZE];
-
-		snprintf(err_msg, MAX_WARNING_SIZE,
+		snprintf(warning, sizeof(warning),
 			"Value crossing 64 bit, byte aligned boundary, not supported. size_bit=%u, offset_bit_from_byte=%u.",
 			size_bit, offset_bit_from_byte);
-		*val_obj = json_object_new_string(err_msg);
-
-		return false;
+		goto warning;
 	}
 
 	size_byte = (size_bit + offset_bit_from_byte + NUM_BITS_IN_BYTE - 1) /
 		    NUM_BITS_IN_BYTE;
 	if (offset_byte > tl->log_size ||
 	    size_byte > tl->log_size - offset_byte) {
-		char err_msg[MAX_WARNING_SIZE];
-
-		snprintf(err_msg, MAX_WARNING_SIZE,
+		snprintf(warning, sizeof(warning),
 			 "Value offset greater than binary size (%llu + %u > %zu).",
 			 (unsigned long long)offset_byte, size_byte,
 			 tl->log_size);
-		*val_obj = json_object_new_string(err_msg);
-
-		return false;
+		goto warning;
 	}
 
 	for (uint32_t i = 0; i < size_byte; i++)
@@ -106,6 +96,11 @@ static bool telemetry_log_get_value(const struct telemetry_log *tl,
 	}
 
 	return true;
+
+warning:
+	SOLIDIGM_LOG_WARNING("Warning: %s From JSON path '%s'", warning,
+			     json_path);
+	return false;
 }
 
 static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
@@ -341,18 +336,14 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 			else
 				snprintf(element_path, sizeof(element_path),
 					 "%s", json_path);
-			if (telemetry_log_get_value(tl, offset, size_bit, is_signed, &val_obj)) {
+			if (telemetry_log_get_value(tl, offset, size_bit,
+						    is_signed, element_path,
+						    &val_obj)) {
 				if (json_object_is_type(sub_output,
 							json_type_array))
 					json_object_array_put_idx(sub_output, j, val_obj);
 				else
 					json_object_object_add(sub_output, name, val_obj);
-			} else {
-				SOLIDIGM_LOG_WARNING(
-					"Warning: %s From JSON path '%s'",
-					json_object_get_string(val_obj),
-					element_path);
-				json_free_object(val_obj);
 			}
 		} else {
 			struct json_object *sub_sub_output = json_object_new_object();
