@@ -169,12 +169,6 @@ option(
   description : 'nvme binary to exercise in e2e tests'
 )
 option(
-  'e2e-validate-pci-device',
-  type : 'boolean',
-  value : true,
-  description : 'require the e2e controller to be a PCI NVMe device'
-)
-option(
   'e2e-collect-device-data',
   type : 'boolean',
   value : false,

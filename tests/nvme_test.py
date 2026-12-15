@@ -99,8 +99,8 @@ class TestNVMeBase(unittest.TestCase):
     """
     Shared command-execution and logging setup for nvme-cli Python tests.
     Requires no real device -- see TestNVMe below for the hardware-backed
-    subclass that layers device setup, controller/namespace discovery, and
-    PCI validation on top.
+    subclass that layers device setup and controller/namespace discovery
+    on top.
     """
 
     def setUp(self):
@@ -233,7 +233,6 @@ class TestNVMe(TestNVMeBase):
         self.ctrl = "XXX"
         self.ns1 = "XXX"
         self.test_log_dir: Optional[Path] = None
-        self.do_validate_pci_device = True
         self.default_nsid = 0x1
         self.flbas = 0
         self.ns_dps = 0
@@ -243,8 +242,6 @@ class TestNVMe(TestNVMeBase):
         self.load_config()
         if self.collect_device_data:
             self._capture_device_metadata()
-        if self.do_validate_pci_device:
-            self.validate_pci_device()
         self.ns_mgmt_supported = self.get_ns_mgmt_support()
         if self.ns_mgmt_supported:
             self.create_and_attach_default_ns()
@@ -296,20 +293,21 @@ class TestNVMe(TestNVMeBase):
         self.assertEqual(err, 0)
         self.assertEqual(self.attach_ns(self.ctrl_id, self.default_nsid), 0)
 
-    def validate_pci_device(self):
-        """ Validate underlying device belongs to pci subsystem.
+    def is_pci_device(self):
+        """ Check whether the controller under test is a PCIe device.
+            Only a PCI device has a PCI config space in sysfs; the
+            controller of a fabrics transport (TCP, RDMA, FC, loop) has
+            none.
             - Args:
                 - None
             - Returns:
-                - None
+                - True if the controller is a PCIe device, False otherwise
+                  (and always on Windows, which has no sysfs).
         """
         if self.is_windows():
-            return
-
-        x1, x2, dev = self.ctrl.split('/')
-        cmd = "find /sys/devices -name \\*" + dev + " | grep -i pci"
-        err = self.run_cmd(cmd).returncode
-        self.assertEqual(err, 0, "ERROR : Only NVMe PCI subsystem is supported")
+            return False
+        ctrl = Path(self.ctrl).name
+        return (Path('/sys/class/nvme') / ctrl / 'device' / 'config').exists()
 
     def load_config(self):
         """ Load Basic test configuration.
@@ -331,8 +329,6 @@ class TestNVMe(TestNVMeBase):
         self.ns1 = config['ns1']
         self.log_dir = Path(config.get('log_dir', 'nvmetests'))
         self.nvme_bin = config.get('nvme_bin', self.nvme_bin)
-        self.do_validate_pci_device = config.get(
-            'do_validate_pci_device', self.do_validate_pci_device)
         self.collect_device_data = config.get(
             'collect_device_data', self.collect_device_data)
         self.clear_log_dir = False
@@ -417,7 +413,9 @@ class TestNVMe(TestNVMeBase):
         err = self.run_cmd(nvme_reset_cmd).returncode
         self.assertEqual(err, 0, "ERROR : nvme reset failed")
 
-        if not self.is_windows():   # Rescan occurs during reset on Windows
+        # Rescan occurs during reset on Windows, and only a PCIe
+        # controller has a PCI device to rescan
+        if self.is_pci_device():
             rescan_cmd = "echo 1 > /sys/bus/pci/rescan"
             result = self.run_cmd(rescan_cmd)
             self.assertEqual(result.returncode, 0, "ERROR : pci rescan failed")

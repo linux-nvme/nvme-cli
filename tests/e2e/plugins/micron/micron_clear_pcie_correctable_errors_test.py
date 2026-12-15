@@ -37,7 +37,8 @@ Tests in this module verify:
   * A read-back correctable error count of zero after an AER clear.
   * Idempotency: clearing an already-cleared register still succeeds.
   * Windows never reaching the AER registers.
-  * Graceful skipping when the platform does not support the command.
+  * Graceful skipping when the platform or the controller (e.g. one which
+    is no PCIe device) does not support the command.
 """
 
 import re
@@ -77,12 +78,15 @@ class TestMicronClearPcieCorrectableErrors(TestMicron):
         sysfs path, which can itself fail (e.g. no AER extended capability
         exposed by this device/kernel) -- always probe rather than assuming
         Linux support, since that fallback failure isn't platform-specific.
+        The fallback needs the PCI config space of the controller, so it
+        always fails for one which is no PCIe device, e.g. a fabrics one.
         """
         result = self._run_clear()
-        return not (
-            result.returncode != 0
-            and any(msg in result.stderr for msg in _UNSUPPORTED_MSGS)
-        )
+        if result.returncode == 0:
+            return True
+        if not self.is_windows() and not self.is_pci_device():
+            return False
+        return not any(msg in result.stderr for msg in _UNSUPPORTED_MSGS)
 
     def _skip_if_clear_unavailable(self):
         """Skip the calling test if the clear command cannot succeed on this

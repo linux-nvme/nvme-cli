@@ -51,7 +51,7 @@ are met:
 
 Plugin tests reuse the same e2e configuration as the core tests: the
 `-De2e-controller=`/`-De2e-ns1=` (and `-De2e-log-dir=`, `-De2e-log-level=`,
-`-De2e-nvme-bin=`, `-De2e-validate-pci-device=`) meson options, written to a
+`-De2e-nvme-bin=`) meson options, written to a
 config file at `meson setup` time and passed to every test via
 `tests/nvme-cli-e2e --config`. Ensure they point to the correct controller
 and namespace for your hardware:
