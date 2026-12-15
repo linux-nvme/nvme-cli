@@ -15,10 +15,14 @@ static void json_controller_state_data(struct nvme_lm_controller_state_data *dat
 		return;
 	}
 
+	if (len < sizeof(data->hdr)) {
+		nvme_show_error("WARNING: Header truncated");
+		return;
+	}
+	len -= sizeof(data->hdr);
+
 	struct json_object *root = json_create_object();
-	struct json_object *nvmecs = json_create_object();
-	struct json_object *iosqs = json_create_array();
-	struct json_object *iocqs = json_create_array();
+	struct json_object *nvmecs, *iosqs, *iocqs;
 	__u16 niosq = le16_to_cpu(data->data.hdr.niosq);
 	__u16 niocq = le16_to_cpu(data->data.hdr.niocq);
 
@@ -31,6 +35,10 @@ static void json_controller_state_data(struct nvme_lm_controller_state_data *dat
 	json_object_add_value_uint128(root, "vendor specific size",
 				      le128_to_cpu(data->hdr.vss));
 
+	if (len < sizeof(data->data.hdr))
+		goto print;
+
+	nvmecs = json_create_object();
 	json_object_add_value_object(root, "nvme controller state", nvmecs);
 
 	json_object_add_value_uint(nvmecs, "version",
@@ -40,6 +48,15 @@ static void json_controller_state_data(struct nvme_lm_controller_state_data *dat
 	json_object_add_value_uint(nvmecs, "number of io completion queues",
 				   niocq);
 
+	/* the queues the data holds */
+	len -= sizeof(data->data.hdr);
+	if (niosq > len / sizeof(data->data.sqs[0]))
+		niosq = len / sizeof(data->data.sqs[0]);
+	len -= niosq * sizeof(data->data.sqs[0]);
+	if (niocq > len / sizeof(data->data.cqs[0]))
+		niocq = len / sizeof(data->data.cqs[0]);
+
+	iosqs = json_create_array();
 	json_object_add_value_array(nvmecs, "io submission queue list", iosqs);
 
 	for (int i = 0; i < niosq; i++) {
@@ -64,6 +81,7 @@ static void json_controller_state_data(struct nvme_lm_controller_state_data *dat
 		json_array_add_value_object(iosqs, sq_obj);
 	}
 
+	iocqs = json_create_array();
 	json_object_add_value_array(nvmecs, "io completion queue list", iocqs);
 
 	for (int i = 0; i < niocq; i++) {
@@ -87,6 +105,7 @@ static void json_controller_state_data(struct nvme_lm_controller_state_data *dat
 		json_array_add_value_object(iocqs, cq_obj);
 	}
 
+print:
 	json_print_object(root, NULL);
 	printf("\n");
 	json_free_object(root);

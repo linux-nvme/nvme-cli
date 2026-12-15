@@ -394,6 +394,22 @@ class LmMigrationRecvTest(MockTestCase):
                          ['0x3f'])
 
     @needs_json
+    def test_json_submission_queues_truncated(self):
+        data = ctrl_state(nvme_ctrl_state([sq_state(**SQ0),
+                                           sq_state(**SQ1)]))
+        # only the first I/O Submission Queue State is read
+        short = data[:CTRL_STATE_HDR_LEN + NVME_CTRL_STATE_HDR_LEN +
+                     QUEUE_STATE_LEN]
+        self.server.admin[OPC_MIGRATION_RECV] = data
+        result = self.assertOk(self.nvme('lm', 'migration-recv', self.ctrl,
+                                         '--sel=0', numd(short), '-o',
+                                         'json'))
+        cs = json.loads(result.stdout)['nvme controller state']
+        self.assertEqual(cs['number of io submission queues'], 2)
+        sq, = cs['io submission queue list']
+        self.assertEqual(sq['io submission queue size'], SQ0['qsize'])
+
+    @needs_json
     def test_json_submission_queues(self):
         data = ctrl_state(nvme_ctrl_state([sq_state(**SQ0),
                                            sq_state(**SQ1)]), csattr=1)
