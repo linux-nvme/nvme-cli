@@ -978,7 +978,7 @@ if want_nvme
     # which NVMe-oF autoconnect mechanism (if any) is in use.
     udev_files = {
         '65-persistent-net-nbft.rules': 'nvmf',
-        '70-nvmf-keys.rules':           'nvmf-autoconnect',
+        '70-nvmf-keys.rules':           'nvmf',
         '80-nvmf-storage_arrays.rules': 'nvmf',
     }
     if want_nvmf_autoconnect
