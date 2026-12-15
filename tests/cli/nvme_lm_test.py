@@ -275,6 +275,13 @@ class LmMigrationRecvTest(MockTestCase):
         self.assertEqual(cmd.cdw15, 127)
         self.assertEqual(cmd.data_len, 128 * 4)
 
+    def test_output_file(self):
+        data = ctrl_state(nvme_ctrl_state([sq_state(**SQ0)]))
+        path = os.path.join(self.tmp, 'state.bin')
+        self.recv(data, f'--output-file={path}')
+        with open(path, 'rb') as f:
+            self.assertEqual(f.read(), data)
+
     def test_offset(self):
         self.assertOk(self.nvme('lm', 'migration-recv', self.ctrl,
                                 '--sel=0', '--offset=0x100000000',
