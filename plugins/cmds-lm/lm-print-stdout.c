@@ -36,6 +36,7 @@ static void stdout_controller_state_data(struct nvme_lm_controller_state_data *d
 		       uint128_t_to_string(le128_to_cpu(data->hdr.vss)));
 
 		len -= sizeof(struct nvme_lm_controller_state_data_header);
+		len = lm_nvme_controller_state_len(data, len);
 	} else {
 		nvme_show_error("WARNING: Header truncated");
 		len = 0;

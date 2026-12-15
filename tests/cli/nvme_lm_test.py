@@ -380,6 +380,41 @@ class LmMigrationRecvTest(MockTestCase):
         self.assertIn('[0:0] : 0x0 Queue NOT Physically Contiguous '
                       '(IOCQPC)', out)
 
+    def test_no_nvme_controller_state(self):
+        # CSVI 0 asks for no NVMe Controller State: NVMECSS is 0, and the
+        # vendor specific data follows the header (Figure 431)
+        data = ctrl_state(vsd=b'\xaa' * 64)
+        out = self.recv(data).stdout
+        self.assertEqual(values(out, 'NVMe Controller State Size'), ['0'])
+        self.assertEqual(values(out, 'Vendor Specific Size'), ['16'])
+        self.assertNotIn('NVMe Controller State Data Structure', out)
+        self.assertNotIn('Number of I/O Submission Queues', out)
+
+    @needs_json
+    def test_no_nvme_controller_state_json(self):
+        data = ctrl_state(vsd=b'\xaa' * 64)
+        out = json.loads(self.recv(data, '-o', 'json').stdout)
+        self.assertEqual(out['vendor specific size'], 16)
+        self.assertNotIn('nvme controller state', out)
+
+    def test_vendor_data_is_not_a_queue(self):
+        # NIOSQ says 2, NVMECSS holds 1; vendor data follows
+        nvmecs = nvme_ctrl_state([sq_state(**SQ0)], niosq=2)
+        data = ctrl_state(nvmecs, vsd=sq_state(**SQ1))
+        result = self.recv(data)
+        self.assertIn('I/O Submission Queues truncated', result.stderr)
+        self.assertEqual(values(result.stdout, 'Queue Size (IOSQQSIZE)'),
+                         ['0x3f'])
+
+    @needs_json
+    def test_vendor_data_is_not_a_queue_json(self):
+        nvmecs = nvme_ctrl_state([sq_state(**SQ0)], niosq=2)
+        data = ctrl_state(nvmecs, vsd=sq_state(**SQ1))
+        cs = json.loads(self.recv(data, '-o', 'json').stdout)[
+            'nvme controller state']
+        sq, = cs['io submission queue list']
+        self.assertEqual(sq['io submission queue size'], SQ0['qsize'])
+
     def test_submission_queues_truncated(self):
         nvmecs = nvme_ctrl_state([sq_state(**SQ0), sq_state(**SQ1)])
         data = ctrl_state(nvmecs)
