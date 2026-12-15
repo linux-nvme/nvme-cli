@@ -6,6 +6,7 @@
  */
 #pragma once
 
+#include <stdbool.h>
 #include <stddef.h>
 
 #include <nvme/lib-types.h>
@@ -37,6 +38,16 @@ char *micron_get_ctrl_name(struct libnvme_transport_handle *hdl);
  * string.
  */
 char *micron_get_ns_name(struct libnvme_transport_handle *hdl);
+
+/**
+ * micron_pcie_aer_supported() - Whether this platform reaches the AER
+ * registers
+ *
+ * Return: true when micron_get_pcie_aer_errors() and
+ * micron_clear_pcie_aer_correctable_errors() access the PCIe AER registers
+ * on this platform, false when they only report -ENOTSUP.
+ */
+bool micron_pcie_aer_supported(void);
 
 /**
  * micron_get_pcie_aer_errors() - Retrieve PCIe AER error counts

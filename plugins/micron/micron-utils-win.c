@@ -16,6 +16,11 @@
 #include "nvme-print.h"
 #include "src/cleanup.h"
 
+bool micron_pcie_aer_supported(void)
+{
+	return false;
+}
+
 int micron_get_pcie_aer_errors(struct libnvme_transport_handle *hdl,
 	__u32 *correctable_errors, __u32 *uncorrectable_errors)
 {

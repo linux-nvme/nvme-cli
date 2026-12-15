@@ -3,7 +3,7 @@ nvme-micron-clear-pcie-correctable-errors(1)
 
 NAME
 ----
-nvme-micron-clear-pcie-correctable-errors - Clears correctable PCIe correctable errors of given Micron device
+nvme-micron-clear-pcie-correctable-errors - Clear PCIe correctable errors of a Micron device
 
 SYNOPSIS
 --------
@@ -12,14 +12,29 @@ SYNOPSIS
 
 DESCRIPTION
 -----------
-This command clears correctable pcie errors for the specified Micron device.
+This command clears the PCIe correctable errors of the specified Micron
+device.
 
 The <device> parameter is mandatory and may be either the NVMe
 character device (ex: /dev/nvme0), or a namespace block device (ex:
-/dev/nvme0n1). 
+/dev/nvme0n1).
 
-This will only work on Micron devices devices of model numbers 54XX. Support for new
-devices may be added subsequently.
+What is cleared depends on the drive model:
+
+* M51CX, M51BY and M51CY drives clear their PCIe correctable error
+  counters with Set Features (Feature Identifier C3h), and then the PCIe
+  AER Correctable Error Status register is cleared. On platforms that
+  cannot access the AER registers (Windows, FreeBSD), only the drive
+  counters are cleared, and with --verbose a message says so. If the Set
+  Features command fails, the command fails without clearing the AER
+  register.
+* M5407 drives clear their PCIe correctable error counters with a
+  vendor-specific admin command.
+* Other drives, and M5407 drives whose clear command fails, have the PCIe
+  AER Correctable Error Status register cleared. This is supported on
+  Linux only.
+
+Clearing the AER register prints its value read back after the clear.
 
 OPTIONS
 -------
@@ -29,7 +44,7 @@ include::global-options.txt[]
 
 EXAMPLES
 --------
-* Retrieve NAND statistics information
+* Clear the PCIe correctable errors
 +
 ------------
 # nvme micron clear-pcie-correctable-errors /dev/nvme0

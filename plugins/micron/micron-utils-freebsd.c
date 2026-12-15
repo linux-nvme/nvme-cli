@@ -26,6 +26,11 @@
  * reading/writing arbitrary config-space registers (the AER status/mask
  * registers) has no sysctl equivalent, so this isn't implemented here.
  */
+bool micron_pcie_aer_supported(void)
+{
+	return false;
+}
+
 int micron_get_pcie_aer_errors(struct libnvme_transport_handle *hdl,
 	__u32 *correctable_errors, __u32 *uncorrectable_errors)
 {
