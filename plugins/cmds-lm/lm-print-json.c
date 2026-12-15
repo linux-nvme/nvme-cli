@@ -67,7 +67,8 @@ static void json_controller_state_data(struct nvme_lm_controller_state_data *dat
 	json_object_add_value_array(nvmecs, "io completion queue list", iocqs);
 
 	for (int i = 0; i < niocq; i++) {
-		struct nvme_lm_io_completion_queue_data *cq = &data->data.cqs[i];
+		struct nvme_lm_io_completion_queue_data *cq =
+			&data->data.cqs[niosq + i];
 		struct json_object *cq_obj = json_create_object();
 
 		json_object_add_value_uint64(cq_obj, "io completion prp entry 1",

@@ -444,6 +444,20 @@ class LmMigrationRecvTest(MockTestCase):
             self.assertEqual(cq['io completion queue attributes'],
                              want['attr'])
 
+    @needs_json
+    def test_json_completion_queues_after_submission_queues(self):
+        data = ctrl_state(nvme_ctrl_state([sq_state(**SQ0)],
+                                          [cq_state(**CQ0)]))
+        cs = json.loads(self.recv(data, '-o', 'json').stdout)[
+            'nvme controller state']
+        cq, = cs['io completion queue list']
+        self.assertEqual(cq['io completion prp entry 1'], CQ0['prp1'])
+        self.assertEqual(cq['io completion queue size'], CQ0['qsize'])
+        self.assertEqual(cq['io completion queue identifier'], CQ0['qid'])
+        self.assertEqual(cq['io completion queue head pointer'], CQ0['hp'])
+        self.assertEqual(cq['io completion queue tail pointer'], CQ0['tp'])
+        self.assertEqual(cq['io completion queue attributes'], CQ0['attr'])
+
     def test_binary(self):
         data = ctrl_state(nvme_ctrl_state([sq_state(**SQ0)],
                                           [cq_state(**CQ0)]))
