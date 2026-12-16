@@ -6599,6 +6599,7 @@ _nvme () {
 				_sub=(
 					'clear-fw-activate-history:Clear Firmware Update History'
 					'clear-pcie-correctable-errors:Clear PCIe Correctable Error Counters'
+					'clear-pcie-uncorrectable-errors:Clear PCIe Uncorrectable Error Counters'
 					'device-capability-log:Retrieve Device Capabilities Log Page'
 					'eol-plp-failure-mode:Define EOL or PLP Circuitry Failure Mode'
 					'error-recovery-log:Retrieve Error Recovery Log Page'
@@ -6684,6 +6685,33 @@ _nvme () {
 					)
 					_arguments '*:: :->subcmds'
 					_nvme_describe "nvme ocp clear-pcie-correctable-errors options" _ocp_clear_pcie_correctable_errors
+					_nvme_has_device || compadd -- /dev/nvme*(N)
+					;;
+
+				(clear-pcie-uncorrectable-errors)
+					_nvme_opt_vals "--output-format -o" "normal json binary" \
+					               "--output-format-version" "1 2" \
+					               "--timeout" "infinite -1" && return
+					local _ocp_clear_pcie_uncorrectable_errors
+					_ocp_clear_pcie_uncorrectable_errors=(
+						--dry-run':show command instead of executing'
+						--no-ioctl-probing':disable 64-bit IOCTL support probing'
+						--no-retries':disable retry logic on errors'
+						--no-uuid':Skip UUID index search (UUID index not required for OCP 1.0)'
+						-n':alias for --no-uuid'
+						--output-format=':Output format: normal|json|binary'
+						-o':alias for --output-format'
+						--output-format-version=':output format version: 1|2'
+						--quiet':suppress informational output'
+						--set-options=':set a libnvme library option (key=value[,key=value,...]);'
+						--timeout=':timeout value, in milliseconds'
+						--verbose':Increase output verbosity'
+						-v':alias for --verbose'
+						--help':show help'
+						-h':alias for --help'
+					)
+					_arguments '*:: :->subcmds'
+					_nvme_describe "nvme ocp clear-pcie-uncorrectable-errors options" _ocp_clear_pcie_uncorrectable_errors
 					_nvme_has_device || compadd -- /dev/nvme*(N)
 					;;
 
