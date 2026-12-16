@@ -449,4 +449,8 @@ if python3.found()
     if 'intel' in selected_plugins
         subdir('intel')
     endif
+
+    if 'inspur' in selected_plugins
+        subdir('inspur')
+    endif
 endif
