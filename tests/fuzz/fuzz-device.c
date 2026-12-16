@@ -463,6 +463,10 @@ static const struct {
 	  .opts = { {}, { "--output-format=column" } } },
 	{ { "netapp", "ontapdevices" },
 	  .opts = { {}, { "--output-format=column" } } },
+	{ { "ocp", "clear-fw-activate-history" },
+	  .opts = { {}, { "--no-uuid" } } },
+	{ { "ocp", "clear-pcie-correctable-errors" }, "--sel",
+	  .opts = { {}, { "--no-uuid" } } },
 };
 
 #define NR_COMMANDS ARRAY_SIZE(commands)
