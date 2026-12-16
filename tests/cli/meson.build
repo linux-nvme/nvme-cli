@@ -453,4 +453,8 @@ if python3.found()
     if 'inspur' in selected_plugins
         subdir('inspur')
     endif
+
+    if 'ymtc' in selected_plugins
+        subdir('ymtc')
+    endif
 endif
