@@ -710,8 +710,22 @@ int get_vu_event_id_ascii_string(const struct ocp_telemetry_logs *logs,
 	if (!logs->string)
 		return -1;
 
-	return ocp_event_ascii_string(logs, pocp_ts_header->vu_ests,
-				      pocp_ts_header->vu_estsz, identifier,
+	if (!ocp_event_ascii_string(logs, pocp_ts_header->vu_ests,
+				    pocp_ts_header->vu_estsz, identifier,
+				    debug_event_class, description))
+		return 0;
+
+	/*
+	 * Bytes 2:1 of a VU class event can be interpreted as both its
+	 * Event Identifier (EVENTD-2) and its VU Event Identifier (EVC-VU-2),
+	 * so either table may name it. For VU class events only (>= 80h),
+	 * support either interpretation when looking up the ASCII string.
+	 */
+	if (debug_event_class < 0x80)
+		return -1;
+
+	return ocp_event_ascii_string(logs, pocp_ts_header->ests,
+				      pocp_ts_header->estsz, identifier,
 				      debug_event_class, description);
 }
 

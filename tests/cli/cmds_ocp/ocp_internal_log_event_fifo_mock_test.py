@@ -45,7 +45,8 @@ Tests in this module verify:
     to its encapsulated statistics.
   * Event String and VU Event String lookups match on (class,
     identifier), not identifier alone, for every class, and come from the
-    VU table from class 80h up.
+    VU table from class 80h up, falling back to the Event String Table
+    there only.
   * An Event ID the spec defines for classes 01h-0Dh is named with the
     spec's name when the Event String Table has no entry for it
     (TELSLG-14); a string log entry wins, and reserved, obsolete and
@@ -718,13 +719,19 @@ class TestEventClassDecode(EventFifoTestBase):
 
     def test_vendor_unique_classes(self):
         """Classes 80h..FFh are all VU data, and their Event String comes
-        from the VU Event String Table."""
+        from the VU Event String Table, or from the Event String Table
+        when the VU table has no entry for the pair (EVENTD-2)."""
         data = bytes.fromhex('0102030405060708')
         telemetry = one_fifo(layout.event(0x80, 0x99, data),
                              layout.event(0xFF, 0x99, data),
-                             layout.event(0x80, 0x9A))
+                             layout.event(0x80, 0x9A),
+                             layout.event(0x81, 0x99, data),
+                             layout.event(0x80, 0x9B))
         log = strings(
-            event_strings={(0x80, 0x99): 'EST DECOY'},
+            event_strings={(0x80, 0x99): 'EST DECOY',
+                           (0x81, 0x99): 'EST CLASS 81',
+                           (0x80, 0x9C): 'OTHER ID',
+                           (0x82, 0x9B): 'OTHER CLASS'},
             vu_event_strings={(0x80, 0x99): 'VU CLASS 80',
                               (0xFF, 0x99): 'VU CLASS FF'})
         self.assert_events(telemetry, log, [
@@ -733,6 +740,9 @@ class TestEventClassDecode(EventFifoTestBase):
             {**common(0xFF, 0x99, 2, 'VU CLASS FF'),
              'VU Data': '0102030405060708'},
             {**common(0x80, 0x9A, 0), 'VU Data': ''},
+            {**common(0x81, 0x99, 2, 'EST CLASS 81'),
+             'VU Data': '0102030405060708'},
+            {**common(0x80, 0x9B, 0), 'VU Data': ''},
         ])
 
     def test_event_string_is_keyed_on_class_and_identifier(self):
