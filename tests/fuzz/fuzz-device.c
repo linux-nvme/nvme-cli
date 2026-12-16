@@ -463,6 +463,9 @@ static const struct {
 	  .opts = { {}, { "--output-format=column" } } },
 	{ { "netapp", "ontapdevices" },
 	  .opts = { {}, { "--output-format=column" } } },
+	{ { "memblaze", "lat-stats-print" } },
+	{ { "memblaze", "lat-log-print" } },
+	{ { "memblaze", "perf-stats-print-x" } },
 };
 
 #define NR_COMMANDS ARRAY_SIZE(commands)
