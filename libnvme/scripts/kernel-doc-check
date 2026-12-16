@@ -7,8 +7,12 @@ kernel_doc=$(dirname $0)/kernel-doc
 # locale supplied by the environment.
 export LC_ALL="${LC_ALL:-C}"
 
-"$kernel_doc" -none "$@" 2>&1 |
-  grep '\(warning\|error\)'
+out=$("$kernel_doc" -none "$@" 2>&1)
+rc=$?
+if [ $rc -ne 0 ]; then
+	printf '%s\n' "$out"
+	echo "kernel-doc failed with exit status $rc"
+	exit 1
+fi
 
-# check that kernel-doc succeeded, but the grep failed
-[ ${PIPESTATUS[0]} -eq 0 -a ${PIPESTATUS[1]} -eq 1 ]
+! printf '%s\n' "$out" | grep '\(warning\|error\)'
