@@ -41,6 +41,7 @@ jobs:
           update: true
           install: >-
             git
+            perl
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-pkgconf
             mingw-w64-ucrt-x86_64-meson
@@ -86,6 +87,7 @@ jobs:
           update: true
           install: >-
             git
+            perl
             mingw-w64-clang-aarch64-clang
             mingw-w64-clang-aarch64-pkgconf
             mingw-w64-clang-aarch64-meson
