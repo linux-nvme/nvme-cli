@@ -463,6 +463,9 @@ static const struct {
 	  .opts = { {}, { "--output-format=column" } } },
 	{ { "netapp", "ontapdevices" },
 	  .opts = { {}, { "--output-format=column" } } },
+	{ { "micron", "vs-cloud-log" }, .pci = true },
+	{ { "micron", "vs-work-load-log" }, .pci = true },
+	{ { "micron", "vs-vendor-telemetry-log" }, .pci = true },
 };
 
 #define NR_COMMANDS ARRAY_SIZE(commands)
