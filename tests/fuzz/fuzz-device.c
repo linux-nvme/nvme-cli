@@ -469,6 +469,10 @@ static const struct {
 	{ { "micron", "vs-cloud-log" }, .pci = true },
 	{ { "micron", "vs-work-load-log" }, .pci = true },
 	{ { "micron", "vs-vendor-telemetry-log" }, .pci = true },
+	{ { "ocp", "clear-fw-activate-history" },
+	  .opts = { {}, { "--no-uuid" } } },
+	{ { "ocp", "clear-pcie-correctable-errors" }, "--sel",
+	  .opts = { {}, { "--no-uuid" } } },
 };
 
 #define NR_COMMANDS ARRAY_SIZE(commands)
