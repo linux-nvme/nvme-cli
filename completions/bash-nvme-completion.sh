@@ -3656,6 +3656,15 @@ plugin_ocp_opts () {
 			               "--timeout" "infinite -1"
 			;;
 
+		"clear-pcie-uncorrectable-errors")
+			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
+			valopts+=" --output-format -o --output-format-version --set-options --timeout"
+
+			_nvme_opt_vals "--output-format -o" "normal json binary" \
+			               "--output-format-version" "1 2" \
+			               "--timeout" "infinite -1"
+			;;
+
 		"device-capability-log")
 			opts+=" --dry-run --no-ioctl-probing --no-retries --no-uuid -n --output-format= -o --output-format-version= --quiet --set-options= --timeout= --verbose -v"
 			valopts+=" --output-format -o --output-format-version --set-options --timeout"
@@ -5808,7 +5817,7 @@ _nvme_subcmds () {
 		[ns]="attach create delete detach get-id"
 		[nvidia]="id-ctrl"
 		[nvme-mi]="recv send"
-		[ocp]="clear-fw-activate-history clear-pcie-correctable-errors device-capability-log eol-plp-failure-mode error-recovery-log fw-activate-history get-clear-pcie-correctable-errors get-dssd-async-event-config get-dssd-power-state-feature get-enable-ieee1667-silo get-error-injection get-idle-wakeup-time get-latency-monitor get-plp-health-check-interval get-telemetry-profile hardware-component-log internal-log latency-monitor-log persistent-event-log set-dssd-async-event-config set-dssd-power-state-feature set-enable-ieee1667-silo set-error-injection set-latency-monitor-feature set-plp-health-check-interval set-telemetry-profile smart-add-log tcg-configuration-log telemetry-string-log unsupported-reqs-log"
+		[ocp]="clear-fw-activate-history clear-pcie-correctable-errors clear-pcie-uncorrectable-errors device-capability-log eol-plp-failure-mode error-recovery-log fw-activate-history get-clear-pcie-correctable-errors get-dssd-async-event-config get-dssd-power-state-feature get-enable-ieee1667-silo get-error-injection get-idle-wakeup-time get-latency-monitor get-plp-health-check-interval get-telemetry-profile hardware-component-log internal-log latency-monitor-log persistent-event-log set-dssd-async-event-config set-dssd-power-state-feature set-enable-ieee1667-silo set-error-injection set-latency-monitor-feature set-plp-health-check-interval set-telemetry-profile smart-add-log tcg-configuration-log telemetry-string-log unsupported-reqs-log"
 		[registry]="delete list retrieve update"
 		[resv]="acquire register release report"
 		[rpmb]="info program-key read-config read-counter read-data write-config write-data"
