@@ -466,6 +466,9 @@ static const struct {
 	{ { "memblaze", "lat-stats-print" } },
 	{ { "memblaze", "lat-log-print" } },
 	{ { "memblaze", "perf-stats-print-x" } },
+	{ { "micron", "vs-cloud-log" }, .pci = true },
+	{ { "micron", "vs-work-load-log" }, .pci = true },
+	{ { "micron", "vs-vendor-telemetry-log" }, .pci = true },
 };
 
 #define NR_COMMANDS ARRAY_SIZE(commands)
