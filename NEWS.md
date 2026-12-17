@@ -12,6 +12,13 @@
   `--vmlt`, `--svmt`, `--luvt` or `--lovt`, even with a value of 0, and
   any `--act` other than 1 still issue Set Features.
 
+### nvme-cli
+
+* `nvme lm migration-recv` decodes version 1 of the NVMe Controller
+  State (NVMe 2.4): the state of the Admin Queues, the I/O queues, the
+  outstanding Asynchronous Event Request commands and the pending
+  events. Before, it printed only the version.
+
 ### Documentation
 
 * The documentation of the GitHub wiki moved into the source tree, as
