@@ -3880,7 +3880,8 @@ struct nvme_lm_io_completion_queue_data {
 };
 
 /**
- * struct nvme_lm_nvme_controller_state_data_header - Controller State data structure header
+ * struct nvme_lm_nvme_controller_state_data_header - Header of version 0 of
+ * the NVMe Controller State data structure
  *
  * @ver:   The version of this data structure.
  * @niosq: The number of I/O Submission Queues contained in this data structure.
@@ -3895,8 +3896,78 @@ struct nvme_lm_nvme_controller_state_data_header {
 };
 
 /**
- * struct nvme_lm_nvme_controller_state_data - NVMe Controller State data structure describes the
- * state of a NVMe Controller's I/O Submission and I/O Completion queues
+ * struct nvme_lm_nvme_controller_state_data_header_v1 - Header of version 1
+ * of the NVMe Controller State data structure
+ *
+ * @ver:    The version of this data structure: 1.
+ * @noaerc: Number of Outstanding Asynchronous Event Request Commands
+ *	    (NOAERC).
+ * @nper:   Number of Pending Events to Report (NPER).
+ * @rsvd6:  Reserved
+ * @ama:    Admin Migration Attributes (AMA), see
+ *	    &enum nvme_lm_admin_migration_attributes.
+ * @aqa:    Admin Queue Attributes (AQA).
+ * @rsvd12: Reserved
+ * @asq:    Admin Submission Queue Base Address (ASQ).
+ * @asqhp:  Admin Submission Queue Head Pointer (ASQHP).
+ * @asqtp:  Admin Submission Queue Tail Pointer (ASQTP).
+ * @rsvd28: Reserved
+ * @acq:    Admin Completion Queue Base Address (ACQ).
+ * @acqhp:  Admin Completion Queue Head Pointer (ACQHP).
+ * @acqtp:  Admin Completion Queue Tail Pointer (ACQTP).
+ * @intm:   Interrupt Mask (INTM).
+ * @cc:     Controller Configuration (CC).
+ * @csts:   Controller Status (CSTS).
+ * @niosq:  The number of I/O Submission Queues contained in this data
+ *	    structure.
+ * @niocq:  The number of I/O Completion Queues contained in this data
+ *	    structure.
+ *
+ * The header is followed by the I/O Submission Queue list, the I/O
+ * Completion Queue list, the Command Identifiers of the outstanding
+ * Asynchronous Event Request commands, 2 bytes each, and the Pending
+ * Events To Report list (&struct nvme_lm_pending_event_data). The lists
+ * are not padded: the first queue state starts at byte 60.
+ */
+struct nvme_lm_nvme_controller_state_data_header_v1 {
+	__le16 ver;
+	__le16 noaerc;
+	__le16 nper;
+	__u8   rsvd6;
+	__u8   ama;
+	__le32 aqa;
+	__u8   rsvd12[4];
+	__le64 asq;
+	__le16 asqhp;
+	__le16 asqtp;
+	__u8   rsvd28[4];
+	__le64 acq;
+	__le16 acqhp;
+	__le16 acqtp;
+	__le32 intm;
+	__le32 cc;
+	__le32 csts;
+	__le16 niosq;
+	__le16 niocq;
+} __attribute__((packed));
+
+/**
+ * struct nvme_lm_pending_event_data - Pending Event data structure
+ *
+ * @cqed0: Completion Queue Entry Dword 0 (CQED0) of the pending
+ *	   asynchronous event.
+ * @cqed1: Completion Queue Entry Dword 1 (CQED1) of the pending
+ *	   asynchronous event.
+ */
+struct nvme_lm_pending_event_data {
+	__le32 cqed0;
+	__le32 cqed1;
+};
+
+/**
+ * struct nvme_lm_nvme_controller_state_data - Version 0 of the NVMe
+ * Controller State data structure: the state of a NVMe Controller's I/O
+ * Submission and I/O Completion queues
  *
  * @hdr: Header
  * @sqs: I/O Submission Queue list
@@ -4103,6 +4174,21 @@ enum nvme_lm_queue_attributes {
 #define NVME_LM_IOCQIEN(fid)	NVME_GET(fid, LM_IOCQIEN)
 #define NVME_LM_S0PT(fid)	NVME_GET(fid, LM_S0PT)
 #define NVME_LM_IOCQIV(fid)	NVME_GET(fid, LM_IOCQIV)
+
+/**
+ * enum nvme_lm_admin_migration_attributes - Admin Migration Attributes (AMA)
+ *
+ * @NVME_LM_AMA_S0PT_MASK:	Mask to get the value of the Phase Tag bit for
+ *				Slot 0 of the Admin Completion Queue.
+ * @NVME_LM_AMA_S0PT_SHIFT:	Shift to get the value of the Phase Tag bit for
+ *				Slot 0 of the Admin Completion Queue.
+ */
+enum nvme_lm_admin_migration_attributes {
+	NVME_LM_AMA_S0PT_MASK	= 0x1,
+	NVME_LM_AMA_S0PT_SHIFT	= 0,
+};
+
+#define NVME_LM_AMA_S0PT(ama)	NVME_GET(ama, LM_AMA_S0PT)
 
 /**
  * enum nvme_lm_ctrl_data_queue_fid - Controller Data Queue - Set Feature

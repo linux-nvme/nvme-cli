@@ -93,6 +93,20 @@ _Static_assert(offsetof(struct nvme_eom_lane_desc, edlen) == 16,
 _Static_assert(sizeof(struct nvme_lm_ctrl_data_queue_fid_data) == 512,
 	       "nvme_lm_ctrl_data_queue_fid_data size");
 
+_Static_assert(
+	sizeof(struct nvme_lm_nvme_controller_state_data_header_v1) == 60,
+	"nvme_lm_nvme_controller_state_data_header_v1 size");
+_Static_assert(
+	offsetof(struct nvme_lm_nvme_controller_state_data_header_v1,
+		 asq) == 16,
+	"nvme_lm_nvme_controller_state_data_header_v1.asq");
+_Static_assert(
+	offsetof(struct nvme_lm_nvme_controller_state_data_header_v1,
+		 acq) == 32,
+	"nvme_lm_nvme_controller_state_data_header_v1.acq");
+_Static_assert(sizeof(struct nvme_lm_pending_event_data) == 8,
+	       "nvme_lm_pending_event_data size");
+
 int main(void)
 {
 	return 0;
