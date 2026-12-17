@@ -473,6 +473,8 @@ static const struct {
 	  .opts = { {}, { "--no-uuid" } } },
 	{ { "ocp", "clear-pcie-correctable-errors" }, "--sel",
 	  .opts = { {}, { "--no-uuid" } } },
+	/* without --output-file, migration-recv decodes what it reads */
+	{ { "lm", "migration-recv", "--sel=0" }, "--numd" },
 };
 
 #define NR_COMMANDS ARRAY_SIZE(commands)
