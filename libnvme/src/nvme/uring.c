@@ -284,7 +284,9 @@ __shr_public int libnvme_reap_passthru(
 		if (!req)
 			return -EIO;
 
-		if (err < 0 && hdl->decide_retry(hdl, req->cmd, err)) {
+		if (err < 0 &&
+		    __libnvme_decide_retry_call(hdl, req->cmd, err,
+						req->user_data)) {
 			err = nvme_submit_uring_cmd(hdl, req);
 			if (!err)
 				continue;

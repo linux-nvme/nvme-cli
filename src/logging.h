@@ -29,7 +29,7 @@ void *nvme_submit_entry(struct libnvme_transport_handle *hdl,
 void nvme_submit_exit(struct libnvme_transport_handle *hdl,
 		struct libnvme_passthru_cmd *cmd, int err, void *user_data);
 bool nvme_decide_retry(struct libnvme_transport_handle *hdl,
-		struct libnvme_passthru_cmd *cmd, int err);
+		struct libnvme_passthru_cmd *cmd, int err, void *user_data);
 
 void *nvme_mi_submit_entry(struct libnvme_mi_ep *ep, __u8 type,
 		const struct nvme_mi_msg_hdr *hdr, size_t hdr_len,

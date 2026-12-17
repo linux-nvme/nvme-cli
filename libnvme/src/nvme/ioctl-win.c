@@ -454,7 +454,7 @@ static int submit_storage_protocol_command(
 		} else {
 			err = -get_errno_from_error(last_error);
 		}
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err) {
 		libnvme_msg(hdl->ctx, LIBNVME_LOG_DEBUG, "%s: failed, "
@@ -716,7 +716,7 @@ static int submit_io_flush(struct libnvme_transport_handle *hdl,
 			err = -get_errno_from_error(last_error);
 		else
 			err = get_status_from_scsi_status(pass_through, buffer);
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err) {
 		log_scsi_pass_through_error(hdl, __func__, pass_through,
@@ -871,7 +871,7 @@ static int submit_io_write(struct libnvme_transport_handle *hdl,
 			err = -get_errno_from_error(last_error);
 		else
 			err = get_status_from_scsi_status(pass_through, buffer);
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err) {
 		log_scsi_pass_through_error(hdl, __func__, pass_through,
@@ -959,7 +959,7 @@ static int submit_io_read(struct libnvme_transport_handle *hdl,
 			err = -get_errno_from_error(last_error);
 		else
 			err = get_status_from_scsi_status(pass_through, buffer);
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err) {
 		log_scsi_pass_through_error(hdl, __func__, pass_through,
@@ -1151,7 +1151,7 @@ static int submit_io_dsm_deallocate(struct libnvme_transport_handle *hdl,
 			err = -get_errno_from_error(last_error);
 		else
 			err = get_status_from_scsi_status(pass_through, buffer);
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err) {
 		log_scsi_pass_through_error(hdl, __func__, pass_through,
@@ -1320,7 +1320,7 @@ static int submit_admin_get_log_page(struct libnvme_transport_handle *hdl,
 			return submit_storage_protocol_command(hdl, cmd, true, true, user_data);
 		}
 		err = -get_errno_from_error(last_error);
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err) {
 		libnvme_msg(hdl->ctx, LIBNVME_LOG_DEBUG, "%s: failed, "
@@ -1423,7 +1423,7 @@ static int submit_admin_identify(struct libnvme_transport_handle *hdl,
 
 		last_error = GetLastError();
 		err = -get_errno_from_error(last_error);
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err) {
 		libnvme_msg(hdl->ctx, LIBNVME_LOG_DEBUG, "%s: failed, "
@@ -1529,7 +1529,7 @@ static int submit_admin_set_features(struct libnvme_transport_handle *hdl,
 
 		last_error = GetLastError();
 		err = -get_errno_from_error(last_error);
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err) {
 		libnvme_msg(hdl->ctx, LIBNVME_LOG_DEBUG, "%s: failed, "
@@ -1649,7 +1649,7 @@ static int submit_admin_get_features(struct libnvme_transport_handle *hdl,
 
 		last_error = GetLastError();
 		err = get_features_status(last_error);
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err) {
 		libnvme_msg(hdl->ctx, LIBNVME_LOG_DEBUG, "%s: failed, "
@@ -1828,7 +1828,7 @@ static int submit_admin_fw_commit(struct libnvme_transport_handle *hdl,
 
 		last_error = GetLastError();
 		err = get_firmware_command_status(last_error);
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err) {
 		libnvme_msg(hdl->ctx, LIBNVME_LOG_DEBUG,
@@ -1915,7 +1915,7 @@ static int submit_admin_fw_download(struct libnvme_transport_handle *hdl,
 		if (result)
 			break;
 		err = get_firmware_command_status(GetLastError());
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err)
 		goto out_free_buffer;
@@ -2047,7 +2047,7 @@ static int submit_admin_sanitize_reinit_media(
 
 		last_error = GetLastError();
 		err = -get_errno_from_error(last_error);
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err) {
 		libnvme_msg(hdl->ctx, LIBNVME_LOG_DEBUG, "%s: failed, "
@@ -2190,7 +2190,7 @@ static int submit_admin_format_nvm_user_data_erase(
 			err = -get_errno_from_error(last_error);
 		else
 			err = get_status_from_scsi_status(pass_through, buffer);
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err) {
 		log_scsi_pass_through_error(hdl, __func__, pass_through,
@@ -2242,7 +2242,7 @@ static int submit_admin_format_nvm_crypto_erase(
 		if (result)
 			break;
 		err = -get_errno_from_error(GetLastError());
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	cmd->result = 0;
 
@@ -2398,7 +2398,7 @@ static int submit_admin_security_send_receive(
 			err = -get_errno_from_error(last_error);
 		else
 			err = get_status_from_scsi_status(pass_through, buffer);
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	if (err) {
 		log_scsi_pass_through_error(hdl, __func__, pass_through,

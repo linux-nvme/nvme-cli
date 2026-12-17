@@ -148,6 +148,7 @@ LIBNVME_3 {
 		libnvme_transport_handle_is_mi;
 		libnvme_transport_handle_is_ns;
 		libnvme_transport_handle_set_decide_retry;
+		libnvme_transport_handle_set_decide_retry2;
 		libnvme_transport_handle_set_submit_entry;
 		libnvme_transport_handle_set_submit_exit;
 		libnvme_transport_handle_set_timeout;

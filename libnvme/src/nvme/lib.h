@@ -301,6 +301,34 @@ void libnvme_transport_handle_set_decide_retry(
 				struct libnvme_passthru_cmd *cmd, int err));
 
 /**
+ * libnvme_transport_handle_set_decide_retry2() - Install a retry-decision
+ * callback with per-command user data
+ * @hdl:	Transport handle to configure
+ * @decide_retry: Callback used to determine whether a passthrough command
+ *		should be retried after an error. The function is called with
+ *		the command that failed, the error code returned by the kernel
+ *		or device, and the @user_data pointer returned earlier by the
+ *		submit-entry callback for this command. The callback should
+ *		return true if the submission path should retry the command,
+ *		or false if the error is final.
+ *
+ * Like libnvme_transport_handle_set_decide_retry(), but the callback also
+ * receives the per-command user data, allowing retry state (for example a
+ * retry budget) to be tracked per command rather than globally. When both
+ * callbacks are installed, this one takes precedence.
+ *
+ * Passing NULL removes the callback and reverts to the callback installed
+ * with libnvme_transport_handle_set_decide_retry(), if any.
+ *
+ * Return: None.
+ */
+void libnvme_transport_handle_set_decide_retry2(
+		struct libnvme_transport_handle *hdl,
+		bool (*decide_retry)(struct libnvme_transport_handle *hdl,
+				struct libnvme_passthru_cmd *cmd, int err,
+				void *user_data));
+
+/**
  * libnvme_transport_handle_set_timeout() - Set the default command timeout
  * @hdl:	Transport handle to configure
  * @timeout_ms:	Timeout in milliseconds. A value of 0 means use the kernel
