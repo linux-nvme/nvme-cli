@@ -570,14 +570,15 @@ int libnvme_mi_submit(struct libnvme_mi_ep *ep, struct libnvme_mi_req *req,
 
 	if (rc) {
 		libnvme_msg(ep->ctx, LIBNVME_LOG_INFO, "transport failure\n");
-		return rc;
+		goto out;
 	}
 
 	if (ep->transport->mic_enabled) {
 		rc = libnvme_mi_verify_resp_mic(resp);
 		if (rc) {
 			libnvme_msg(ep->ctx, LIBNVME_LOG_WARN, "crc mismatch\n");
-			return -EBADMSG;
+			rc = -EBADMSG;
+			goto out;
 		}
 	}
 
@@ -585,19 +586,22 @@ int libnvme_mi_submit(struct libnvme_mi_ep *ep, struct libnvme_mi_req *req,
 	if (resp->hdr_len < sizeof(struct nvme_mi_msg_hdr)) {
 		libnvme_msg(ep->ctx, LIBNVME_LOG_DEBUG,
 			 "Bad response header len: %zd\n", resp->hdr_len);
-		return -EPROTO;
+		rc = -EPROTO;
+		goto out;
 	}
 
 	if (resp->hdr->type != NVME_MI_MSGTYPE_NVME) {
 		libnvme_msg(ep->ctx, LIBNVME_LOG_DEBUG,
 			 "Invalid message type 0x%02x\n", resp->hdr->type);
-		return -EPROTO;
+		rc = -EPROTO;
+		goto out;
 	}
 
 	if (!(resp->hdr->nmp & (NVME_MI_ROR_RSP << 7))) {
 		libnvme_msg(ep->ctx, LIBNVME_LOG_DEBUG,
 			 "ROR value in response indicates a request\n");
-		return -EIO;
+		rc = -EIO;
+		goto out;
 	}
 
 	if ((resp->hdr->nmp & 0x1) != (req->hdr->nmp & 0x1)) {
@@ -605,13 +609,17 @@ int libnvme_mi_submit(struct libnvme_mi_ep *ep, struct libnvme_mi_req *req,
 			 "Command slot mismatch: req %d, resp %d\n",
 			 req->hdr->nmp & 0x1,
 			 resp->hdr->nmp & 0x1);
-		return -EIO;
+		rc = -EIO;
+		goto out;
 	}
 
+	rc = 0;
+
+out:
 	ep->mi_submit_exit(ep, resp->hdr->type, resp->hdr, resp->hdr_len,
 		resp->data, resp->data_len, user_data);
 
-	return 0;
+	return rc;
 }
 
 __shr_public int libnvme_mi_set_csi(struct libnvme_mi_ep *ep, uint8_t csi)
