@@ -3806,16 +3806,13 @@ __shr_public const char *libnvmf_get_default_trsvcid(const char *transport,
 static int libnvme_add_ctrl(struct libnvmf_context *fctx,
 		struct libnvme_host *h, struct libnvme_ctrl *c)
 {
-	/* Upper limit of retries, even if the hook keeps asking */
-	const int max_retries = 10;
-	int retries = 0;
 	int err;
 
 retry:
 	err = libnvmf_add_ctrl(h, c);
 	if (!err)
 		return 0;
-	if (retries++ < max_retries && fctx->hooks.decide_retry &&
+	if (fctx->hooks.decide_retry &&
 	    fctx->hooks.decide_retry(fctx, err, fctx->hooks.user_data))
 		goto retry;
 
