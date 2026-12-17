@@ -26,6 +26,7 @@ static inline struct lm_print_ops *lm_get_json_print_ops(nvme_print_flags_t flag
 
 size_t lm_nvme_controller_state_len(struct nvme_lm_controller_state_data *data,
 				    size_t len);
+int lm_list_entries(size_t *len, int n, size_t size);
 void lm_show_controller_state_data(struct nvme_lm_controller_state_data *data, size_t len,
 				   __u32 offset, nvme_print_flags_t flags);
 void lm_show_controller_data_queue(struct nvme_lm_ctrl_data_queue_fid_data *data,
