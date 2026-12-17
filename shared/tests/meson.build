@@ -308,6 +308,10 @@ test_sig_util = executable(
         config_dep,
         shared_dep,
     ],
+    # The crash-handler test checks that the trace names its frames;
+    # a static binary has no dynamic symbols to name them with
+    export_dynamic: host_system != 'windows',
+    c_args: is_static ? ['-DSIG_UTIL_TEST_STATIC'] : [],
 )
 
 test('shared - sig-util', test_sig_util, suite: 'unit')

@@ -28,6 +28,8 @@ nvme_keysd = executable(
         libsystemd_dep,
         shared_dep,
     ],
+    # Export the symbols so a crash stack trace names the frames
+    export_dynamic: true,
     install: true,
     install_dir: sbindir,
     install_tag: 'nvme-keysd',
@@ -53,6 +55,8 @@ if want_kmip
             openssl_dep,
             shared_dep,
         ],
+        # Export the symbols so a crash stack trace names the frames
+        export_dynamic: true,
         install: true,
         install_dir: sbindir,
         install_tag: 'nvme-keysd',

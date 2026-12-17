@@ -20,6 +20,7 @@
 
 #include <daemon-util/log.h>
 #include <nvme/lib.h>
+#include <shared/sig-util.h>
 
 #include "config.h"
 #include "import.h"
@@ -145,6 +146,9 @@ int main(int argc, char **argv)
 	struct import_ctx *ic;
 	size_t nr_jobs;
 	int r = 0, c;
+
+	/* Best effort: a crash prints a stack trace, see #3716 */
+	(void)shr_install_crash_handler();
 
 	while ((c = getopt_long(argc, argv, "c:dh", long_opts,
 				NULL)) != -1) {

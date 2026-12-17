@@ -172,6 +172,9 @@ int nvme_main(int argc, char **argv)
 		return 1;
 	}
 
+	/* Best effort: a crash prints a stack trace, see #3716 */
+	(void)shr_install_crash_handler();
+
 #ifdef _WIN32
 	/*
 	 * Set stdout and stderr to binary mode to prevent Windows text-mode
