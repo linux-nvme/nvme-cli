@@ -25,7 +25,6 @@ struct submit_data {
 };
 
 int log_level;
-static struct submit_data mi_sb;
 
 bool is_printable_at_level(int level)
 {
@@ -212,14 +211,18 @@ void *nvme_mi_submit_entry(struct libnvme_mi_ep *ep, __u8 type,
 			   const struct nvme_mi_msg_hdr *hdr, size_t hdr_len,
 			   const void *data, size_t data_len)
 {
-	memset(&mi_sb, 0, sizeof(mi_sb));
+	struct submit_data *sb;
+
+	sb = calloc(1, sizeof(*sb));
+	if (!sb)
+		return NULL;
 
 	if (log_level >= LIBNVME_LOG_DEBUG) {
 		nvme_show_req(type, hdr, hdr_len, data, data_len);
-		gettimeofday(&mi_sb.start, NULL);
+		gettimeofday(&sb->start, NULL);
 	}
 
-	return &mi_sb;
+	return sb;
 }
 
 static void nvme_show_resp_admin(const struct nvme_mi_admin_resp_hdr *hdr, size_t hdr_len,
@@ -258,9 +261,11 @@ void nvme_mi_submit_exit(struct libnvme_mi_ep *ep, __u8 type,
 {
 	struct submit_data *sb = user_data;
 
-	if (log_level >= LIBNVME_LOG_DEBUG) {
+	if (sb && log_level >= LIBNVME_LOG_DEBUG) {
 		gettimeofday(&sb->end, NULL);
-		nvme_show_resp(type, hdr, hdr_len, data, data_len);
+		if (hdr_len >= sizeof(struct nvme_mi_admin_resp_hdr))
+			nvme_show_resp(type, hdr, hdr_len, data, data_len);
 		nvme_show_latency(sb->start, sb->end);
 	}
+	free(sb);
 }
