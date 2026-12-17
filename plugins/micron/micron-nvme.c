@@ -1040,6 +1040,8 @@ static int micron_clear_pcie_correctable_errors(int argc, char **argv,
 	enum eDriveModel model = UNKNOWN_MODEL;
 	struct libnvme_passthru_cmd admin_cmd = { 0 };
 	const char *desc = "Clear PCIe Device Correctable Errors";
+	bool counters_cleared = false;
+	const char *unreachable_msg;
 	__u64 result = 0;
 	__u8 fid = MICRON_FEATURE_CLEAR_PCI_CORRECTABLE_ERRORS;
 
@@ -1078,6 +1080,7 @@ static int micron_clear_pcie_correctable_errors(int argc, char **argv,
 				"Clearing the PCIe AER correctable error status is not supported on the current platform");
 			return 0;
 		}
+		counters_cleared = true;
 	} else if (model == M5407) {
 		admin_cmd.opcode = 0xD6;
 		admin_cmd.addr = 0;
@@ -1091,8 +1094,27 @@ static int micron_clear_pcie_correctable_errors(int argc, char **argv,
 
 	/* clear status bits using system commands */
 	err = micron_clear_pcie_aer_correctable_errors(hdl);
+	unreachable_msg = micron_pcie_aer_unreachable_msg(err);
+	if (!unreachable_msg)
+		return err;
 
-	return err;
+	/*
+	 * Kernel lockdown refuses PCI config space writes with -EPERM, even
+	 * as root (see kernel_lockdown(7)). A read-only sysfs (-EROFS), a
+	 * denied open (-EACCES) or a device without config space or an AER
+	 * capability (-ENOENT) leaves no way to reach the register either.
+	 * The kernel requires CAP_SYS_ADMIN for C3h, so after it -EACCES
+	 * points to a security policy, not missing privilege. If C3h has
+	 * cleared the drive's counters, report success without the AER
+	 * clear.
+	 */
+	if (!counters_cleared) {
+		nvme_show_error("%s", unreachable_msg);
+		return err;
+	}
+	nvme_show_verbose_result("Device correctable errors cleared!");
+	nvme_show_verbose_result("%s", unreachable_msg);
+	return 0;
 }
 
 static struct logpage {

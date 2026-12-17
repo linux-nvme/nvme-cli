@@ -52,6 +52,7 @@
 #include <endian.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <linux/ethtool.h>
 #include <linux/netlink.h>
 #include <linux/rtnetlink.h>
@@ -448,6 +449,24 @@ const char *default_opts =
 	"reconnect_delay,tls,tls_key,tos,traddr,transport,"
 	"trsvcid\n";
 
+/*
+ * With MOCK_OPEN_EROFS=<path> or MOCK_OPEN_EACCES=<path>, fail every open()
+ * of the file at <path> for writing with that errno, as a read-only sysfs
+ * mount or a denying security policy does.
+ */
+static bool open_refused(const char *var, const char *pathname, int flags)
+{
+	const char *fail = getenv(var);
+	char path[PATH_MAX];
+
+	if (!fail || !*fail || (flags & O_ACCMODE) == O_RDONLY)
+		return false;
+	if (!realpath(pathname, path))
+		return false;
+
+	return !strcmp(path, fail);
+}
+
 static int handle_open_intercept(const char *pathname, int flags)
 {
 	int instance, real_fd, sv[2];
@@ -456,6 +475,15 @@ static int handle_open_intercept(const char *pathname, int flags)
 
 	if (!pathname)
 		return -2;
+
+	if (open_refused("MOCK_OPEN_EROFS", pathname, flags)) {
+		errno = EROFS;
+		return -1;
+	}
+	if (open_refused("MOCK_OPEN_EACCES", pathname, flags)) {
+		errno = EACCES;
+		return -1;
+	}
 
 	if (!strcmp(pathname, "/dev/nvme-fabrics")) {
 		if (socketpair(AF_UNIX, SOCK_STREAM, 0, sv) < 0)
@@ -1720,4 +1748,67 @@ void *dlopen(const char *file, int mode)
 		orig_dlopen = (void *(*)(const char *, int))dlsym(RTLD_NEXT,
 								  "dlopen");
 	return orig_dlopen(file, mode);
+}
+
+/*
+ * With MOCK_PWRITE_EPERM=<path> or MOCK_PWRITE_EIO=<path>, fail every
+ * pwrite() to the file at <path> with that errno.
+ */
+static bool pwrite_refused(const char *var, int fd)
+{
+	const char *fail = getenv(var);
+	char link[64], path[4096];
+	ssize_t n;
+
+	if (!fail || !*fail)
+		return false;
+
+	snprintf(link, sizeof(link), "/proc/self/fd/%d", fd);
+	n = readlink(link, path, sizeof(path) - 1);
+	if (n < 0)
+		return false;
+	path[n] = '\0';
+
+	return !strcmp(path, fail);
+}
+
+typedef ssize_t (*orig_pwrite_t)(int fd, const void *buf, size_t count,
+				 off_t offset);
+typedef ssize_t (*orig_pwrite64_t)(int fd, const void *buf, size_t count,
+				   off64_t offset);
+
+ssize_t pwrite(int fd, const void *buf, size_t count, off_t offset)
+{
+	static orig_pwrite_t orig_pwrite;
+
+	if (pwrite_refused("MOCK_PWRITE_EPERM", fd)) {
+		errno = EPERM;
+		return -1;
+	}
+	if (pwrite_refused("MOCK_PWRITE_EIO", fd)) {
+		errno = EIO;
+		return -1;
+	}
+
+	if (!orig_pwrite)
+		orig_pwrite = (orig_pwrite_t)dlsym(RTLD_NEXT, "pwrite");
+	return orig_pwrite(fd, buf, count, offset);
+}
+
+ssize_t pwrite64(int fd, const void *buf, size_t count, off64_t offset)
+{
+	static orig_pwrite64_t orig_pwrite64;
+
+	if (pwrite_refused("MOCK_PWRITE_EPERM", fd)) {
+		errno = EPERM;
+		return -1;
+	}
+	if (pwrite_refused("MOCK_PWRITE_EIO", fd)) {
+		errno = EIO;
+		return -1;
+	}
+
+	if (!orig_pwrite64)
+		orig_pwrite64 = (orig_pwrite64_t)dlsym(RTLD_NEXT, "pwrite64");
+	return orig_pwrite64(fd, buf, count, offset);
 }

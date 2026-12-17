@@ -31,13 +31,23 @@ Tests in this module verify:
   * Which route each model takes, and the fall-back to AER when the M5407
     vendor route fails.
   * M51CX/BY/CY clearing the AER register after the 0xC3 feature, and
-    failing when either the feature or that AER clear fails.
+    failing when the feature fails, or when the AER clear fails for a
+    reason other than those below.
+  * A host with no way to reach the AER register -- kernel lockdown
+    refusing the write (EPERM), a read-only sysfs (EROFS), a denied open
+    (EACCES), or no config space, no extended config space or no AER
+    capability (ENOENT): M51CX/BY/CY succeed on the 0xC3 feature alone,
+    other models fail naming the cause.
   * vs-pcie-stats decoding: per-field counters from 0xD6, single status bits
     from the AER registers, the three text layouts and the JSON form.
   * clear-pcie-correctable-errors writing all ones to the correctable status
-    register, reading back zero, and staying idempotent.
-  * The failure paths: no AER capability at all, and a device with no PCI
-    config space to read.
+    register, reporting the value read back, and staying idempotent.
+  * The failure paths of vs-pcie-stats and of the clear on models other
+    than M51CX/BY/CY: no AER capability at all, config space that ends
+    before the extended capabilities, and a device with no PCI config
+    space to read.
+  * A config space read failure while looking for the AER capability
+    failing every model, M51CX/BY/CY included.
   * Error handling for a non-existent device and a bad --output-format.
 
 Usage: python3 micron_pcie_errors_mock_test.py <nvme-binary> <mock-lib>
@@ -57,6 +67,16 @@ _CLEAR = "clear-pcie-correctable-errors"
 
 _FID_CLEAR_PCI_CORRECTABLE = 0xC3
 _C3H_FAILED_MSG = "Failed to clear the drive's PCIe correctable error counters"
+_NOT_PERMITTED_MSG = ("Clearing the PCIe AER correctable error status is not "
+                      "permitted by the kernel")
+_READ_ONLY_MSG = ("Clearing the PCIe AER correctable error status is not "
+                  "possible: sysfs is mounted read-only")
+_ACCESS_DENIED_MSG = ("Clearing the PCIe AER correctable error status is "
+                      "not possible: access to PCI config space denied")
+_NO_AER_MSG = ("Clearing the PCIe AER correctable error status is not "
+               "possible: no PCI config space or PCIe AER capability found")
+_NO_AER_CAP_ERROR = "Device has no PCIe AER capability"
+_CONFIG_READ_ERROR = "device/config: Input/output error"
 
 _JSON_KEY = "PCIE Stats"
 
@@ -148,8 +168,41 @@ class PcieTestBase(TestMicronMock):
             build_pci_config(correctable, uncorrectable))
 
     def install_config_without_aer(self):
-        """A device with config space, but no AER capability in it."""
+        """A device with extended config space, but no AER capability in
+        it."""
+        self.config_path().write_bytes(bytes(_CONFIG_SIZE))
+
+    def install_config_without_extended_space(self):
+        """A device whose config space ends before the extended
+        capabilities, as one with only conventional config space does."""
         self.config_path().write_bytes(bytes(_AER_CAP_OFFSET))
+
+    def refuse_config_writes(self):
+        """Fail writes to the config space with EPERM, as kernel lockdown
+        does."""
+        self.env['MOCK_PWRITE_EPERM'] = str(self.config_path())
+
+    def mount_sysfs_read_only(self):
+        """Fail opening the config space for writing with EROFS, as a
+        read-only sysfs mount does."""
+        self.env['MOCK_OPEN_EROFS'] = str(self.config_path())
+
+    def deny_config_access(self):
+        """Fail opening the config space for writing with EACCES, as a
+        denying security policy does."""
+        self.env['MOCK_OPEN_EACCES'] = str(self.config_path())
+
+    def install_truncated_capability_list(self):
+        """A device whose capability list points past the end of its
+        config space, so walking the list hits a short read."""
+        buf = bytearray(_AER_CAP_OFFSET + 4)
+        header = 0x0003 | (1 << 16) | (0x200 << 20)  # not AER, next = 0x200
+        struct.pack_into('<I', buf, _AER_CAP_OFFSET, header)
+        self.config_path().write_bytes(bytes(buf))
+
+    def fail_config_writes(self):
+        """Fail writes to the config space with EIO."""
+        self.env['MOCK_PWRITE_EIO'] = str(self.config_path())
 
     def register_value(self, offset, default=0):
         """Return a register's current value out of the fake config file."""
@@ -401,6 +454,27 @@ class TestMicronVsPcieStats(PcieTestBase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Device has no PCIe AER capability", result.stderr)
 
+    def test_missing_extended_config_space_is_reported(self):
+        """Config space that ends before the extended capabilities holds no
+        AER capability, and is reported as such."""
+        self.select_model(_GENERIC_MODEL)
+        self.install_config_without_extended_space()
+        result = self.run_plugin_cmd(_STATS)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(_NO_AER_CAP_ERROR, result.stderr)
+
+    def test_truncated_capability_list_is_reported(self):
+        """A short read past the first capability is a read failure, not a
+        missing AER capability."""
+        self.select_model(_GENERIC_MODEL)
+        self.install_truncated_capability_list()
+        result = self.run_plugin_cmd(_STATS)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(_CONFIG_READ_ERROR, result.stderr)
+        self.assertNotIn(_NO_AER_CAP_ERROR, result.stderr)
+
     def test_invalid_output_format_returns_error(self):
         self.select_model(_GENERIC_MODEL)
         self.install_aer()
@@ -436,20 +510,149 @@ class TestMicronClearPcieCorrectableErrors(PcieTestBase):
                 self.assertIn("Device correctable errors cleared!",
                               result.stdout + result.stderr)
 
-    def test_hyperscale_aer_failure_fails_the_command(self):
-        """A failed AER clear after a successful 0xC3 feature is a failure,
-        not reported as cleared."""
+    def check_hyperscale_unreachable_aer_succeeds(self, msg):
+        """Run the M51CX clear on a host set up so the AER register cannot
+        be reached, and check that the 0xC3 feature alone succeeds, with
+        @msg naming the cause under --verbose and no error reported."""
         self.select_model('M51CX')
+        result = self.run_plugin_cmd_check(_CLEAR, args="--verbose")
+        output = result.stdout + result.stderr
+
+        written = [c for c in self.server.commands
+                   if c.fid == _FID_CLEAR_PCI_CORRECTABLE]
+        self.assertTrue(written, "the 0xC3 feature was never written")
+        self.assertIn(msg, output)
+        self.assertIn("Device correctable errors cleared!", output)
+        self.assertNotIn(_NO_AER_CAP_ERROR, output)
+        self.assertNotIn("Device correctable errors detected:", result.stdout)
+
+    def test_hyperscale_missing_aer_capability_succeeds(self):
+        """Without an AER capability, the 0xC3 feature alone is a
+        success."""
         self.install_config_without_aer()
+        self.check_hyperscale_unreachable_aer_succeeds(_NO_AER_MSG)
+
+    def test_hyperscale_missing_config_space_succeeds(self):
+        """Without PCI config space, the 0xC3 feature alone is a
+        success."""
+        self.check_hyperscale_unreachable_aer_succeeds(_NO_AER_MSG)
+
+    def test_hyperscale_read_only_sysfs_succeeds(self):
+        """On a read-only sysfs, the 0xC3 feature alone is a success, and
+        the AER register is left as it was."""
+        self.install_aer(correctable=0xFF)
+        self.mount_sysfs_read_only()
+        self.check_hyperscale_unreachable_aer_succeeds(_READ_ONLY_MSG)
+        self.assertEqual(self.correctable_value(), 0xFF)
+
+    def test_hyperscale_missing_extended_config_space_succeeds(self):
+        """With config space that ends before the extended capabilities,
+        so with no AER capability, the 0xC3 feature alone is a success."""
+        self.install_config_without_extended_space()
+        self.check_hyperscale_unreachable_aer_succeeds(_NO_AER_MSG)
+
+    def test_hyperscale_denied_access_succeeds(self):
+        """When opening the config space is denied, the 0xC3 feature alone
+        is a success, and the AER register is left as it was."""
+        self.install_aer(correctable=0xFF)
+        self.deny_config_access()
+        self.check_hyperscale_unreachable_aer_succeeds(_ACCESS_DENIED_MSG)
+        self.assertEqual(self.correctable_value(), 0xFF)
+
+    def test_hyperscale_aer_failure_fails_the_command(self):
+        """Any other failed AER clear after a successful 0xC3 feature is a
+        failure, not reported as cleared: here a write failing with
+        EIO."""
+        self.select_model('M51CX')
+        self.install_aer(correctable=0xFF)
+        self.fail_config_writes()
         result = self.run_plugin_cmd(_CLEAR, args="--verbose")
 
         written = [c for c in self.server.commands
                    if c.fid == _FID_CLEAR_PCI_CORRECTABLE]
         self.assertTrue(written, "the 0xC3 feature was never written")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Device has no PCIe AER capability", result.stderr)
+        self.assertIn("Failed to clear error count", result.stderr)
         self.assertNotIn("Device correctable errors cleared!",
                          result.stdout + result.stderr)
+
+    def test_hyperscale_config_read_failure_fails_the_command(self):
+        """A config space read failure while looking for the AER
+        capability is a failure, not a missing capability: here a short
+        read past the first capability."""
+        self.select_model('M51CX')
+        self.install_truncated_capability_list()
+        result = self.run_plugin_cmd(_CLEAR, args="--verbose")
+
+        written = [c for c in self.server.commands
+                   if c.fid == _FID_CLEAR_PCI_CORRECTABLE]
+        self.assertTrue(written, "the 0xC3 feature was never written")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(_CONFIG_READ_ERROR, result.stderr)
+        self.assertNotIn(_NO_AER_MSG, result.stdout + result.stderr)
+        self.assertNotIn("Device correctable errors cleared!",
+                         result.stdout + result.stderr)
+
+    def test_hyperscale_refused_aer_write_succeeds(self):
+        """When the kernel refuses the AER write with EPERM, the 0xC3
+        feature alone is a success, and the skipped AER clear is reported
+        with --verbose."""
+        self.select_model('M51CX')
+        self.install_aer(correctable=0xFF)
+        self.refuse_config_writes()
+        result = self.run_plugin_cmd_check(_CLEAR, args="--verbose")
+        output = result.stdout + result.stderr
+
+        written = [c for c in self.server.commands
+                   if c.fid == _FID_CLEAR_PCI_CORRECTABLE]
+        self.assertTrue(written, "the 0xC3 feature was never written")
+        self.assertEqual(self.correctable_value(), 0xFF)
+        self.assertIn(_NOT_PERMITTED_MSG, output)
+        self.assertIn("Device correctable errors cleared!", output)
+        self.assertNotIn("Failed to clear error count", output)
+        self.assertNotIn("Device correctable errors detected:", result.stdout)
+
+    def test_aer_route_fails_on_a_refused_write(self):
+        """Off M51CX/BY/CY the AER clear is all there is, so a refused write
+        fails the command, naming the likely cause."""
+        self.select_model(_GENERIC_MODEL)
+        self.install_aer(correctable=0xFF)
+        self.refuse_config_writes()
+        result = self.run_plugin_cmd(_CLEAR, args="--verbose")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(_NOT_PERMITTED_MSG, result.stderr)
+        self.assertNotIn("Device correctable errors cleared!",
+                         result.stdout + result.stderr)
+        self.assertEqual(self.correctable_value(), 0xFF)
+
+    def test_aer_route_fails_when_access_is_denied(self):
+        """Off M51CX/BY/CY a denied open of the config space fails the
+        command, naming the cause."""
+        self.select_model(_GENERIC_MODEL)
+        self.install_aer(correctable=0xFF)
+        self.deny_config_access()
+        result = self.run_plugin_cmd(_CLEAR, args="--verbose")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(_ACCESS_DENIED_MSG, result.stderr)
+        self.assertNotIn("Device correctable errors cleared!",
+                         result.stdout + result.stderr)
+        self.assertEqual(self.correctable_value(), 0xFF)
+
+    def test_aer_route_fails_on_a_read_only_sysfs(self):
+        """Off M51CX/BY/CY a read-only sysfs fails the command, naming the
+        cause."""
+        self.select_model(_GENERIC_MODEL)
+        self.install_aer(correctable=0xFF)
+        self.mount_sysfs_read_only()
+        result = self.run_plugin_cmd(_CLEAR, args="--verbose")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(_READ_ONLY_MSG, result.stderr)
+        self.assertNotIn("Device correctable errors cleared!",
+                         result.stdout + result.stderr)
+        self.assertEqual(self.correctable_value(), 0xFF)
 
     def test_vendor_feature_sets_the_clear_bit(self):
         """The clear request is the top bit of the feature value."""
@@ -559,7 +762,7 @@ class TestMicronClearPcieCorrectableErrors(PcieTestBase):
         result = self.run_plugin_cmd(_CLEAR)
 
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("config", result.stderr)
+        self.assertIn(_NO_AER_MSG, result.stderr)
 
     def test_missing_aer_capability_is_reported(self):
         self.select_model(_GENERIC_MODEL)
@@ -567,7 +770,15 @@ class TestMicronClearPcieCorrectableErrors(PcieTestBase):
         result = self.run_plugin_cmd(_CLEAR)
 
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Device has no PCIe AER capability", result.stderr)
+        self.assertIn(_NO_AER_MSG, result.stderr)
+
+    def test_missing_extended_config_space_is_reported(self):
+        self.select_model(_GENERIC_MODEL)
+        self.install_config_without_extended_space()
+        result = self.run_plugin_cmd(_CLEAR)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(_NO_AER_MSG, result.stderr)
 
     def test_unknown_model_still_takes_the_aer_route(self):
         """The command has no model gate; an unrecognised drive uses AER."""
