@@ -94,6 +94,8 @@ The kernel and the tools are asynchronous: a uevent reaches userspace after the 
 
 Known limitation: a controller that gets a reused name without going through libnvme's connect, e.g. from a tool on libnvme 1, does not replace the entry, and reads as owned by the old owner. Mixing libnvme 1 and libnvme 3 tools that connect controllers on one host is not supported.
 
+The same applies to a PCIe controller, because the kernel numbers the controllers of all transports together. `nvme registry list` then shows the stale entry under the name of the PCIe controller. This has no effect: PCIe controllers are out of scope, and `disconnect-all` never disconnects them.
+
 ## `disconnect-all` behavior
 
 This is the payoff. `disconnect-all` respects ownership by default:
