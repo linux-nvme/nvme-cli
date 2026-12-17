@@ -68,7 +68,7 @@ static void setup_transport_handle(struct libnvme_global_ctx *ctx,
 {
 	libnvme_transport_handle_set_submit_entry(hdl, nvme_submit_entry);
 	libnvme_transport_handle_set_submit_exit(hdl, nvme_submit_exit);
-	libnvme_transport_handle_set_decide_retry(hdl, nvme_decide_retry);
+	libnvme_transport_handle_set_decide_retry2(hdl, nvme_decide_retry);
 
 #ifdef CONFIG_MI
 	if (libnvme_transport_handle_is_mi(hdl)) {
