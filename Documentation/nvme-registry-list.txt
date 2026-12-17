@@ -19,9 +19,12 @@ one directory per live controller containing one plain-text file per
 attribute (e.g. /run/nvme/registry/nvme3/owner).
 
 One entry is printed per live registered controller.  Controllers with no
-registry entry (unowned) and non-fabrics (PCIe) controllers (which are never
-registered) are not shown.  Stale entries whose corresponding /dev/nvmeN
-device node no longer exists are silently skipped.
+registry entry (unowned) are not shown.  An entry whose controller is not in
+sysfs (/sys/class/nvme/nvmeN) is stale and is silently skipped.
+
+PCIe controllers are never registered.  A PCIe controller that gets the name
+of a removed NVMe-oF controller is shown with the stale entry of that
+controller.  The entry has no effect on the PCIe controller.
 
 OPTIONS
 -------
