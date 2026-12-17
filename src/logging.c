@@ -113,6 +113,9 @@ void *nvme_submit_entry(struct libnvme_transport_handle *hdl,
 {
 	memset(&sb, 0, sizeof(sb));
 
+	/* Each command gets its own retry budget */
+	nvme_args.retry_count = NVME_DEFAULT_RETRY_COUNT;
+
 	if (log_level >= LIBNVME_LOG_DEBUG)
 		gettimeofday(&sb.start, NULL);
 
@@ -135,12 +138,18 @@ void nvme_submit_exit(struct libnvme_transport_handle *hdl,
 bool nvme_decide_retry(struct libnvme_transport_handle *hdl,
 		struct libnvme_passthru_cmd *cmd, int err)
 {
-	if (nvme_args.no_retries || !nvme_args.retry_count--)
-		return false;
-
 	if (err != -EAGAIN &&
 	    !(err == -EINTR && !shr_sigint_received))
 		return false;
+
+	/*
+	 * Only spend the retry budget on errors we actually retry, and
+	 * never decrement past zero: the unsigned counter would wrap
+	 * around and the retry loop would effectively be unlimited.
+	 */
+	if (nvme_args.no_retries || !nvme_args.retry_count)
+		return false;
+	nvme_args.retry_count--;
 
 	nvme_log_retry(-err);
 
