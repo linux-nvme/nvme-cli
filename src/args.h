@@ -15,6 +15,9 @@
 
 typedef uint32_t nvme_print_flags_t;
 
+/* Upper limit of retries for a single passthru command */
+#define NVME_DEFAULT_RETRY_COUNT 10
+
 struct nvme_args {
 	char *output_format;
 	int verbose;
@@ -22,7 +25,6 @@ struct nvme_args {
 	uint32_t timeout;
 	bool dry_run;
 	bool no_retries;
-	uint32_t retry_count;
 	bool no_ioctl_probing;
 	unsigned int output_format_ver;
 	nvme_print_flags_t supported_output_formats;

@@ -322,7 +322,7 @@ static int privsep_passthru(struct libnvme_transport_handle *hdl, __u32 op,
 		err = privsep_exec(hdl, op, cmd);
 		if (err >= 0 || hdl->privsep->broken)
 			break;
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	hdl->submit_exit(hdl, cmd, err, user_data);
 	return err;

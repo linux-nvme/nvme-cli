@@ -176,6 +176,15 @@ __shr_public void libnvme_transport_handle_set_decide_retry(
 		hdl->decide_retry = __libnvme_decide_retry;
 }
 
+__shr_public void libnvme_transport_handle_set_decide_retry2(
+		struct libnvme_transport_handle *hdl,
+		bool (*decide_retry)(struct libnvme_transport_handle *hdl,
+				struct libnvme_passthru_cmd *cmd, int err,
+				void *user_data))
+{
+	hdl->decide_retry2 = decide_retry;
+}
+
 __shr_public void libnvme_transport_handle_set_timeout(
 		struct libnvme_transport_handle *hdl, __u32 timeout_ms)
 {

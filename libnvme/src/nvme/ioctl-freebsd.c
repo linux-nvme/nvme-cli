@@ -156,7 +156,7 @@ static int ioctl_passthru32(struct libnvme_transport_handle *hdl,
 		if (err >= 0)
 			break;
 		err = -errno;
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	cmd->result = cmd32.result;
 	hdl->submit_exit(hdl, cmd, err, user_data);
@@ -183,7 +183,7 @@ static int ioctl_passthru64(struct libnvme_transport_handle *hdl,
 		if (err >= 0)
 			break;
 		err = -errno;
-	} while (hdl->decide_retry(hdl, cmd, err));
+	} while (__libnvme_decide_retry_call(hdl, cmd, err, user_data));
 
 	hdl->submit_exit(hdl, cmd, err, user_data);
 	return err;

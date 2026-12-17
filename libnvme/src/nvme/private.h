@@ -223,6 +223,9 @@ struct libnvme_transport_handle {
 			int err, void *user_data);
 	bool (*decide_retry)(struct libnvme_transport_handle *hdl,
 			struct libnvme_passthru_cmd *cmd, int err);
+	bool (*decide_retry2)(struct libnvme_transport_handle *hdl,
+			struct libnvme_passthru_cmd *cmd, int err,
+			void *user_data);
 
 	/* global command timeout */
 	__u32 timeout;
@@ -262,6 +265,20 @@ struct libnvme_transport_handle {
 
 	struct libnvme_log *log;
 };
+
+/*
+ * Invoke the retry-decision callback. The decide_retry2 variant also
+ * receives the per-command user_data returned by submit_entry(), so
+ * callers can track retry state per command instead of globally.
+ */
+static inline bool __libnvme_decide_retry_call(
+		struct libnvme_transport_handle *hdl,
+		struct libnvme_passthru_cmd *cmd, int err, void *user_data)
+{
+	if (hdl->decide_retry2)
+		return hdl->decide_retry2(hdl, cmd, err, user_data);
+	return hdl->decide_retry(hdl, cmd, err);
+}
 
 enum libnvme_stat_group {
 	READ = 0,
