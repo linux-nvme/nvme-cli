@@ -7,6 +7,7 @@
 
 #include <ccan/endian/endian.h>
 #include <shared/uint128-util.h>
+#include <shared/unaligned-util.h>
 
 #include "lm-print.h"
 #include "nvme-print.h"
@@ -125,6 +126,98 @@ static void stdout_nvmecs_v0(const void *buf, size_t len, int human)
 			 le16_to_cpu(hdr->niocq), human);
 }
 
+static void stdout_pending_event(int i, const void *p)
+{
+	struct nvme_lm_pending_event_data ev;
+
+	memcpy(&ev, p, sizeof(ev));
+	printf("\nPending Event [%d]:\n", i);
+	printf("%-45s: 0x%x\n", "Completion Queue Entry Dword 0 (CQED0)",
+	       le32_to_cpu(ev.cqed0));
+	printf("%-45s: 0x%x\n", "Completion Queue Entry Dword 1 (CQED1)",
+	       le32_to_cpu(ev.cqed1));
+}
+
+static void stdout_nvmecs_v1(const void *buf, size_t len, int human)
+{
+	const struct nvme_lm_nvme_controller_state_data_header_v1 *hdr = buf;
+	const size_t evlen = sizeof(struct nvme_lm_pending_event_data);
+	const __u8 *p = buf;
+	int noaerc, nper, n, i;
+	char label[40];
+	__u32 aqa;
+
+	if (len < sizeof(*hdr)) {
+		nvme_show_error(
+			"WARNING: NVMe Controller State Data Structure truncated");
+		return;
+	}
+
+	noaerc = le16_to_cpu(hdr->noaerc);
+	nper = le16_to_cpu(hdr->nper);
+	aqa = le32_to_cpu(hdr->aqa);
+
+	printf("%-45s: %d\n", "Number of Outstanding AER Commands (NOAERC)",
+	       noaerc);
+	printf("%-45s: %d\n", "Number of Pending Events to Report (NPER)",
+	       nper);
+	printf("%-45s: 0x%x\n", "Admin Migration Attributes (AMA)", hdr->ama);
+	if (human)
+		printf("  [0:0] : 0x%x Slot 0 Phase Tag (S0PT)\n",
+		       NVME_LM_AMA_S0PT(hdr->ama));
+	printf("%-45s: 0x%x\n", "Admin Queue Attributes (AQA)", aqa);
+	if (human) {
+		printf("  [27:16] : 0x%x Admin Completion Queue Size (ACQS)\n",
+		       NVME_AQA_ACQS(aqa));
+		printf("  [11:0] : 0x%x Admin Submission Queue Size (ASQS)\n",
+		       NVME_AQA_ASQS(aqa));
+	}
+	printf("%-45s: 0x%"PRIx64"\n",
+	       "Admin Submission Queue Base Address (ASQ)",
+	       le64_to_cpu(hdr->asq));
+	printf("%-45s: 0x%x\n", "Admin Submission Queue Head Pointer (ASQHP)",
+	       le16_to_cpu(hdr->asqhp));
+	printf("%-45s: 0x%x\n", "Admin Submission Queue Tail Pointer (ASQTP)",
+	       le16_to_cpu(hdr->asqtp));
+	printf("%-45s: 0x%"PRIx64"\n",
+	       "Admin Completion Queue Base Address (ACQ)",
+	       le64_to_cpu(hdr->acq));
+	printf("%-45s: 0x%x\n", "Admin Completion Queue Head Pointer (ACQHP)",
+	       le16_to_cpu(hdr->acqhp));
+	printf("%-45s: 0x%x\n", "Admin Completion Queue Tail Pointer (ACQTP)",
+	       le16_to_cpu(hdr->acqtp));
+	printf("%-45s: 0x%x\n", "Interrupt Mask (INTM)",
+	       le32_to_cpu(hdr->intm));
+	printf("%-45s: 0x%x\n", "Controller Configuration (CC)",
+	       le32_to_cpu(hdr->cc));
+	printf("%-45s: 0x%x\n", "Controller Status (CSTS)",
+	       le32_to_cpu(hdr->csts));
+
+	p += sizeof(*hdr);
+	len -= sizeof(*hdr);
+	stdout_io_queues(&p, &len, le16_to_cpu(hdr->niosq),
+			 le16_to_cpu(hdr->niocq), human);
+
+	n = lm_list_entries(&len, noaerc, sizeof(__le16));
+	if (n < noaerc)
+		nvme_show_error("WARNING: Outstanding AER Commands truncated");
+	if (n)
+		printf("\nOutstanding AER Command List:\n");
+	for (i = 0; i < n; i++) {
+		snprintf(label, sizeof(label), "AER Command Identifier [%d]",
+			 i);
+		printf("%-45s: 0x%x\n", label,
+		       shr_get_unaligned_le16(p + i * sizeof(__le16)));
+	}
+	p += n * sizeof(__le16);
+
+	n = lm_list_entries(&len, nper, evlen);
+	if (n < nper)
+		nvme_show_error("WARNING: Pending Events truncated");
+	for (i = 0; i < n; i++)
+		stdout_pending_event(i, p + i * evlen);
+}
+
 static void stdout_controller_state_data(struct nvme_lm_controller_state_data *data, size_t len,
 					 __u32 offset)
 {
@@ -163,12 +256,12 @@ static void stdout_controller_state_data(struct nvme_lm_controller_state_data *d
 
 		printf("\nNVMe Controller State Data Structure:\n");
 		printf("%-45s: 0x%x\n", "Version (VER)", ver);
-		/* only version 0 is decoded: version 1 has another layout */
-		if (ver) {
+		if (ver == 0)
+			stdout_nvmecs_v0(&data->data, len, human);
+		else if (ver == 1)
+			stdout_nvmecs_v1(&data->data, len, human);
+		else
 			nvme_show_error("WARNING: version %d not decoded", ver);
-			return;
-		}
-		stdout_nvmecs_v0(&data->data, len, human);
 	} else
 		nvme_show_error("WARNING: NVMe Controller State Data Structure truncated");
 }

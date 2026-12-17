@@ -5,6 +5,7 @@
 #include <libnvme.h>
 
 #include <ccan/endian/endian.h>
+#include <shared/unaligned-util.h>
 
 #include "lm-print.h"
 #include "nvme-print.h"
@@ -95,6 +96,94 @@ static void json_nvmecs_v0(struct json_object *nvmecs, const void *buf,
 		       le16_to_cpu(hdr->niocq));
 }
 
+static struct json_object *json_pending_event(const void *p)
+{
+	struct nvme_lm_pending_event_data ev;
+	struct json_object *ev_obj = json_create_object();
+
+	memcpy(&ev, p, sizeof(ev));
+	json_object_add_value_uint(ev_obj, "completion queue entry dword 0",
+				   le32_to_cpu(ev.cqed0));
+	json_object_add_value_uint(ev_obj, "completion queue entry dword 1",
+				   le32_to_cpu(ev.cqed1));
+
+	return ev_obj;
+}
+
+static void json_nvmecs_v1(struct json_object *nvmecs, const void *buf,
+			   size_t len)
+{
+	const struct nvme_lm_nvme_controller_state_data_header_v1 *hdr = buf;
+	const size_t evlen = sizeof(struct nvme_lm_pending_event_data);
+	struct json_object *cids, *events;
+	const __u8 *p = buf;
+	int noaerc, nper, n, i;
+
+	if (len < sizeof(*hdr))
+		return;
+
+	noaerc = le16_to_cpu(hdr->noaerc);
+	nper = le16_to_cpu(hdr->nper);
+	json_object_add_value_uint(nvmecs, "number of outstanding aer commands",
+				   noaerc);
+	json_object_add_value_uint(nvmecs, "number of pending events to report",
+				   nper);
+	json_object_add_value_uint(nvmecs, "admin migration attributes",
+				   hdr->ama);
+	json_object_add_value_uint(nvmecs, "admin queue attributes",
+				   le32_to_cpu(hdr->aqa));
+	json_object_add_value_uint64(nvmecs,
+				     "admin submission queue base address",
+				     le64_to_cpu(hdr->asq));
+	json_object_add_value_uint(nvmecs,
+				   "admin submission queue head pointer",
+				   le16_to_cpu(hdr->asqhp));
+	json_object_add_value_uint(nvmecs,
+				   "admin submission queue tail pointer",
+				   le16_to_cpu(hdr->asqtp));
+	json_object_add_value_uint64(nvmecs,
+				     "admin completion queue base address",
+				     le64_to_cpu(hdr->acq));
+	json_object_add_value_uint(nvmecs,
+				   "admin completion queue head pointer",
+				   le16_to_cpu(hdr->acqhp));
+	json_object_add_value_uint(nvmecs,
+				   "admin completion queue tail pointer",
+				   le16_to_cpu(hdr->acqtp));
+	json_object_add_value_uint(nvmecs, "interrupt mask",
+				   le32_to_cpu(hdr->intm));
+	json_object_add_value_uint(nvmecs, "controller configuration",
+				   le32_to_cpu(hdr->cc));
+	json_object_add_value_uint(nvmecs, "controller status",
+				   le32_to_cpu(hdr->csts));
+
+	p += sizeof(*hdr);
+	len -= sizeof(*hdr);
+	json_io_queues(nvmecs, &p, &len, le16_to_cpu(hdr->niosq),
+		       le16_to_cpu(hdr->niocq));
+
+	cids = json_create_array();
+	json_object_add_value_array(nvmecs, "outstanding aer command list",
+				    cids);
+	n = lm_list_entries(&len, noaerc, sizeof(__le16));
+	for (i = 0; i < n; i++) {
+		struct json_object *obj = json_create_object();
+		__u16 cid = shr_get_unaligned_le16(p + i * sizeof(__le16));
+
+		json_object_add_value_uint(obj, "aer command identifier", cid);
+		json_array_add_value_object(cids, obj);
+	}
+	p += n * sizeof(__le16);
+
+	events = json_create_array();
+	json_object_add_value_array(nvmecs, "pending events to report list",
+				    events);
+	n = lm_list_entries(&len, nper, evlen);
+	for (i = 0; i < n; i++)
+		json_array_add_value_object(events,
+					    json_pending_event(p + i * evlen));
+}
+
 static void json_controller_state_data(struct nvme_lm_controller_state_data *data, size_t len,
 				      __u32 offset)
 {
@@ -130,10 +219,10 @@ static void json_controller_state_data(struct nvme_lm_controller_state_data *dat
 	json_object_add_value_object(root, "nvme controller state", nvmecs);
 
 	json_object_add_value_uint(nvmecs, "version", ver);
-	/* only version 0 is decoded: version 1 has another layout */
-	if (ver)
-		goto print;
-	json_nvmecs_v0(nvmecs, &data->data, len);
+	if (ver == 0)
+		json_nvmecs_v0(nvmecs, &data->data, len);
+	else if (ver == 1)
+		json_nvmecs_v1(nvmecs, &data->data, len);
 
 print:
 	json_print_object(root, NULL);
