@@ -381,9 +381,9 @@ void libnvme_mi_ep_set_submit_entry(
 /**
  * libnvme_mi_ep_set_submit_exit() - Install MI submit-exit callback
  * @ep: endpoint to configure
- * @mi_submit_exit: Callback invoked after an MI command completes callback
- *		(i.e., after a response has been received and passed basic
- *		validation). The function receives the endpoint, message type,
+ * @mi_submit_exit: Callback invoked after an MI command completes or
+ *		fails, whenever the mi_submit_entry callback ran. The
+ *		function receives the endpoint, message type,
  *		header, data, and the @user_data pointer returned earlier by the
  *		mi_submit_entry callback. Implementations typically use this
  *		hook for logging, tracing, or freeing per-command state.
