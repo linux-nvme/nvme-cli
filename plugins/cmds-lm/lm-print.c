@@ -40,6 +40,23 @@ size_t lm_nvme_controller_state_len(struct nvme_lm_controller_state_data *data,
 	return (size_t)nvmecss.words[3] * 4;
 }
 
+/*
+ * The number of the @n entries of @size bytes of a list that the @len bytes
+ * left hold. They are taken from @len. A list that is cut short ends the
+ * data: no bytes are left for the lists that follow it.
+ */
+int lm_list_entries(size_t *len, int n, size_t size)
+{
+	if (*len < n * size) {
+		n = *len / size;
+		*len = 0;
+		return n;
+	}
+	*len -= n * size;
+
+	return n;
+}
+
 void lm_show_controller_state_data(struct nvme_lm_controller_state_data *data, size_t len,
 				   __u32 offset, nvme_print_flags_t flags)
 {
