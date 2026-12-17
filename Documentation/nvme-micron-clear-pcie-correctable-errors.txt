@@ -24,15 +24,18 @@ What is cleared depends on the drive model:
 * M51CX, M51BY and M51CY drives clear their PCIe correctable error
   counters with Set Features (Feature Identifier C3h), and then the PCIe
   AER Correctable Error Status register is cleared. On platforms that
-  cannot access the AER registers (Windows, FreeBSD), only the drive
-  counters are cleared, and with --verbose a message says so. If the Set
-  Features command fails, the command fails without clearing the AER
-  register.
+  cannot access the AER registers (Windows, FreeBSD), and on Linux hosts
+  that offer no way to reach the register (kernel lockdown, a read-only
+  sysfs, denied access to the PCI config space, or a device without PCI
+  config space or an AER capability), only the drive counters are
+  cleared, and with --verbose a message says so. If the Set Features
+  command fails, the command fails without clearing the AER register.
 * M5407 drives clear their PCIe correctable error counters with a
   vendor-specific admin command.
 * Other drives, and M5407 drives whose clear command fails, have the PCIe
   AER Correctable Error Status register cleared. This is supported on
-  Linux only.
+  Linux only, and fails, naming the cause, on hosts that offer no way to
+  reach the register.
 
 Clearing the AER register prints its value read back after the clear.
 

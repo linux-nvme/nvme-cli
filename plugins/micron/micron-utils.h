@@ -72,10 +72,26 @@ int micron_get_pcie_aer_errors(struct libnvme_transport_handle *hdl,
  * associated with @hdl by writing all ones directly to the register in
  * its PCI config space.
  *
- * Return: 0 on success, negative error code on failure.
+ * Return: 0 on success, an error micron_pcie_aer_unreachable_msg() names
+ * without reporting it, other negative error codes on failure.
  */
 int micron_clear_pcie_aer_correctable_errors(
 		struct libnvme_transport_handle *hdl);
+
+/**
+ * micron_pcie_aer_unreachable_msg() - Why the host cannot reach the AER
+ * registers
+ * @err:	Negative error code from an AER register access
+ *
+ * The errors named are kernel lockdown refusing the write (-EPERM), a
+ * read-only sysfs (-EROFS), access to the config space denied, typically
+ * by a security policy or for lack of privilege (-EACCES), and a device
+ * without PCI config space or an AER capability (-ENOENT).
+ *
+ * Return: a message naming the cause for @err, or NULL when @err is not
+ * one of these.
+ */
+const char *micron_pcie_aer_unreachable_msg(int err);
 
 /**
  * micron_write_os_config_to_file() - Dump OS configuration to a file

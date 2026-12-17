@@ -14,18 +14,23 @@ error status and has two model-dependent success paths:
     command on drives that support it -- either an NVMe set-features
     command or a vendor-specific admin passthru command, depending on the
     model.  After the set-features command (feature 0xC3), the AER path
-    below also runs where the platform supports it; on other platforms
-    the command succeeds without it.  After the passthru command, no
+    below also runs where the platform supports it; on other platforms,
+    and when the host offers no way to reach the register (kernel
+    lockdown, a read-only sysfs, a denied open, no AER capability), the
+    command succeeds without it.  After the passthru command, no
     correctable-error value is read back or reported.  A failed
     set-features command fails the command; a failed passthru command
     falls back to the AER path.
 
   AER/sysfs path:
     Writes 0xffffffff to the correctable error status register (via the
-    Linux AER sysfs interface) to clear all error bits, then reads the
-    register back and prints the value to stdout.  On Windows, PCIe
+    device's PCI config space in sysfs) to clear all error bits, then
+    reads the register back and prints the value to stdout.  On Windows, PCIe
     register writes are unsupported and drives without a dedicated clear
-    command fail with -ENOTSUP.
+    command fail with -ENOTSUP; on Linux they fail with -EPERM under
+    kernel lockdown, which refuses the write, with -EROFS on a read-only
+    sysfs, with -EACCES when opening the config space is denied, and with
+    -ENOENT without config space or an AER capability.
 
 Which path runs depends on the drive model present in the test
 environment, so the tests probe for support and assert only the
@@ -57,8 +62,10 @@ _AER_CLEAR_FAILED_MSG = "Failed to clear error count"
 _AER_READBACK_FAILED_MSG = "Failed to retrieve error count"
 _PCI_ADDR_FAILED_MSG = "Failed to get PCI address"
 _C3H_FAILED_MSG = "Failed to clear the drive's PCIe correctable error counters"
+_AER_UNREACHABLE_MSG = "Clearing the PCIe AER correctable error status is not"
 _UNSUPPORTED_MSGS = (
     _WINDOWS_AER_UNSUPPORTED_MSG,
+    _AER_UNREACHABLE_MSG,
     _AER_CLEAR_FAILED_MSG,
     _AER_READBACK_FAILED_MSG,
     _PCI_ADDR_FAILED_MSG,
@@ -131,7 +138,7 @@ class TestMicronClearPcieCorrectableErrors(TestMicron):
         if not self.is_windows():
             self.skipTest(
                 "micron_clear_pcie_aer_correctable_errors() only stubs out "
-                "register writes on Windows; Linux writes them via setpci"
+                "register writes on Windows; Linux writes them through sysfs"
             )
 
         result = self._run_clear(args="--verbose")
@@ -213,9 +220,10 @@ class TestMicronClearPcieCorrectableErrors(TestMicron):
         register, which clears all error bits.  Reading back
         the register immediately after should return 0x00000000.
 
-        This test is skipped when the drive uses only the NVMe passthru
-        command, which does not read back and report a correctable-error
-        value; success on those models is validated by
+        This test is skipped when the clear reports no read-back value: the
+        M5407 passthru command, or the 0xC3 feature where the AER clear does
+        not run (on Windows or FreeBSD, or on a Linux host that offers no way
+        to reach the register).  Success there is validated by
         test_verbose_output_reports_cleared instead.
         """
         # The register is write-1-to-clear, so a separate support probe would
@@ -231,8 +239,8 @@ class TestMicronClearPcieCorrectableErrors(TestMicron):
 
         if _AER_STDOUT_MARKER not in stdout:
             self.skipTest(
-                "Drive uses the NVMe command path with no read-back value; "
-                "post-clear value assertion applies only to the AER/sysfs path"
+                "No AER read-back value reported; the post-clear assertion "
+                "applies only when the AER register is cleared"
             )
 
         m = re.search(rf"{re.escape(_AER_STDOUT_MARKER)}\s+([0-9a-fA-F]+)", stdout)

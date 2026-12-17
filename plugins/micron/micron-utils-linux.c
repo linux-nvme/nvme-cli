@@ -30,11 +30,30 @@
 #include "src/global-ctx.h"
 
 /*
- * Resolves ctrl_name (e.g. "nvme0") to its PCI AER capability.
+ * Config space that ends where the extended capabilities start is only 256
+ * bytes, which holds no AER capability. The kernel also cuts config reads
+ * short for openers without CAP_SYS_ADMIN.
+ * Return: 0 if the extended config space can be read, -ENOENT if the read
+ * comes up short, or a negative errno if it fails.
+ */
+static int check_ext_config_space(int fd)
+{
+	uint32_t header;
+	ssize_t n;
+
+	n = pread(fd, &header, sizeof(header), 0x100);
+	if (n < 0)
+		return -errno;
+	return n == (ssize_t)sizeof(header) ? 0 : -ENOENT;
+}
+
+/*
+ * Resolves ctrl_name (e.g. "nvme0") to its PCI AER capability. With @quiet,
+ * errors micron_pcie_aer_unreachable_msg() names are not reported.
  * Return: 0 on success (with *out_fd and *out_aer_offset set), negative
  * errno otherwise.
  */
-static int open_aer_cap(const char *ctrl_name, int flags,
+static int open_aer_cap(const char *ctrl_name, int flags, bool quiet,
 	int *out_fd, unsigned int *out_aer_offset)
 {
 	__cleanup_free char *ctrl_dir = NULL;
@@ -48,13 +67,23 @@ static int open_aer_cap(const char *ctrl_name, int flags,
 
 	fd = shr_pci_open_class_config(ctrl_dir, flags);
 	if (fd < 0) {
-		nvme_show_perror("%s/device/config", ctrl_dir);
+		if (!quiet || !micron_pcie_aer_unreachable_msg(fd))
+			nvme_show_perror("%s/device/config", ctrl_dir);
 		return fd;
 	}
 
-	offset = shr_pci_find_ext_cap(fd, SHR_PCI_EXT_CAP_ID_AER);
+	offset = check_ext_config_space(fd);
+	if (!offset)
+		offset = shr_pci_find_ext_cap(fd, SHR_PCI_EXT_CAP_ID_AER);
+	if (offset == -ENOENT) {
+		if (!quiet)
+			nvme_show_error("Device has no PCIe AER capability");
+		return offset;
+	}
 	if (offset < 0) {
-		nvme_show_error("Device has no PCIe AER capability");
+		if (!quiet || !micron_pcie_aer_unreachable_msg(offset))
+			nvme_show_error("Failed to read %s/device/config: %s",
+					ctrl_dir, strerror(-offset));
 		return offset;
 	}
 
@@ -80,7 +109,7 @@ int micron_get_pcie_aer_errors(struct libnvme_transport_handle *hdl,
 	if (!ctrl_name)
 		return -EINVAL;
 
-	ret = open_aer_cap(ctrl_name, O_RDONLY, &fd, &aer);
+	ret = open_aer_cap(ctrl_name, O_RDONLY, false, &fd, &aer);
 	if (ret)
 		return ret;
 
@@ -113,13 +142,15 @@ int micron_clear_pcie_aer_correctable_errors(
 	if (!ctrl_name)
 		return -EINVAL;
 
-	ret = open_aer_cap(ctrl_name, O_RDWR, &fd, &aer);
+	ret = open_aer_cap(ctrl_name, O_RDWR, true, &fd, &aer);
 	if (ret)
 		return ret;
 
 	/* Writing all 1s clears the write-1-to-clear status bits. */
 	ret = shr_pci_config_write32(fd, aer + SHR_PCI_AER_COR_STATUS_OFF,
 				      0xffffffff);
+	if (micron_pcie_aer_unreachable_msg(ret))
+		return ret;
 	if (ret) {
 		nvme_show_error("Failed to clear error count");
 		return ret;
