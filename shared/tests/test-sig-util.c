@@ -17,6 +17,7 @@
 #endif
 
 #include <shared/sig-util.h>
+#include <shared/string-util.h>
 
 static bool check_bool(const char *name, bool got)
 {
@@ -212,9 +213,11 @@ static bool test_crash_handler(bool skip_crash_trace)
 
 int main(int argc, char *argv[])
 {
+	bool skip_crash_trace = false;
 	bool pass = true;
-	bool skip_crash_trace = argc > 1 &&
-		strcmp(argv[1], "--skip-crash-trace") == 0;
+
+	if (argc > 1 && shr_streq0(argv[1], "--skip-crash-trace"))
+		skip_crash_trace = true;
 
 	pass &= test_sigint();
 	pass &= test_sigwinch();
