@@ -85,7 +85,8 @@
   <h2>History</h2>
   <p class="meta">The last {{ matrix.nights | length }} runs of
     {{ matrix.workflow }}, oldest first: the outcome of each section, of the
-    other workflows the same day, and the tests which failed at least once.
+    other workflows the same day and their sections, and the tests which
+    failed at least once.
     A run marked * was started by hand.</p>
   <p class="legend">
     {% for status in ('pass', 'fail', 'timeout', 'ignored', 'skip', 'none') %}
