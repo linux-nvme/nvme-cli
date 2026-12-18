@@ -84,7 +84,6 @@ static void capture_stderr(void (*fn)(const char *), const char *arg)
 
 static void load_all(const char *unused)
 {
-	(void)unused;
 	nvme_load_plugins();
 }
 

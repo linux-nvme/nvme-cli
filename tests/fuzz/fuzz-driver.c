@@ -88,7 +88,6 @@ static unsigned int timeout = 10;
 /* An input which hangs the target is a crash too */
 static void hang(int sig)
 {
-	(void)sig;
 	crash(SIGABRT);
 }
 

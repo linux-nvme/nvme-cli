@@ -30,8 +30,6 @@ static const struct nvme_args defaults = {
 
 int LLVMFuzzerInitialize(int *argc, char ***argv)
 {
-	(void)argc;
-	(void)argv;
 	nvme_args_register();
 	return 0;
 }

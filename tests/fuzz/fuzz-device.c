@@ -825,8 +825,6 @@ int LLVMFuzzerInitialize(int *argc, char ***argv)
 
 	setrlimit(RLIMIT_AS, &rl);
 #endif
-	(void)argc;
-	(void)argv;
 	defaults = nvme_args;
 	select_commands();
 	check_commands();

@@ -686,7 +686,6 @@ static int sndk_vs_smart_add_log(int argc, char **argv,
 		ret = -1;
 		goto out;
 	}
-	(void)read_vendor_id;
 
 	capabilities = sndk_get_drive_capabilities(ctx, hdl);
 	if (!(capabilities & SNDK_DRIVE_CAP_SMART_LOG_MASK)) {

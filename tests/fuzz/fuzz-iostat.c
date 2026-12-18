@@ -122,8 +122,6 @@ int LLVMFuzzerInitialize(int *argc, char ***argv)
 	struct libnvme_host *h;
 	char *cmd;
 
-	(void)argc;
-	(void)argv;
 	snprintf(tmpdir, sizeof(tmpdir), "/tmp/fuzz-iostat-XXXXXX");
 	if (!mkdtemp(tmpdir) ||
 	    asprintf(&cmd, "tar -xJf %s -C %s", FUZZ_IOSTAT_TREE, tmpdir) < 0)

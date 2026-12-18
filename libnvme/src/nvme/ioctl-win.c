@@ -134,7 +134,6 @@ static struct libnvme_transport_handle *get_ns_handle_from_ctrl(
 
 __shr_public int libnvme_reset_subsystem(struct libnvme_transport_handle *hdl)
 {
-	(void)hdl;
 	errno = ENOTSUP;
 	return -errno;
 }

@@ -124,8 +124,6 @@ static int parse(int argc, char **argv, size_t size)
 
 int LLVMFuzzerInitialize(int *argc, char ***argv)
 {
-	(void)argc;
-	(void)argv;
 	argconfig_set_global_options(globals);
 	argconfig_append_usage("fuzz [OPTIONS]");
 	return 0;

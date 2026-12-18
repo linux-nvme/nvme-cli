@@ -488,7 +488,6 @@ static sig_atomic_t amzn_keep_polling = 1;
 
 static void amzn_sigint_handler(int sig)
 {
-	(void)sig;
 	amzn_keep_polling = 0;
 }
 
