@@ -10,21 +10,21 @@
 #include <stddef.h>
 #if NVME_HAVE_BACKTRACE
 #include <execinfo.h>
-#include <stdatomic.h>
 #include <unistd.h>
 #endif
 
+#include "compiler-attributes-util.h"
 #include "sig-util.h"
 
 volatile sig_atomic_t shr_sigint_received;
 volatile sig_atomic_t shr_sigwinch_received;
 
-static void shr_sigint_handler(int signum)
+static void shr_sigint_handler(int signum __shr_unused)
 {
 	shr_sigint_received = true;
 }
 
-static void shr_sigwinch_handler(int signum)
+static void shr_sigwinch_handler(int signum __shr_unused)
 {
 	shr_sigwinch_received = true;
 }
@@ -81,15 +81,16 @@ static const int shr_crash_signals[] = {
  * stack. 64 KiB is far more than backtrace() needs and covers the
  * raised SIGSTKSZ of current glibc.
  */
-static _Alignas(16) char shr_crash_alt_stack[64 * 1024];
+static char shr_crash_alt_stack[64 * 1024] __shr_align(16);
 
 /*
  * Set by the first thread to crash; a second fault (in the handler, or
  * in another thread at the same time) must not print a second trace.
- * The exchange is lock-free for int on every supported platform, so
- * it is safe to use in the handler.
+ * volatile sig_atomic_t is the type POSIX guarantees can be accessed
+ * atomically from a signal handler, same as shr_sigint_received and
+ * shr_sigwinch_received above.
  */
-static _Atomic int shr_crash_in_progress;
+static volatile sig_atomic_t shr_crash_in_progress;
 
 /*
  * Everything in the handler is async-signal-safe (write(), sigaction(),
@@ -183,8 +184,9 @@ static void shr_crash_handler(int signum)
 	int n;
 
 	/* A fault inside the handler: do not try to print a trace again. */
-	if (atomic_exchange(&shr_crash_in_progress, 1))
+	if (shr_crash_in_progress)
 		shr_crash_reraise(signum);
+	shr_crash_in_progress = 1;
 
 	shr_crash_write("\n*** fatal signal ");
 	shr_crash_write_uint(signum);
@@ -216,7 +218,7 @@ int shr_install_crash_handler(void)
 	{
 		void *frames[1];
 
-		(void)backtrace(frames, 1);
+		backtrace(frames, 1);
 	}
 
 	/* Keep an alternate stack the program already set up. */

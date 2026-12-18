@@ -312,8 +312,6 @@ test_sig_util = executable(
 
 test('shared - sig-util', test_sig_util, suite: 'unit')
 
-# The crash-handler test is native only: cross builds run under
-# qemu-user, where backtrace() cannot unwind across the signal frame.
 if not is_cross
     test_crash_handler = executable(
         'test-crash-handler',
@@ -322,8 +320,6 @@ if not is_cross
             config_dep,
             shared_dep,
         ],
-        # The test checks that the trace names its frames; a static
-        # binary has no dynamic symbols to name them with
         export_dynamic: host_system != 'windows',
         c_args: is_static ? ['-DSIG_UTIL_TEST_STATIC'] : [],
     )

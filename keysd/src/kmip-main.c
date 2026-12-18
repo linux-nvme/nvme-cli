@@ -317,8 +317,12 @@ int main(int argc, char **argv)
 	bool debug = false;
 	int r, c;
 
-	/* Best effort: a crash prints a stack trace, see #3716 */
-	(void)shr_install_crash_handler();
+	/*
+	 * Best effort: print a stack trace to stderr if the process
+	 * dies from a fatal signal. Failing to install the handler is
+	 * not fatal; the process then crashes the usual way.
+	 */
+	shr_install_crash_handler();
 
 	while ((c = getopt_long(argc, argv, "c:dh", long_opts, NULL)) != -1) {
 		switch (c) {

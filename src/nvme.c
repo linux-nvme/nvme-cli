@@ -172,8 +172,12 @@ int nvme_main(int argc, char **argv)
 		return 1;
 	}
 
-	/* Best effort: a crash prints a stack trace, see #3716 */
-	(void)shr_install_crash_handler();
+	/*
+	 * Best effort: print a stack trace to stderr if the process
+	 * dies from a fatal signal. Failing to install the handler is
+	 * not fatal; the process then crashes the usual way.
+	 */
+	shr_install_crash_handler();
 
 #ifdef _WIN32
 	/*
