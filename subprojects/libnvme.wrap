@@ -1,6 +1,6 @@
 [wrap-git]
 url = https://github.com/linux-nvme/libnvme.git
-revision = 81ade08de52124dd0e36ac003095218098e3fd05
+revision = f5d379122aec4dac0b13b9e92a845e1b32d002d1
 
 [provide]
 libnvme = libnvme_dep
