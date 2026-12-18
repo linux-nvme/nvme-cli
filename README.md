@@ -1,5 +1,5 @@
 # nvme-cli
-![MesonBuild](https://github.com/linux-nvme/nvme-cli/actions/workflows/build.yml/badge.svg?branch=nvme-cli-2.x)
+![MesonBuild](https://github.com/linux-nvme/nvme-cli/actions/workflows/nvme-cli-2.x.yml/badge.svg?branch=nvme-cli-2.x)
 ![GitHub](https://img.shields.io/github/license/linux-nvme/nvme-cli)
 
 NVM-Express user space tooling for Linux.
