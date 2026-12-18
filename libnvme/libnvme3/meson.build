@@ -87,6 +87,19 @@ if want_python
     test_env.set('MALLOC_PERTURB_', '90')
     test_env.prepend('PYTHONPATH', meson.current_build_dir() / '..')
     test_env.set('PYTHONMALLOC', 'malloc')
+    # python3 is built without ASan: preload the runtime libnvme needs. Only
+    # for clang: the libasan.so of gcc can be a linker script.
+    if cc.get_id() == 'clang' and 'address' in get_option('b_sanitize')
+        # The name depends on the directory layout of the distribution.
+        foreach lib : ['libclang_rt.asan.so',
+                       'libclang_rt.asan-@0@.so'.format(host_machine.cpu_family())]
+            r = run_command(cc.cmd_array(), '-print-file-name=' + lib, check: true)
+            # clang prints the plain name if it has no such file.
+            if r.stdout().strip() != lib
+                test_env.set('LD_PRELOAD', r.stdout().strip())
+            endif
+        endforeach
+    endif
 
     # Test section
     test('libnvme - python/import-libnvme', python3, args: ['-c', 'from libnvme3 import nvme'], env: test_env, depends: pynvme_clib, suite: 'unit')
