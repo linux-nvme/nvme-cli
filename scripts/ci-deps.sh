@@ -16,7 +16,7 @@ set -e
 # mdadm 4.3 (Fedora 44) has a buffer overflow, fixed by
 # https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git/commit/?id=7f960c3bd050e76f8bf0a8a0c8fbdcbaa565fc78
 MDADM_VERSION=4.6
-# The tlshd of ktls-utils 1.4.0 (Fedora 44) loses the .nvme keyring
+# The tlshd of ktls-utils 1.4.0 (Fedora 45) loses the .nvme keyring
 # when TLS handshakes run in parallel, which nvme-tcp does since 7.4.
 # ktls-utils 1.5.0 fixes this (3a6658e).
 KTLS_UTILS_VERSION=1.5.0
