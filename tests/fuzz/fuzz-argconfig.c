@@ -75,7 +75,7 @@ static struct argconfig_commandline_options globals[] = {
 	OPT_END()
 };
 
-static int parse(int argc, char **argv)
+static int parse(int argc, char **argv, size_t size)
 {
 	struct argconfig_commandline_options *b;
 	int ret, i;
@@ -107,8 +107,10 @@ static int parse(int argc, char **argv)
 
 		ret = argconfig_parse(argc, argv, "fuzz", opts);
 		if (!ret) {
+			/* An operand is an argument, so part of the input */
 			for (i = 0; i < argconfig_nr_operands(); i++)
-				(void)strlen(argconfig_operand(i));
+				if (strlen(argconfig_operand(i)) > size)
+					abort();
 			(void)argconfig_given(opts, &v.uint);
 			(void)argconfig_given(opts, &bound.uint);
 		}
@@ -150,7 +152,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 	memset(&v, 0, sizeof(v));
 	memset(&bound, 0, sizeof(bound));
-	parse(argc, argv);
+	parse(argc, argv, size);
 
 	for (i = 0; i < (size_t)argc; i++)
 		free(argv[i]);
