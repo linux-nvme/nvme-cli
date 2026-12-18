@@ -131,6 +131,7 @@ config_meson_static() {
         --prefix=/usr                           \
         -Dc_link_args="-static"                 \
         -Dlibnvme:keyutils=disabled             \
+        -Dlibnvme:python=disabled               \
         "${BUILDDIR}"
 }
 
