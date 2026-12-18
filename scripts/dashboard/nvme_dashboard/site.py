@@ -277,8 +277,8 @@ def matrix_model(
     history: list[dict[str, Any]], primary: str = PRIMARY
 ) -> dict[str, Any]:
     """The last runs of the primary workflow, oldest first: their
-    outcome, that of each section, of the other workflows the same day,
-    and the tests which failed in one of them."""
+    outcome, that of each section, of the other workflows the same day
+    and of their sections, and the tests which failed in one of them."""
     runs = [r for r in history if r.get('workflow') == primary]
     nights = list(reversed(runs[:MATRIX_NIGHTS]))
     others: dict[str, dict[str, dict[str, Any]]] = {}
@@ -291,7 +291,12 @@ def matrix_model(
     lookup = []
     keys: set[tuple[str, str, str]] = set()
     for r in nights:
-        secs = {s['name']: s for s in r.get('sections', [])}
+        secs: dict[str, dict[str, Any]] = {}
+        same_day = [days.get(_day(r), {}) for days in others.values()]
+        for run in [r, *same_day]:
+            for s in run.get('sections', []):
+                url = s.get('url') or run.get('run_url', '')
+                secs.setdefault(s['name'], dict(s, url=url))
         lookup.append(secs)
         for name, sec in secs.items():
             if name not in names:
