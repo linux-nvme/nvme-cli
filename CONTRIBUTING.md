@@ -240,7 +240,7 @@ Take the expected values from the specification of the log page or from a
 real drive, not from what the code prints today, and use non-zero values
 in every field so that a wrong offset shows. Check that the test fails
 when the code is wrong, and run it in an ASan/UBSan build too
-(`meson test -C .build-asan --suite <plugin>`).
+(`meson test -C .build-asan '<plugin> - *'`).
 
 **The device fuzz target** (`tests/fuzz/fuzz-device.c`) runs commands
 against the same mock, with every answer from the fuzzer. A command is
