@@ -158,7 +158,6 @@ static const char *find_enum_value_in_member_list(
 			continue;
 
 		json_object_object_foreach(enum_item, key, val) {
-			(void)key; /* Suppress unused variable warning */
 			if (json_object_get_uint64(val) == value)
 				return key;
 		}

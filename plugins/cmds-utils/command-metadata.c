@@ -388,10 +388,6 @@ flatten(struct argconfig_commandline_options *root)
 static int metadata_capture_hook(int argc, char **argv, const char *program_desc,
 				 struct argconfig_commandline_options *root)
 {
-	(void)argc;
-	(void)argv;
-	(void)program_desc;
-
 	if (command_metadata_cur_command && !command_metadata_cur_command->captured) {
 		__cleanup_free struct argconfig_commandline_options *all =
 			flatten(root);

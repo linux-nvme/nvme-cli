@@ -24,11 +24,10 @@ bool nvme_plugin_known(const char *name);
 const struct nvme_command_entry *nvme_command_index(void);
 #else
 static inline const char *nvme_plugin_dir(void) { return "nvme"; }
-static inline void nvme_load_plugin(const char *name) { (void)name; }
+static inline void nvme_load_plugin(const char *name) {}
 static inline void nvme_load_plugins(void) {}
 static inline bool nvme_plugin_known(const char *name)
 {
-	(void)name;
 	return false;
 }
 static inline const struct nvme_command_entry *nvme_command_index(void)

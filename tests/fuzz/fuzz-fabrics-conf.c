@@ -36,8 +36,6 @@ int LLVMFuzzerInitialize(int *argc, char ***argv)
 {
 	int fd;
 
-	(void)argc;
-	(void)argv;
 	ctx = libnvme_create_global_ctx();
 	snprintf(path, sizeof(path), "fuzz-fabrics-conf-XXXXXX");
 	fd = mkstemp(path);

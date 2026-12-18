@@ -869,8 +869,6 @@ static void *ipc_call(int ipc_fd, struct ipc_request *req, const void *data,
 		      struct ipc_response *resp)
 {
 #ifdef MOCK_FUZZ
-	(void)ipc_fd;
-	(void)data;
 	return fuzz_ipc_call(req, resp);
 #else
 	size_t len = req->data_len;

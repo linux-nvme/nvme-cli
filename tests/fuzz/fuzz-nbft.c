@@ -74,8 +74,6 @@ static void check_plugin(void)
 
 int LLVMFuzzerInitialize(int *argc, char ***argv)
 {
-	(void)argc;
-	(void)argv;
 	check_plugin();
 	defaults = nvme_args;
 	if (!getcwd(dir, sizeof(dir) - sizeof(NBFT_DIR_TEMPLATE) - 1))

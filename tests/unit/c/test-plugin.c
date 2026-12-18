@@ -43,8 +43,6 @@ struct nvme_args nvme_args = {
 void nvme_args_set_output_formats(nvme_print_flags_t formats,
 				  const char *custom_desc)
 {
-	(void)formats;
-	(void)custom_desc;
 }
 
 static int test_rc;
@@ -72,9 +70,6 @@ static void record_call(const char *name, int argc)
 	static int fnname(int argc, char **argv, struct command *acmd,          \
 			  struct plugin *plugin)                                 \
 	{                                                                         \
-		(void)argv;                                                      \
-		(void)acmd;                                                      \
-		(void)plugin;                                                    \
 		record_call(cmdname, argc);                                      \
 		return retval;                                                   \
 	}

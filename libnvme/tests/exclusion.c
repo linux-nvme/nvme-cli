@@ -66,7 +66,6 @@ struct counter {
 
 static void count_entry(const char *entry, void *user_data)
 {
-	(void)entry;
 	((struct counter *)user_data)->count++;
 }
 
@@ -245,14 +244,10 @@ static bool test_missing_then_create(struct libnvme_global_ctx *ctx)
 
 static void noop_list(const char *name, void *user_data)
 {
-	(void)name;
-	(void)user_data;
 }
 
 static void noop_entry(const char *entry, void *user_data)
 {
-	(void)entry;
-	(void)user_data;
 }
 
 static bool test_null_args(struct libnvme_global_ctx *ctx)

@@ -365,7 +365,6 @@ int mb_smart_log_add_x(int argc, char **argv, struct command *acmd,
 	struct libnvme_global_ctx *ctx = NULL;
 	struct libnvme_transport_handle *hdl = NULL;
 	struct smart_log_add log = {0};
-	(void)plugin;
 
 	struct config {
 		bool raw_binary;

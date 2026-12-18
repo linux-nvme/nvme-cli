@@ -158,8 +158,6 @@ static int monitor_handler(sd_device_monitor *monitor, sd_device *dev,
 	};
 	sd_device_action_t action;
 
-	(void)monitor;
-
 	if (sd_device_get_action(dev, &action) < 0)
 		return 0;
 	switch (action) {
