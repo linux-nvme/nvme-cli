@@ -19,7 +19,7 @@
  */
 
 __shr_public int libnvme_path_get_ana_state(
-		__shr_unused const struct libnvme_path *p,
+		const struct libnvme_path *p,
 		const char **val,
 		const char *dflt)
 {
@@ -29,7 +29,7 @@ __shr_public int libnvme_path_get_ana_state(
 }
 
 __shr_public int libnvme_path_get_numa_nodes(
-		__shr_unused const struct libnvme_path *p,
+		const struct libnvme_path *p,
 		const char **val,
 		const char *dflt)
 {
@@ -39,7 +39,7 @@ __shr_public int libnvme_path_get_numa_nodes(
 }
 
 __shr_public int libnvme_path_get_grpid(
-		__shr_unused const struct libnvme_path *p,
+		const struct libnvme_path *p,
 		int *val,
 		int dflt)
 {
@@ -49,7 +49,7 @@ __shr_public int libnvme_path_get_grpid(
 }
 
 __shr_public int libnvme_path_get_queue_depth(
-		__shr_unused const struct libnvme_path *p,
+		const struct libnvme_path *p,
 		int *val,
 		int dflt)
 {
@@ -59,7 +59,7 @@ __shr_public int libnvme_path_get_queue_depth(
 }
 
 __shr_public int libnvme_path_get_multipath_failover_count(
-		__shr_unused const struct libnvme_path *p,
+		const struct libnvme_path *p,
 		long *val,
 		long dflt)
 {
@@ -69,7 +69,7 @@ __shr_public int libnvme_path_get_multipath_failover_count(
 }
 
 __shr_public int libnvme_path_get_command_retry_count(
-		__shr_unused const struct libnvme_path *p,
+		const struct libnvme_path *p,
 		long *val,
 		long dflt)
 {
@@ -79,7 +79,7 @@ __shr_public int libnvme_path_get_command_retry_count(
 }
 
 __shr_public int libnvme_path_get_command_error_count(
-		__shr_unused const struct libnvme_path *p,
+		const struct libnvme_path *p,
 		long *val,
 		long dflt)
 {

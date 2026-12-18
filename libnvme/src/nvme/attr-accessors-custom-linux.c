@@ -59,7 +59,7 @@ int libnvmf_ctrl_load_fabrics_attrs(struct libnvme_ctrl *c)
 	return 0;
 }
 #else
-int libnvmf_ctrl_load_fabrics_attrs(__shr_unused struct libnvme_ctrl *c)
+int libnvmf_ctrl_load_fabrics_attrs(struct libnvme_ctrl *c)
 {
 	return 0;
 }

@@ -2,8 +2,6 @@
 
 #include <libnvme.h>
 
-#include <shared/compiler-attributes-util.h>
-
 #include "nvme-print.h"
 #include "nvme-print-json.h"
 #include "regs-print.h"
@@ -28,7 +26,7 @@ static void json_bitfields(struct json_object *o,
  */
 static void json_ctrl_registers(const struct nvme_reg_val *vals,
 				unsigned int nr,
-				enum nvme_regs_style style __shr_unused)
+				enum nvme_regs_style style)
 {
 	struct json_object *r = json_root();
 	struct json_object *o;

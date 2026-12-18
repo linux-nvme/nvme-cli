@@ -15,8 +15,6 @@
 
 #include <nvme/types.h>
 
-#include <shared/compiler-attributes-util.h>
-
 #include "nvme-pci-ids.h"
 
 /*
@@ -25,7 +23,7 @@
  * "dev.nvme.<N>.%pnpinfo" sysctl name nvme(4) publishes the PCI IDs
  * under.
  */
-int __nvme_get_pci_id_source(__shr_unused struct libnvme_global_ctx *ctx,
+int __nvme_get_pci_id_source(struct libnvme_global_ctx *ctx,
 		const char *ctrl_name, char **source)
 {
 	*source = strdup(ctrl_name);

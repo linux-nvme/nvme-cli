@@ -412,7 +412,7 @@ static bool test_nbft_ipv6_uri(struct discoverd_ctx *dctx)
 static int nr_fail_lookups;
 
 static int fake_lookup(const char *host, const char *service,
-		       const struct addrinfo *hints __attribute__((unused)),
+		       const struct addrinfo *hints,
 		       struct addrinfo **res)
 {
 	static const struct addrinfo numeric = {
@@ -441,7 +441,7 @@ static int fake_lookup(const char *host, const char *service,
 
 static int nr_callbacks, nr_added;
 
-static void on_lookup(bool added, void *user_data __attribute__((unused)))
+static void on_lookup(bool added, void *user_data)
 {
 	nr_callbacks++;
 	nr_added += added;
@@ -490,7 +490,7 @@ static bool ioc20_added(void *arg)
 	return cfg_desired(arg, "192.0.2.20", false);
 }
 
-static bool fail_retried(void *arg __attribute__((unused)))
+static bool fail_retried(void *arg)
 {
 	return __atomic_load_n(&nr_fail_lookups, __ATOMIC_SEQ_CST) >= 2;
 }

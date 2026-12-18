@@ -56,7 +56,7 @@ static void check_str(const char *name, const char *got, const char *want)
 }
 
 static void on_uevent(const struct uevent *ev,
-		      void *user_data __attribute__((unused)))
+		      void *user_data)
 {
 	const char *aen = ev->property(ev, "NVME_AEN");
 	size_t len = strlen(seen);
@@ -66,12 +66,12 @@ static void on_uevent(const struct uevent *ev,
 		 ev->devname ? ev->devname : "(none)", aen ? aen : "-");
 }
 
-static bool on_busy(void *user_data __attribute__((unused)))
+static bool on_busy(void *user_data)
 {
 	return busy;
 }
 
-static void on_dump(FILE *f, void *user_data __attribute__((unused)))
+static void on_dump(FILE *f, void *user_data)
 {
 	fprintf(f, "{\"defer_runs\":%d", defer_runs);
 	if (dump_pad) {
@@ -84,7 +84,7 @@ static void on_dump(FILE *f, void *user_data __attribute__((unused)))
 }
 
 static int count_defer(sd_event_source *src,
-		       void *user_data __attribute__((unused)))
+		       void *user_data)
 {
 	defer_runs++;
 	sd_event_source_disable_unref(src);

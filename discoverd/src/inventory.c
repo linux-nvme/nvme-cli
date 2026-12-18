@@ -749,8 +749,8 @@ static bool add_config_conn(struct inventory *inv,
 
 static int start_lookup(struct cfg_lookup *l);
 
-static int retry_lookup(sd_event_source *src __attribute__((unused)),
-			uint64_t usec __attribute__((unused)), void *user_data)
+static int retry_lookup(sd_event_source *src,
+			uint64_t usec, void *user_data)
 {
 	struct cfg_lookup *l = user_data;
 

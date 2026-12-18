@@ -21,8 +21,8 @@ static struct {
 } reload_ctx;
 
 static int on_sighup(sd_event_source *src,
-		     const struct signalfd_siginfo *si __attribute__((unused)),
-		     void *user_data __attribute__((unused)))
+		     const struct signalfd_siginfo *si,
+		     void *user_data)
 {
 	uint64_t now = 0;
 
@@ -44,9 +44,8 @@ static int on_sighup(sd_event_source *src,
 }
 
 static int on_exit_signal(sd_event_source *src,
-			  const struct signalfd_siginfo *si
-				  __attribute__((unused)),
-			  void *user_data __attribute__((unused)))
+			  const struct signalfd_siginfo *si,
+			  void *user_data)
 {
 	sd_event_exit(sd_event_source_get_event(src), 0);
 

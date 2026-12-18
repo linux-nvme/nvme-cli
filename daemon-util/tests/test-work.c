@@ -63,7 +63,7 @@ static void work(void *data)
 }
 
 // The jobs are owned by the test: count the frees only.
-static void job_free(void *data __attribute__((unused)))
+static void job_free(void *data)
 {
 	atomic_fetch_add(&nr_freed, 1);
 }

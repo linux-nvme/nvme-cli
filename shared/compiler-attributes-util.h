@@ -28,8 +28,8 @@
 /**
  * __shr_unused - Mark a symbol or parameter as intentionally unused.
  *
- * Suppresses compiler warnings for symbols or parameters that are unused
- * by design (e.g. no-op stubs that must match a specific signature).
+ * The last resort to silence a compiler warning. Unused parameters do not
+ * need it: the build does not enable -Wunused-parameter.
  */
 #define __shr_unused __attribute__((__unused__))
 

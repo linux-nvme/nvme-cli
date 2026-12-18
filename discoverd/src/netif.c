@@ -100,9 +100,8 @@ static void reconcile_device(struct netif_ctx *nctx, sd_device *dev,
 		  !removed && netif_is_candidate(device_flags(dev)));
 }
 
-static int net_monitor_handler(
-		sd_device_monitor *monitor __attribute__((unused)),
-		sd_device *dev, void *user_data)
+static int net_monitor_handler(sd_device_monitor *monitor, sd_device *dev,
+			       void *user_data)
 {
 	sd_device_action_t action;
 

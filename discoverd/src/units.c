@@ -284,7 +284,7 @@ static int track_job(struct unit_mgr *mgr, const char *job_path,
 }
 
 static int job_removed_handler(sd_bus_message *m, void *user_data,
-				sd_bus_error *ret_err __attribute__((unused)))
+				sd_bus_error *ret_err)
 {
 	struct unit_mgr *mgr = user_data;
 	struct pending_job *e;

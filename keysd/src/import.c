@@ -135,11 +135,10 @@ struct revoke_ctx {
  * A PSK description is "NVMe<v><R|G><hmac> <hostnqn> <subsysnqn>", and
  * version 1 adds " <digest>". Collect every other key for the same pair.
  */
-static void collect_other_key(struct libnvme_global_ctx *ctx
-				      __attribute__((unused)),
-			      long keyring __attribute__((unused)),
-			      long key __attribute__((unused)),
-			      char *desc, int desc_len __attribute__((unused)),
+static void collect_other_key(struct libnvme_global_ctx *ctx,
+			      long keyring,
+			      long key,
+			      char *desc, int desc_len,
 			      void *data)
 {
 	struct revoke_ctx *rc = data;

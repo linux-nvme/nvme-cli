@@ -33,7 +33,7 @@ static bool __is_controller_path(const char *device_path)
 	return strncasecmp(device_path, "\\\\?\\pci", 7) == 0;
 }
 
-static __shr_unused int __libnvme_transport_handle_open_direct(
+static int __libnvme_transport_handle_open_direct(
 	struct libnvme_transport_handle *hdl, const char *name, int flags)
 {
 	__cleanup_free char *device_path = NULL;

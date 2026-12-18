@@ -18,22 +18,22 @@
 #include "private-ctrl-map.h"
 
 __shr_public int libnvme_scan_subsystems(
-		__shr_unused struct libnvme_global_ctx *ctx,
-		__shr_unused struct dirent ***subsys)
+		struct libnvme_global_ctx *ctx,
+		struct dirent ***subsys)
 {
 	return 0;
 }
 
 __shr_public int libnvme_scan_subsystem_namespaces(
-		__shr_unused struct libnvme_subsystem *s,
-		__shr_unused struct dirent ***ns)
+		struct libnvme_subsystem *s,
+		struct dirent ***ns)
 {
 	return 0;
 }
 
 __shr_public int libnvme_scan_ctrls(
 		struct libnvme_global_ctx *ctx,
-		__shr_unused struct dirent ***ctrls)
+		struct dirent ***ctrls)
 {
 	struct dirent **entries;
 	__cleanup_free const char **names = NULL;
@@ -81,15 +81,15 @@ enomem:
 }
 
 __shr_public int libnvme_scan_ctrl_namespace_paths(
-		__shr_unused struct libnvme_ctrl *c,
-		__shr_unused struct dirent ***paths)
+		struct libnvme_ctrl *c,
+		struct dirent ***paths)
 {
 	return 0;
 }
 
 __shr_public int libnvme_scan_ctrl_namespaces(
-		__shr_unused struct libnvme_ctrl *c,
-		__shr_unused struct dirent ***ns)
+		struct libnvme_ctrl *c,
+		struct dirent ***ns)
 {
 	struct dirent **entries = NULL;
 	const struct ctrl_map_entry *ctrl_entry;
@@ -145,8 +145,8 @@ enomem:
 }
 
 __shr_public int libnvme_scan_ns_head_paths(
-		__shr_unused struct libnvme_ns_head *head,
-		__shr_unused struct dirent ***paths)
+		struct libnvme_ns_head *head,
+		struct dirent ***paths)
 {
 	return 0;
 }

@@ -315,8 +315,8 @@ static void report_endpoint(struct mdns_browse *br, struct mdns_service *svc,
 
 static void tcp_check_start(struct tcp_check *tc);
 
-static int tcp_check_retry_cback(sd_event_source *s __attribute__((unused)),
-				 uint64_t usec __attribute__((unused)),
+static int tcp_check_retry_cback(sd_event_source *s,
+				 uint64_t usec,
 				 void *userdata)
 {
 	struct tcp_check *tc = userdata;
@@ -373,9 +373,9 @@ static void tcp_check_succeeded(struct tcp_check *tc)
 	tcp_check_free(tc);
 }
 
-static int tcp_check_io_cback(sd_event_source *s __attribute__((unused)),
+static int tcp_check_io_cback(sd_event_source *s,
 			      int fd,
-			      uint32_t revents __attribute__((unused)),
+			      uint32_t revents,
 			      void *userdata)
 {
 	struct tcp_check *tc = userdata;
@@ -563,10 +563,9 @@ static void resolve_req_free(struct resolve_req *req)
 	free(req);
 }
 
-static int resolve_reply_cb(sd_varlink *link __attribute__((unused)),
+static int resolve_reply_cb(sd_varlink *link,
 			    sd_json_variant *parameters, const char *error_id,
-			    sd_varlink_reply_flags_t flags
-				    __attribute__((unused)),
+			    sd_varlink_reply_flags_t flags,
 			    void *userdata)
 {
 	struct resolve_req *req = userdata;
@@ -738,7 +737,7 @@ static void browse_disconnect(struct mdns_browse *br)
 	br->link = sd_varlink_flush_close_unref(br->link);
 }
 
-static int browse_reply_cb(sd_varlink *link __attribute__((unused)),
+static int browse_reply_cb(sd_varlink *link,
 			   sd_json_variant *parameters, const char *error_id,
 			   sd_varlink_reply_flags_t flags, void *userdata)
 {
@@ -813,8 +812,8 @@ err:
 	return r;
 }
 
-static int browse_restart_cback(sd_event_source *s __attribute__((unused)),
-				uint64_t usec __attribute__((unused)),
+static int browse_restart_cback(sd_event_source *s,
+				uint64_t usec,
 				void *userdata)
 {
 	struct mdns_browse *br = userdata;
@@ -934,7 +933,7 @@ static void on_iface_add(int ifindex, const char *ifname, void *user_data)
 }
 
 static void on_iface_remove(int ifindex,
-			    const char *ifname __attribute__((unused)),
+			    const char *ifname,
 			    void *user_data)
 {
 	struct mdns_ctx *mctx = user_data;
