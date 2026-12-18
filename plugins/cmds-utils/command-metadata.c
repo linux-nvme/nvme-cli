@@ -30,6 +30,7 @@
 #endif
 
 #include <shared/fs-util.h>
+#include <shared/io-util.h>
 #include <shared/string-util.h>
 
 #include "command-metadata.h"
@@ -77,16 +78,6 @@ static int command_metadata_capture_error;
 static const char *capture_current_command;
 static int capture_saved_stderr_fd = -1;
 
-/*
- * (void)write() does not suppress GCC's warn_unused_result under
- * _FORTIFY_SOURCE; assigning to a discarded variable does.
- */
-static void write_raw(int fd, const char *buf, size_t len)
-{
-	ssize_t ret = write(fd, buf, len);
-	(void)ret;
-}
-
 /* strlen() is not async-signal-safe; measure inline for the crash handler. */
 static void write_str(int fd, const char *s)
 {
@@ -98,7 +89,7 @@ static void write_str(int fd, const char *s)
 	while (s[len])
 		len++;
 
-	write_raw(fd, s, len);
+	shr_write_all(fd, s, len);
 }
 
 static void write_uint(int fd, unsigned int n)
@@ -111,7 +102,7 @@ static void write_uint(int fd, unsigned int n)
 		n /= 10;
 	} while (n && i);
 
-	write_raw(fd, buf + i, sizeof(buf) - i);
+	shr_write_all(fd, buf + i, sizeof(buf) - i);
 }
 
 static void capture_crash_handler(int sig)
@@ -145,7 +136,7 @@ static void write_hex(int fd, unsigned int n)
 		n >>= 4;
 	} while (n && i);
 
-	write_raw(fd, buf + i, sizeof(buf) - i);
+	shr_write_all(fd, buf + i, sizeof(buf) - i);
 }
 
 static LONG WINAPI capture_exception_filter(EXCEPTION_POINTERS *ep)
