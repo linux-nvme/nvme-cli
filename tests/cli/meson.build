@@ -126,11 +126,14 @@ if python3.found()
     have_mock_nvme = (not is_static) and (host_system == 'linux')
 
     if have_mock_nvme
+        # The tests preload it into shells too, which have no sanitizer
+        # runtime.
         mock_nvme_lib = shared_library(
             'mock_nvme',
             'libmock_nvme.c',
             include_directories: '../..',
             dependencies: dl_dep,
+            override_options: ['b_sanitize=none'],
             install: false
         )
         # cli_test_env.prepend('MOCK_DEBUG', '1')
