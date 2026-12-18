@@ -813,8 +813,8 @@ static int ilog_dump_pel(struct libnvme_transport_handle *hdl, struct ilog *ilog
 	 * establishing a fresh one. Whether this succeeds or fails doesn't
 	 * change what we do next, so its result is intentionally ignored.
 	 */
-	(void)nvme_get_log_persistent_event(hdl, NVME_PEVENT_LOG_RELEASE_CTX,
-					    pevent, sizeof(*pevent));
+	nvme_get_log_persistent_event(hdl, NVME_PEVENT_LOG_RELEASE_CTX,
+				      pevent, sizeof(*pevent));
 
 	err = nvme_get_log_persistent_event(hdl, NVME_PEVENT_LOG_EST_CTX_AND_READ,
 					    pevent, sizeof(*pevent));
@@ -837,7 +837,7 @@ static int ilog_dump_pel(struct libnvme_transport_handle *hdl, struct ilog *ilog
 		       pevent_log_full, lp.buffer_size);
 
 	/* Best-effort release; the dump above already succeeded or failed. */
-	(void)nvme_get_log_persistent_event(hdl, NVME_PEVENT_LOG_RELEASE_CTX,
+	nvme_get_log_persistent_event(hdl, NVME_PEVENT_LOG_RELEASE_CTX,
 				      pevent, sizeof(*pevent));
 
 	return err;
