@@ -653,7 +653,8 @@ conf.set10(
 )
 
 # backtrace() for the crash handler in shared/sig-util-linux.c. It is in
-# libc with glibc and musl, and in libexecinfo on FreeBSD.
+# libc with glibc and in libexecinfo on FreeBSD; musl has none, so the
+# handler is compiled out there.
 execinfo_dep = dependency('', required: false)
 have_backtrace = false
 if host_system != 'windows'

@@ -68,7 +68,7 @@ static bool test_sigwinch(void)
 #endif
 }
 
-#ifndef _WIN32
+#if !defined(_WIN32) && NVME_HAVE_BACKTRACE
 /*
  * Named so the test can look for it in the printed stack trace. Not
  * static: backtrace_symbols_fd() only resolves dynamic symbols, which
