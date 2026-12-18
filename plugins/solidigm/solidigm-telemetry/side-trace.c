@@ -33,9 +33,9 @@ static struct json_object *find_nested_object_with_field(
 					const char *field_name)
 {
 	struct json_object *nested_obj = NULL;
+	struct json_object *val;
 
-	json_object_object_foreach(parent, key, val) {
-		(void)key; /* Suppress unused variable warning */
+	json_object_for_each_value(parent, val) {
 		struct json_object *test_obj;
 
 		if (json_object_object_get_ex(val, field_name, &test_obj)) {
