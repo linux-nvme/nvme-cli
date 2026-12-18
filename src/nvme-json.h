@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include <shared/cleanup-util.h>
@@ -46,6 +47,21 @@ static inline int json_array_add_value_string(struct json_object *o, const char 
 	printf("%s", json_object_to_json_string_ext(o,			\
 		JSON_C_TO_STRING_PRETTY |				\
 		JSON_C_TO_STRING_NOSLASHESCAPE))
+
+/**
+ * json_object_for_each_value() - Iterate over the values of a JSON object
+ * @obj: JSON object, must not be NULL and not be changed in the loop
+ * @val: struct json_object pointer, set to the value of each entry
+ *
+ * Use json_object_object_foreach() for loops which need the key.
+ */
+#define json_object_for_each_value(obj, val)				\
+	for (struct json_object_iterator				\
+	     _it = json_object_iter_begin(obj),				\
+	     _end = json_object_iter_end(obj);				\
+	     !json_object_iter_equal(&_it, &_end) &&			\
+	     ((val) = json_object_iter_peek_value(&_it), true);		\
+	     json_object_iter_next(&_it))
 
 struct json_object *util_json_object_new_double(long double d);
 struct json_object *util_json_object_new_uint64(uint64_t i);
