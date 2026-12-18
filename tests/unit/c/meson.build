@@ -89,6 +89,23 @@ test_regs = executable(
 
 test('nvme-cli - regs', test_regs, suite: 'unit')
 
+if json_c_dep.found()
+    test_json = executable(
+        'test-json',
+        ['test-json.c', '../../../src/nvme-json.c'],
+        include_directories: '../../../src',
+        dependencies: [
+            config_dep,
+            ccan_dep,
+            json_c_dep,
+            libnvme_dep,
+            shared_dep,
+        ],
+    )
+
+    test('nvme-cli - json', test_json, suite: 'unit')
+endif
+
 if want_top
     test_iostat = executable(
         'test-iostat',
