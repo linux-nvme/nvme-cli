@@ -192,7 +192,6 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 	}
 
 	for (uint32_t i = 0; i < num_segments; i++) {
-		struct json_object *descriptor = json_object_new_object();
 		struct json_object *descriptor_obj = NULL;
 		struct json_object *offset_obj = NULL;
 		struct json_object *size_obj = NULL;
@@ -208,7 +207,6 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 		if (json_object_array_length(descriptors_obj) <= i || !descriptor_obj) {
 			SOLIDIGM_LOG_WARNING(
 				"Warning: Segment %d not found in descriptors array", i);
-			json_object_put(descriptor);
 			continue;
 		}
 
@@ -216,7 +214,6 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 			offset = json_object_get_uint64(offset_obj);
 		else {
 			SOLIDIGM_LOG_WARNING("Warning: nOffset not found for segment %d", i);
-			json_object_put(descriptor);
 			continue;
 		}
 
@@ -224,7 +221,6 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 			size = json_object_get_int(size_obj);
 		else {
 			SOLIDIGM_LOG_WARNING("Warning: nSize not found for segment %d", i);
-			json_object_put(descriptor);
 			continue;
 		}
 
@@ -248,7 +244,6 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 		} else {
 			SOLIDIGM_LOG_WARNING(
 				"nDescription not found for segment %d", i);
-			json_object_put(descriptor);
 			continue;
 		}
 
@@ -263,7 +258,6 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 					"Cannot allocate type name for segment %u",
 					i);
 				free(description_str);
-				json_object_put(descriptor);
 				continue;
 			}
 			json_object_object_add(descriptor_obj, "nTypeName",
@@ -280,7 +274,6 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 			SOLIDIGM_LOG_WARNING(
 				"Warning: nDescription is NULL for segment %d",
 				i);
-			json_object_put(descriptor);
 			continue;
 		}
 
