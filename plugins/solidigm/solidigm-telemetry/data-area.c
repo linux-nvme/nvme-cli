@@ -649,10 +649,10 @@ static void telemetry_log_data_area_toc_parse(const struct telemetry_log *tl,
 				 * entries.
 				 */
 				struct json_object *first_dic = NULL;
+				struct json_object *val;
 
-				json_object_object_foreach(parsed_struct, key,
+				json_object_for_each_value(parsed_struct,
 							   val) {
-					(void)key;
 					if (json_object_is_type(val,
 							json_type_object)) {
 						first_dic = val;
