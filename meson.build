@@ -652,6 +652,34 @@ conf.set10(
     description: 'Is sigaction available',
 )
 
+# backtrace() for the crash handler in shared/sig-util-linux.c. It is in
+# libc with glibc and in libexecinfo on FreeBSD; musl has none, so the
+# handler is compiled out there.
+execinfo_dep = dependency('', required: false)
+have_backtrace = false
+if host_system != 'windows'
+    have_backtrace = cc.has_function(
+        'backtrace',
+        prefix: '#include <execinfo.h>',
+    )
+    if not have_backtrace
+        execinfo_dep = cc.find_library('execinfo', required: false)
+        have_backtrace = execinfo_dep.found() and cc.has_function(
+            'backtrace',
+            prefix: '#include <execinfo.h>',
+            dependencies: execinfo_dep,
+        )
+        if not have_backtrace
+            execinfo_dep = dependency('', required: false)
+        endif
+    endif
+endif
+conf.set10(
+    'NVME_HAVE_BACKTRACE',
+    have_backtrace,
+    description: 'Is backtrace() available for crash stack traces',
+)
+
 conf.set10(
     'HAVE_STORAGE_REINITIALIZE_MEDIA',
     host_system == 'windows' and cc.compiles(
@@ -870,7 +898,8 @@ if want_nvme
         dependencies: link_deps,
         link_args: link_args_list,
         link_whole: nvme_link_whole,
-        export_dynamic: want_plugin_modules,
+        # Export the symbols so a crash stack trace names the frames
+        export_dynamic: want_plugin_modules or host_system != 'windows',
         install: true,
         install_dir: sbindir,
     )
