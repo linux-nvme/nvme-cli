@@ -289,27 +289,32 @@ how to install the completions locally.
 ### Updating the libnvme accessor functions
 
 libnvme exposes auto-generated getter/setter accessor functions for its
-ABI-stable opaque structs. Two sets of accessors are maintained — one for
-common NVMe structs and one for NVMe-oF-specific structs. The split exists so
+ABI-stable opaque structs. Three sets of accessors are maintained — one for
+common NVMe structs, one for NVMe-oF-specific structs and one for the sysfs
+attributes which are read when they are used. The NVMe-oF set is separate so
 that non-fabrics (e.g. embedded or PCIe-only) builds can exclude all fabrics
 code entirely.
 
-| Meson target | Input header | Generated files |
-|---|---|---|
-| `update-common-accessors` | `libnvme/src/nvme/private.h` | `libnvme/src/nvme/accessors.{h,c}`, `libnvme/src/accessors.ld` |
-| `update-fabrics-accessors` | `libnvme/src/nvme/private-fabrics.h` | `libnvme/src/nvme/accessors-fabrics.{h,c}`, `libnvme/src/accessors-fabrics.ld` |
+| Meson target | Input (`libnvme/src/nvme/`) | Generated files | Version script (`libnvme/src/`) |
+|---|---|---|---|
+| `update-common-accessors` | `private.h` | `accessors.{h,c,i}`, `fctx_field_tables.h` | `accessors.ld` |
+| `update-fabrics-accessors` | `private-fabrics.h` | `accessors-fabrics.{h,c,i}` | `accessors-fabrics.ld` |
+| `update-attr-accessors` | `attr_accessors_specs.py` | `attr-accessors.{h,c,i}`, `attr-accessors-{linux,freebsd,win}.c` | `attr-accessors.ld` |
 
-The generated `.h` and `.c` files are committed to the source tree and are
-**not** regenerated during a normal build.
+The generated `.h` and `.c` files are in `libnvme/src/nvme/generated/`, the
+files for the Python bindings (`.i` and `fctx_field_tables.h`) in
+`libnvme/libnvme3/`. They are committed to the source tree and are **not**
+regenerated during a normal build.
 
 #### When to regenerate
 
-Regeneration is needed whenever a `/*!generate-accessors*/` struct in
-`private.h` or `private-fabrics.h` has a member added, removed, or renamed.
+Regeneration is needed whenever a `!generate-accessors` struct in
+`private.h` or `private-fabrics.h` has a member added, removed, or renamed,
+or an entry of `attr_accessors_specs.py` changes.
 
 #### How to regenerate
 
-To regenerate both sets at once:
+To regenerate all sets at once:
 
 ```shell
 $ meson compile -C .build update-accessors
@@ -320,14 +325,14 @@ Or regenerate only one set:
 ```shell
 $ meson compile -C .build update-common-accessors
 $ meson compile -C .build update-fabrics-accessors
+$ meson compile -C .build update-attr-accessors
 ```
 
-The script atomically updates the `.h` and `.c` files when their content
-changes. Commit the updated files afterward:
+The scripts update the generated files when their content changes. Commit
+the updated files afterward:
 
 ```shell
-$ git add libnvme/src/nvme/generated/accessors.h libnvme/src/nvme/generated/accessors.c
-$ git add libnvme/src/nvme/generated/accessors-fabrics.h libnvme/src/nvme/generated/accessors-fabrics.c
+$ git add -u libnvme/src/nvme/generated libnvme/libnvme3
 $ git commit -m "libnvme: regenerate accessors following <struct> changes"
 ```
 
