@@ -16,11 +16,6 @@
 # The shell completions in completions/ are generated. Their lines are
 # as long as the generator makes them, so drop line length warnings for
 # them.
-#
-# volatile sig_atomic_t is the type POSIX guarantees a signal handler
-# can access, so checkpatch's "volatile is usually wrong" warning is a
-# false positive for it. Drop that warning when the flagged line
-# declares a sig_atomic_t.
 
 use strict;
 use warnings;
@@ -50,14 +45,6 @@ while (my $line = <STDIN>) {
 		my $blank = <STDIN> // '';
 
 		next if $file =~ m{^#\d+: FILE: completions/};
-		$line .= $file . $code . $blank;
-	}
-	if ($line =~ /^WARNING: Use of volatile is usually wrong/) {
-		my $file = <STDIN> // '';
-		my $code = <STDIN> // '';
-		my $blank = <STDIN> // '';
-
-		next if $code =~ /\bvolatile\s+sig_atomic_t\b/;
 		$line .= $file . $code . $blank;
 	}
 	$found = 1 if $line =~ /^(ERROR|WARNING):/;

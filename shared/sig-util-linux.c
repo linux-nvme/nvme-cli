@@ -10,6 +10,7 @@
 #include <stddef.h>
 #if NVME_HAVE_BACKTRACE
 #include <execinfo.h>
+#include <stdatomic.h>
 #include <unistd.h>
 #endif
 
@@ -19,12 +20,12 @@
 volatile sig_atomic_t shr_sigint_received;
 volatile sig_atomic_t shr_sigwinch_received;
 
-static void shr_sigint_handler(int signum __shr_unused)
+static void shr_sigint_handler(int signum)
 {
 	shr_sigint_received = true;
 }
 
-static void shr_sigwinch_handler(int signum __shr_unused)
+static void shr_sigwinch_handler(int signum)
 {
 	shr_sigwinch_received = true;
 }
@@ -84,17 +85,19 @@ static const int shr_crash_signals[] = {
 static char shr_crash_alt_stack[64 * 1024] __shr_align(16);
 
 /*
- * Set by the first thread to crash; a second fault (in the handler, or
- * in another thread at the same time) must not print a second trace.
- * volatile sig_atomic_t is the type POSIX guarantees can be accessed
- * atomically from a signal handler, same as shr_sigint_received and
- * shr_sigwinch_received above.
+ * Claimed by the first thread to crash; a second fault (in the
+ * handler, or in another thread at the same time) must not print a
+ * second trace. atomic_flag is the one atomic type C11 guarantees is
+ * lock-free, and lock-free atomic operations may be used from a
+ * signal handler, so the test-and-set is a race-free claim between
+ * threads where a volatile sig_atomic_t read-then-write would not be.
  */
-static volatile sig_atomic_t shr_crash_in_progress;
+static atomic_flag shr_crash_in_progress = ATOMIC_FLAG_INIT;
 
 /*
- * Everything in the handler is async-signal-safe (write(), sigaction(),
- * sigprocmask(), raise(), _exit()) with one deliberate exception:
+ * Everything in the handler is async-signal-safe (write(),
+ * sigprocmask(), raise(), _exit(), the lock-free atomic_flag claim)
+ * with one deliberate exception:
  * backtrace() and backtrace_symbols_fd() are not on the POSIX list.
  * The _fd() variant is the one glibc provides for signal handlers --
  * unlike backtrace_symbols() it does not allocate -- and the install
@@ -153,21 +156,18 @@ static const char *shr_crash_signal_name(int signum)
 /* Die from @signum as if the handler had never been installed. */
 static void shr_crash_reraise(int signum)
 {
-	struct sigaction act = { .sa_handler = SIG_DFL };
 	sigset_t set;
 
-	sigemptyset(&act.sa_mask);
 	/*
-	 * The sandbox seccomp allowlist has no rt_sigaction, so this
-	 * can fail with EPERM. SA_RESETHAND already reset the
-	 * disposition when the handler was entered, but do not raise()
-	 * into a handler that may still be installed: exit with the
-	 * conventional status instead of looping in the handler.
+	 * SA_RESETHAND already reset the disposition to SIG_DFL when
+	 * the handler was entered, so no sigaction() is needed here --
+	 * and in the sandboxed decoder children it would fail anyway,
+	 * since the seccomp allowlist has no rt_sigaction. Re-raising
+	 * keeps the death a signal death (WIFSIGNALED, core dump)
+	 * instead of a plain exit with status 128 + signum.
+	 *
+	 * The signal is blocked while its handler runs; unblock it.
 	 */
-	if (sigaction(signum, &act, NULL) == -1)
-		_exit(128 + signum);
-
-	/* The signal is blocked while its handler runs; unblock it. */
 	sigemptyset(&set);
 	sigaddset(&set, signum);
 	sigprocmask(SIG_UNBLOCK, &set, NULL);
@@ -184,9 +184,8 @@ static void shr_crash_handler(int signum)
 	int n;
 
 	/* A fault inside the handler: do not try to print a trace again. */
-	if (shr_crash_in_progress)
+	if (atomic_flag_test_and_set(&shr_crash_in_progress))
 		shr_crash_reraise(signum);
-	shr_crash_in_progress = 1;
 
 	shr_crash_write("\n*** fatal signal ");
 	shr_crash_write_uint(signum);
