@@ -23,8 +23,9 @@ new files in the CLI or plugins should carry `GPL-2.0-or-later`.
 
 Types, structs, and enums that directly mirror the NVMe specifications use the
 short `nvme_` (base spec) and `nvmf_` (NVMe-oF spec) prefixes. These live in
-`libnvme/src/nvme/types.h` and `libnvme/src/nvme/cmds.h` and reflect the
-specification naming — they are data-layout definitions, not library API.
+the `nvme-types-*.h` and `nvme-cmds-*.h` headers in `libnvme/src/nvme/` and
+reflect the specification naming — they are data-layout definitions, not
+library API.
 
 ### libnvme public API (`libnvme_` / `libnvmf_`)
 
