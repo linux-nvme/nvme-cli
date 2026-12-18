@@ -155,10 +155,11 @@ static void child_foreign_handler(void)
 }
 #endif
 
-static bool test_crash_handler(void)
+static bool test_crash_handler(bool skip_crash_trace)
 {
 	printf("test_crash_handler:\n");
 #if defined(_WIN32) || !NVME_HAVE_BACKTRACE
+	(void)skip_crash_trace;
 	return check_bool("handler reports unsupported",
 			  shr_install_crash_handler() == -ENOTSUP);
 #else
@@ -166,8 +167,23 @@ static bool test_crash_handler(void)
 	char out[8192];
 	int status;
 
-	status = run_child(child_crash, out, sizeof(out));
-	if (status != -1 && WIFEXITED(status) && WEXITSTATUS(status) == 77) {
+	/*
+	 * Cross builds run the test under qemu-user, where the
+	 * backtrace cannot unwind across the signal frame, so the
+	 * trace checks are skipped there (meson passes the flag).
+	 * The foreign-handler check below does not use backtrace()
+	 * and still runs.
+	 */
+	if (skip_crash_trace) {
+		printf(" - crash trace check skipped (cross build) [SKIP]\n");
+		status = -1;
+	} else {
+		status = run_child(child_crash, out, sizeof(out));
+	}
+	if (skip_crash_trace) {
+		/* Already reported above. */
+	} else if (status != -1 && WIFEXITED(status) &&
+		   WEXITSTATUS(status) == 77) {
 		printf(" - SIGSEGV already handled, skipping [SKIP]\n");
 	} else {
 		pass &= check_bool("child still dies from SIGSEGV",
@@ -194,13 +210,15 @@ static bool test_crash_handler(void)
 #endif
 }
 
-int main(void)
+int main(int argc, char *argv[])
 {
 	bool pass = true;
+	bool skip_crash_trace = argc > 1 &&
+		strcmp(argv[1], "--skip-crash-trace") == 0;
 
 	pass &= test_sigint();
 	pass &= test_sigwinch();
-	pass &= test_crash_handler();
+	pass &= test_crash_handler(skip_crash_trace);
 
 	fflush(stdout);
 	exit(pass ? EXIT_SUCCESS : EXIT_FAILURE);

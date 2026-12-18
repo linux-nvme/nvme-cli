@@ -314,7 +314,14 @@ test_sig_util = executable(
     c_args: is_static ? ['-DSIG_UTIL_TEST_STATIC'] : [],
 )
 
-test('shared - sig-util', test_sig_util, suite: 'unit')
+# Cross builds run the test under qemu-user, where backtrace() cannot
+# unwind across the signal frame; skip the crash-trace check there.
+test(
+    'shared - sig-util',
+    test_sig_util,
+    suite: 'unit',
+    args: meson.is_cross_build() ? ['--skip-crash-trace'] : [],
+)
 
 if host_system != 'windows'
     test_sandbox_util = executable(

@@ -156,7 +156,15 @@ static void shr_crash_reraise(int signum)
 	sigset_t set;
 
 	sigemptyset(&act.sa_mask);
-	sigaction(signum, &act, NULL);
+	/*
+	 * The sandbox seccomp allowlist has no rt_sigaction, so this
+	 * can fail with EPERM. SA_RESETHAND already reset the
+	 * disposition when the handler was entered, but do not raise()
+	 * into a handler that may still be installed: exit with the
+	 * conventional status instead of looping in the handler.
+	 */
+	if (sigaction(signum, &act, NULL) == -1)
+		_exit(128 + signum);
 
 	/* The signal is blocked while its handler runs; unblock it. */
 	sigemptyset(&set);
@@ -226,11 +234,25 @@ int shr_install_crash_handler(void)
 		}
 	}
 
+	/*
+	 * SA_RESETHAND: the kernel resets the disposition to SIG_DFL
+	 * when the handler is entered, so dying from the signal does
+	 * not depend on sigaction() being callable from the handler
+	 * (the sandbox seccomp allowlist forbids rt_sigaction).
+	 */
+	act.sa_flags |= SA_RESETHAND;
+
 	/* No other fatal signal may interrupt the trace halfway. */
 	sigemptyset(&act.sa_mask);
 	for (i = 0; i < sizeof(shr_crash_signals) /
 			sizeof(shr_crash_signals[0]); i++)
 		sigaddset(&act.sa_mask, shr_crash_signals[i]);
+	/*
+	 * Writing the trace to a closed pipe must not kill the process
+	 * with SIGPIPE instead of the original signal; write() then
+	 * just returns EPIPE and the write loop stops.
+	 */
+	sigaddset(&act.sa_mask, SIGPIPE);
 
 	for (i = 0; i < sizeof(shr_crash_signals) /
 			sizeof(shr_crash_signals[0]); i++) {
