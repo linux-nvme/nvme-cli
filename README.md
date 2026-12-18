@@ -1,9 +1,12 @@
 # nvme-cli
-![Coverity Scan Build Status](https://scan.coverity.com/projects/24883/badge.svg)
-![MesonBuild](https://github.com/linux-nvme/nvme-cli/actions/workflows/build.yml/badge.svg)
+![MesonBuild](https://github.com/linux-nvme/nvme-cli/actions/workflows/build.yml/badge.svg?branch=nvme-cli-2.x)
 ![GitHub](https://img.shields.io/github/license/linux-nvme/nvme-cli)
 
 NVM-Express user space tooling for Linux.
+
+nvme-cli 2.x is in maintenance mode: the `nvme-cli-2.x` branch only gets bug
+fixes. It uses libnvme 1.x. The development continues with nvme-cli 3 on the
+`master` branch.
 
 ## Build from source
 
@@ -248,7 +251,7 @@ See also https://opensource.com/article/19/7/create-pull-request-github
 ### How to cleanup your series before creating PR
 
 This example here assumes, the changes are in a branch called
-fix-something, which branched away from master in the past. In the
+fix-something, which branched away from nvme-cli-2.x in the past. In the
 meantime the upstream project has changed, hence the fix-something
 branch is not based on the current HEAD. Before posting the PR, the
 branch should be rebased on the current HEAD and retest everything.
@@ -256,11 +259,11 @@ branch should be rebased on the current HEAD and retest everything.
 For example rebasing can be done by following steps
 
 ```shell
-# Update master branch
+# Update nvme-cli-2.x branch
 #   upstream == https://github.com/linux-nvme/nvme-cli.git
-$ git switch master
+$ git switch nvme-cli-2.x
 $ git fetch --all
-$ git reset --hard upstream/master
+$ git reset --hard upstream/nvme-cli-2.x
 
 # Make sure all dependencies are up to date and make a sanity build
 $ meson subprojects update
@@ -270,7 +273,7 @@ $ ninja -C .build
 $ git switch fix-something
 
 # Rebase it to the current HEAD
-$ git rebase master
+$ git rebase nvme-cli-2.x
 [fixup all merge conflicts]
 [retest]
 
@@ -326,10 +329,3 @@ a an atomic way. For example create a temporary file without the `.json` file
 extension in `/run/nvme` and write the contents to this file. When finished use
 `rename` to add the `'.json'` file name extension. This ensures nvme-cli only
 sees the complete file.
-
-## Testing
-
-For testing purposes a x86_64 static build from the current HEAD and is
-available here:
-
-https://monom.org/linux-nvme/upload/nvme-cli-latest-x86_64
