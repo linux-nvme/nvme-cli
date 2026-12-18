@@ -70,6 +70,21 @@ class IbmPluginMockTest(MockTestCase):
         self.assertIn('Additional IBM Smart Log', res.stdout)
         self.assertIn('Total Power On Hours', res.stdout)
 
+    def test_crit_log_length(self):
+        # the last value of the log ends at byte 454
+        payload = bytearray(make_ibm_crit_log())
+        struct.pack_into('<HQII', payload, 4 + 24 * 18, 0x00F5, 0, 7,
+                         0x12345678)
+        self.server.logs[_LID_IBM_CRIT_LOG] = bytes(payload)
+        res = self.assertOk(self.nvme('ibm', 'crit-log', self.ctrl))
+        self.assertRegex(res.stdout,
+                         rf'PCIe Received Bad DLLP +: {0x12345678}\n')
+
+        cmds = self.server.log_reads(_LID_IBM_CRIT_LOG)
+        self.assertEqual(len(cmds), 1)
+        self.assertEqual(cmds[0].numd * 4, 456)
+        self.assertEqual(cmds[0].data_len, 456)
+
     def test_crit_log_raw_and_error(self):
         payload = make_ibm_crit_log()
         self.server.logs[_LID_IBM_CRIT_LOG] = payload
