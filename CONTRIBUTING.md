@@ -338,15 +338,13 @@ $ git commit -m "libnvme: regenerate accessors following <struct> changes"
 
 #### Maintaining the .ld version-script files
 
-The `.ld` files (`libnvme/src/accessors.ld` and
-`libnvme/src/accessors-fabrics.ld`) are GNU linker version scripts that
+The `.ld` files of the table above are GNU linker version scripts that
 control which accessor symbols are exported from the shared library and under
 which ABI version label they were introduced (e.g. `LIBNVME_ACCESSORS_3`,
 `LIBNVMF_ACCESSORS_3`).
 
-These files are **not** updated automatically, because each new symbol must be
-placed in the correct version section by the maintainer. Adding a symbol to an
-already-published version section would break binary compatibility for
+These files are **not** updated automatically: new symbols are added by hand.
+Never remove or change a symbol of a released version, that breaks the
 existing users of the library.
 
 When the generator detects that the symbol list has drifted, it prints a
@@ -360,17 +358,10 @@ WARNING: accessors.ld needs manual attention.
     libnvme_ctrl_set_new_field
 ```
 
-New symbols must be added to a **new** version section that chains the
-previous one. For example, if the current latest section is
-`LIBNVME_ACCESSORS_3`, add:
-
-```
-LIBNVME_ACCESSORS_4 {
-    global:
-        libnvme_ctrl_get_new_field;
-        libnvme_ctrl_set_new_field;
-} LIBNVME_ACCESSORS_3;
-```
+Add new symbols to the existing version section, e.g. `LIBNVME_ACCESSORS_3`,
+although the report suggests a new one. Adding a symbol does not affect
+existing users. The same applies to the symbols in `libnvme.ld` and
+`libnvmf.ld`.
 
 Then commit the updated `.ld` file together with the regenerated source files.
 
