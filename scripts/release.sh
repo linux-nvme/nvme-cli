@@ -109,6 +109,14 @@ if [ "$force" = false ] ; then
     fi
 fi
 
+# Sign a throwaway commit object the way git signs the tag, so that a
+# missing key or an unanswered PIN prompt shows up before the docs build.
+echo "checking that git can sign, this may ask for the PIN or a touch"
+if ! git commit-tree -S -m "signing test" "HEAD^{tree}" > /dev/null; then
+    echo "release.sh: git can't sign the release tag" >&2
+    exit 1
+fi
+
 register_cleanup
 
 if [ "$build_doc" = true ]; then
