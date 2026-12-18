@@ -1,16 +1,17 @@
 #!/bin/bash
 
 usage() {
-    echo "Usage: release.sh [-d] VERSION"
+    echo "Usage: release.sh [-d] [-f] [-l] [-r REMOTE] VERSION"
     echo ""
     echo "The script does all necessary steps to create a new release."
     echo ""
     echo " -d:  no documentation update"
     echo " -f:  disable all sanity checks and just do the release"
     echo " -l:  do not update library dependency"
+    echo " -r:  remote to push the release to (default: origin)"
     echo ""
-    echo "Note: The version number needs to be exactly"
-    echo "      '^v[\d]+.[\d]+(.[\d\]+(-rc[0-9]+)?$'"
+    echo "Note: The version number needs to match"
+    echo "      '^v[0-9]+.[0-9]+(.[0-9]+)?(-rc[0-9]+)?$'"
     echo ""
     echo "example:"
     echo "  release.sh v2.1-rc0     # v2.1 release candidate 0"
@@ -20,8 +21,10 @@ usage() {
 build_doc=true
 update_lib_dep=true
 force=false
+remote=origin
+branch=nvme-cli-2.x
 
-while getopts "dfl" o; do
+while getopts "dflr:" o; do
     case "${o}" in
         d)
             build_doc=false
@@ -32,8 +35,12 @@ while getopts "dfl" o; do
         l)
             update_lib_dep=false
             ;;
+        r)
+            remote="${OPTARG}"
+            ;;
         *)
             usage
+            exit 1
             ;;
     esac
 done
@@ -50,8 +57,15 @@ cleanup() {
     if [ -z "${OLD_HEAD}" ] ; then
         exit
     fi
-    git tag -d "Release $VERSION" "$VERSION"
+    if [ "${TAGGED}" = true ] ; then
+        git tag -d "$VERSION"
+    fi
     git reset --hard "${OLD_HEAD}"
+    # The sanity checks ensured a clean tree, so the untracked
+    # files are new pages from update-docs.sh.
+    if [ "$force" = false ] ; then
+        git clean -fdq -- "$doc_dir"
+    fi
 }
 
 register_cleanup() {
@@ -63,8 +77,6 @@ unregister_cleanup() {
 }
 
 trap cleanup EXIT
-
-register_cleanup
 
 # expected version regex
 re='^v([0-9]+\.[0-9]+(\.[0-9]+)?)(-rc[0-9]+)?$'
@@ -83,7 +95,10 @@ fi
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 if [ "$update_lib_dep" = true ] && [[ -f subprojects/libnvme.wrap ]]; then
-    git -C subprojects/libnvme fetch --all
+    if [ ! -e subprojects/libnvme/.git ]; then
+        meson subprojects download libnvme || exit 1
+    fi
+    git -C subprojects/libnvme fetch --tags origin || exit 1
 
     # extract the version string from libnvme by using the ref
     # defined in libnvme.wrap.
@@ -96,6 +111,7 @@ if [ "$update_lib_dep" = true ] && [[ -f subprojects/libnvme.wrap ]]; then
         libnvme_ver="${libnvme_VERSION#v}"
     else
         echo "libnvme: invalid version string ${libnvme_VERSION}"
+        echo "libnvme.wrap needs to point to a libnvme release"
         exit 1
     fi
 fi
@@ -103,15 +119,18 @@ fi
 if [ "$force" = false ] ; then
     if [[ -n $(git status -s) ]]; then
         echo "tree is dirty."
-        if [[ "${dry_run}" = false ]]; then
-            exit 1
-        fi
-    fi
-
-    if [ "$(git rev-parse --abbrev-ref HEAD)" != "master" ] ; then
-        echo "currently not on master branch. abort."
         exit 1
     fi
+
+    if [ "$(git rev-parse --abbrev-ref HEAD)" != "$branch" ] ; then
+        echo "currently not on $branch branch. abort."
+        exit 1
+    fi
+fi
+
+if git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
+    echo "tag $VERSION already exists. abort."
+    exit 1
 fi
 
 # update all docs
@@ -125,9 +144,14 @@ else
     exit 1
 fi
 
+register_cleanup
+
 if [ "$build_doc" = true ]; then
     # update documentation
-    ./scripts/update-docs.sh
+    if ! ./scripts/update-docs.sh; then
+        echo "failed to regenerate the documentation. abort."
+        exit 1
+    fi
     git add $doc_dir
     git commit -s -m "doc: Regenerate all docs for $VERSION"
 fi
@@ -139,14 +163,15 @@ if [[ -n "$libnvme_VERSION" ]] && [[ -f subprojects/libnvme.wrap ]]; then
 fi
 
 git add meson.build
-git commit -s -m "Release $VERSION"
+git commit -s -m "Release $VERSION" || exit 1
 
-git tag -s -m "Release $VERSION" "$VERSION"
-git push --dry-run origin "$VERSION"^{}:master tag "$VERSION"
+git tag -s -m "Release $VERSION" "$VERSION" || exit 1
+TAGGED=true
+git push --atomic --dry-run "$remote" "$VERSION"^{}:"$branch" tag "$VERSION" || exit 1
 
 read -p "All good? Ready to push changes to remote? [Yy]" -n 1 -r
 echo
 if [[ $REPLY =~ ^[Yy]$ ]]; then
-    git push origin "$VERSION"^{}:master tag "$VERSION"
+    git push --atomic "$remote" "$VERSION"^{}:"$branch" tag "$VERSION" || exit 1
     unregister_cleanup
 fi
