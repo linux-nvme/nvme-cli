@@ -70,6 +70,8 @@ jobs:
           if [ -n "${run}" ]; then
             gh run download "${run}" -R "${GITHUB_REPOSITORY}" \
                 -n clang-analyzer-report -D reports/analyzer || true
+            gh run download "${run}" -R "${GITHUB_REPOSITORY}" \
+                -n sanitizers-testlog -D reports/sanitizers || true
           fi
           run="$(latest nightly-tests.yml reports/nightly)"
           if [ -n "${run}" ]; then
@@ -145,7 +147,10 @@ jobs:
             python3 "${nightly}" night \
                 --run reports/analyzers/run.json \
                 --jobs reports/analyzers/jobs.json \
-                -o reports/analyzers.json &&
+                --section meson 'ASan and UBSan' \
+                    'tests with ASan and UBSan/Run the tests with ASan and UBSan' \
+                    reports/sanitizers/testlog-asanubsan.json \
+                --logs reports/logs -o reports/analyzers.json &&
                 records+=(--record reports/analyzers.json)
           fi
           # The CI image has the jinja2 of the page templates.

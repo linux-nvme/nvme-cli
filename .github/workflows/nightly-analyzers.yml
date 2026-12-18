@@ -50,6 +50,38 @@ jobs:
           name: clang-analyzer-report
           path: .build-ci/scan-results/
 
+  sanitizers:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.repository == 'linux-nvme/nvme-cli' }}
+    name: tests with ASan and UBSan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: ghcr.io/linux-nvme/fedora:latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ github.event.inputs.ref || github.ref }}
+          fetch-depth: 0
+
+      # The tests which limit the number of processes skip as root.
+      - name: Add a user for the tests
+        run: |
+          useradd -m ci
+          chown -R ci "$GITHUB_WORKSPACE"
+
+      - name: Run the tests with ASan and UBSan
+        run: runuser -u ci -- scripts/build.sh -b debug -c clang -s
+
+      # The status page shows the results.
+      - name: Upload the test results
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        if: success() || failure()
+        with:
+          name: sanitizers-testlog
+          path: |
+            .build-ci/meson-logs/testlog-asanubsan.txt
+            .build-ci/meson-logs/testlog-asanubsan.json
+
   coverity:
     if: github.repository == 'linux-nvme/nvme-cli'
     name: coverity scan
