@@ -183,7 +183,13 @@ sed -i -e "0,/[ \t]version: /s/\([ \t]version: \).*/\1\'$ver\',/" meson.build
 git add meson.build
 git commit -s -m "Release $VERSION"
 
-git tag -s -m "Release $VERSION" "$VERSION" || exit 1
+# The signature needs a PIN or a touch in time. Don't throw the release
+# commits away because one was missed.
+until git tag -s -m "Release $VERSION" "$VERSION"; do
+    read -p "Failed to create the tag. Try again? [Yy]" -n 1 -r
+    echo
+    [[ $REPLY =~ ^[Yy]$ ]] || exit 1
+done
 TAGGED=true
 git push --dry-run "$remote" "$VERSION"^{}:master tag "$VERSION"
 
