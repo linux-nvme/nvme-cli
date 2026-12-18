@@ -162,6 +162,63 @@ static bool test_add_values(void)
 	return pass;
 }
 
+static bool test_iterate_values(void)
+{
+	struct json_object *o, *inner, *val, *v;
+	int n = 0, sum = 0;
+	bool pass = true;
+
+	printf("for each value\n");
+	o = json_create_object();
+	json_object_for_each_value(o, val)
+		n++;
+	pass &= report("empty object", n == 0);
+
+	json_object_add_value_int(o, "a", 1);
+	json_object_add_value_int(o, "b", 2);
+	json_object_add_value_int(o, "c", 4);
+	json_object_for_each_value(o, val) {
+		/* the values come in the order they were added */
+		pass &= json_object_get_int(val) == 1 << n;
+		n++;
+	}
+	pass &= report("all values, in order", pass && n == 3);
+
+	json_object_for_each_value(o, val) {
+		if (json_object_get_int(val) == 1)
+			continue;
+		sum += json_object_get_int(val);
+		break;
+	}
+	pass &= report("continue and break", sum == 2);
+
+	/* a null value does not end the loop */
+	json_object_add_value_string(o, "d", NULL);
+	json_object_add_value_int(o, "e", 8);
+	n = 0;
+	json_object_for_each_value(o, val)
+		n++;
+	pass &= report("null value",
+		       n == 5 && json_object_get_int(val) == 8);
+	json_free_object(o);
+
+	o = json_create_object();
+	for (n = 0; n < 2; n++) {
+		inner = json_create_object();
+		json_object_add_value_int(inner, "x", 1);
+		json_object_add_value_int(inner, "y", 2);
+		json_object_add_value_object(o, n ? "b" : "a", inner);
+	}
+	sum = 0;
+	json_object_for_each_value(o, val)
+		json_object_for_each_value(val, v)
+			sum += json_object_get_int(v);
+	pass &= report("nested loops", sum == 6);
+	json_free_object(o);
+
+	return pass;
+}
+
 int main(void)
 {
 	bool pass = true;
@@ -171,6 +228,7 @@ int main(void)
 	pass &= test_add_hex();
 	pass &= test_add_byte_array();
 	pass &= test_add_values();
+	pass &= test_iterate_values();
 
 	return pass ? EXIT_SUCCESS : EXIT_FAILURE;
 }
