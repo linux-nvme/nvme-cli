@@ -111,8 +111,8 @@ static int parse(int argc, char **argv, size_t size)
 			for (i = 0; i < argconfig_nr_operands(); i++)
 				if (strlen(argconfig_operand(i)) > size)
 					abort();
-			(void)argconfig_given(opts, &v.uint);
-			(void)argconfig_given(opts, &bound.uint);
+			argconfig_given(opts, &v.uint);
+			argconfig_given(opts, &bound.uint);
 		}
 	}
 	free(b);

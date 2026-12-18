@@ -2406,8 +2406,8 @@ static void GetGenericLogs(struct libnvme_transport_handle *hdl, const char *dir
 	LogCmdStatus(LOG_FILE_CMD_EFFECTS, err);
 
 	/* get persistent event log */
-	(void)nvme_get_log_persistent_event(hdl, NVME_PEVENT_LOG_RELEASE_CTX,
-						&pevent_log, sizeof(pevent_log));
+	nvme_get_log_persistent_event(hdl, NVME_PEVENT_LOG_RELEASE_CTX,
+				      &pevent_log, sizeof(pevent_log));
 	memset(&pevent_log, 0, sizeof(pevent_log));
 	err = nvme_get_log_persistent_event(hdl, NVME_PEVENT_LOG_EST_CTX_AND_READ,
 						&pevent_log, sizeof(pevent_log));
@@ -4036,8 +4036,9 @@ static int micron_internal_logs(int argc, char **argv, struct command *acmd,
 		case 0xFC:
 		case 0xFD:
 			if (eModel == M51BX)
-				(void)NVMEResetLog(hdl, aVendorLogs[i].ucLogPage,
-						   aVendorLogs[i].nLogSize, aVendorLogs[i].nMaxSize);
+				NVMEResetLog(hdl, aVendorLogs[i].ucLogPage,
+					     aVendorLogs[i].nLogSize,
+					     aVendorLogs[i].nMaxSize);
 
 			continue;
 		default:
