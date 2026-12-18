@@ -507,9 +507,10 @@ scripts/dashboard/nvme-dashboard site -o site --record night.json --logs logs \
 
 The status page, <https://linux-nvme.github.io/nvme-cli/>, shows the
 state of the last run of each nightly workflow (the nightly tests and the
-clang analyzer), then the sections of the nightly tests: blktests, the
-test suite in the VMs and in a container, the fuzz seeds and the daemon
-wringers. A run fails when one of its sections fails, or when a step
+analyzers), each with its sections: blktests, the test suite in the VMs
+and in a container, the fuzz seeds and the daemon wringers for the nightly
+tests, the test suite with ASan and UBSan for the analyzers. A workflow
+which has not run for a week is left out. A run fails when one of its sections fails, or when a step
 fails without a failed section to explain it, e.g. a build or a VM which
 did not boot. The test suites have no known failures: a failed or timed
 out meson test fails its section. The page lists the failed tests with
