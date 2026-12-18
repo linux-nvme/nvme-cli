@@ -13,15 +13,12 @@
 
 set -e
 
-# mdadm 4.3 (Fedora 44) has a buffer overflow, fixed by
-# https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git/commit/?id=7f960c3bd050e76f8bf0a8a0c8fbdcbaa565fc78
-MDADM_VERSION=4.6
 # The tlshd of ktls-utils 1.4.0 (Fedora 45) loses the .nvme keyring
 # when TLS handshakes run in parallel, which nvme-tcp does since 7.4.
 # ktls-utils 1.5.0 fixes this (3a6658e).
 KTLS_UTILS_VERSION=1.5.0
 
-DEPS="mdadm ktls-utils"
+DEPS="ktls-utils"
 CI_DEPS_URL=${CI_DEPS_URL:-https://github.com/linux-nvme/nvme-cli/releases/download/ci-deps}
 
 usage() {
@@ -39,7 +36,6 @@ usage() {
 
 version_of() {
     case "$1" in
-        mdadm)          echo "${MDADM_VERSION}" ;;
         ktls-utils)     echo "${KTLS_UTILS_VERSION}" ;;
         *)              echo "unknown dependency: $1" >&2; exit 1 ;;
     esac
@@ -47,18 +43,6 @@ version_of() {
 
 tarball_of() {
     echo "$1-$(version_of "$1")-$(uname -m).tar.gz"
-}
-
-build_mdadm() {
-    local destdir="$1"
-
-    git clone --depth 1 -b "mdadm-${MDADM_VERSION}" \
-        https://git.kernel.org/pub/scm/utils/mdadm/mdadm.git
-    # Fedora has merged /usr/sbin into /usr/bin. The binary is
-    # built with the path of mdmon.
-    make -C mdadm -j"$(nproc)" BINDIR=/usr/bin
-    make -C mdadm install BINDIR=/usr/bin UDEVDIR=/usr/lib/udev \
-        DESTDIR="${destdir}"
 }
 
 build_ktls_utils() {
