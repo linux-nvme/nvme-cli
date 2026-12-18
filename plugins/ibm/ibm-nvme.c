@@ -63,6 +63,7 @@ struct nvme_ibm_additional_smart_log {
 	struct nvme_ibm_log_f0_item vol_mem_backup_fail;
 	struct nvme_ibm_log_f0_item security_wear_indicator;
 	struct nvme_ibm_log_f0_item device_pcie_received_errors;
+	__u8 pad[2];	// Get Log Page transfers dwords
 };
 
 static void show_ibm_smart_log(struct nvme_ibm_additional_smart_log *smart, const char *devname)
@@ -231,7 +232,7 @@ static int get_ibm_addi_smart_log(int argc, char **argv, struct command *cmd, st
 
 	__cleanup_nvme_global_ctx struct libnvme_global_ctx *ctx = NULL;
 	__cleanup_nvme_transport_handle struct libnvme_transport_handle *hdl = NULL;
-	struct nvme_ibm_additional_smart_log smart_log;
+	struct nvme_ibm_additional_smart_log smart_log = { 0 };
 	int err;
 
 	struct config {
@@ -258,7 +259,8 @@ static int get_ibm_addi_smart_log(int argc, char **argv, struct command *cmd, st
 			show_ibm_smart_log(&smart_log,
 				libnvme_transport_handle_get_name(hdl));
 		else
-			d_raw((unsigned char *)&smart_log, sizeof(smart_log));
+			d_raw((unsigned char *)&smart_log,
+			      sizeof(smart_log) - sizeof(smart_log.pad));
 	} else if (err > 0)
 		nvme_show_status(err);
 	else
