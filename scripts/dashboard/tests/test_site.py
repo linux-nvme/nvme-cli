@@ -268,6 +268,27 @@ class Model(unittest.TestCase):
         self.assertFalse(site.page_model(history)['ok'])
         self.assertTrue(site.page_model(history[2:])['ok'])
 
+    def test_gone(self) -> None:
+        history = [
+            record('t2', '2026-11-20 01:00:00'),
+            record('a', '2026-11-13 02:00:00', workflow='Nightly analyzers'),
+            record('g', '2026-11-12', workflow='gone', outcome='fail'),
+            record('t1', '2026-11-12'),
+        ]
+        m = site.page_model(history)
+        self.assertTrue(m['ok'])
+        self.assertEqual(
+            [w['workflow'] for w in m['overview']],
+            ['Nightly tests', 'Nightly analyzers'],
+        )
+        self.assertEqual(
+            [r['label'] for r in m['matrix']['rows']], ['Nightly analyzers']
+        )
+        # the primary workflow stays, however old
+        m = site.page_model(history, primary='gone')
+        self.assertFalse(m['ok'])
+        self.assertEqual(len(m['overview']), 3)
+
     def test_matrix(self) -> None:
         old = record(
             '1',
