@@ -92,7 +92,7 @@ jobs:
             bc libnl3-cli cryptsetup sg3_utils pciutils unzip jq git wget \
             meson json-c-devel openssl-devel keyutils-libs-devel dbus-devel \
             swig xz-devel libcurl-devel curl libarchive libarchive-devel json-c \
-            expect gcovr python3
+            expect gcovr python3 mdadm
 
             git clone https://github.com/${{ github.repository }} nvme-cli
             cd nvme-cli
@@ -100,7 +100,7 @@ jobs:
             git checkout FETCH_HEAD
 
             # Built by the ci-deps workflow, see scripts/ci-deps.sh.
-            scripts/ci-deps.sh install mdadm ktls-utils
+            scripts/ci-deps.sh install ktls-utils
             mdadm --version
             tlshd --version
 
