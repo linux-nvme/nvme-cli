@@ -308,20 +308,28 @@ test_sig_util = executable(
         config_dep,
         shared_dep,
     ],
-    # The crash-handler test checks that the trace names its frames;
-    # a static binary has no dynamic symbols to name them with
-    export_dynamic: host_system != 'windows',
-    c_args: is_static ? ['-DSIG_UTIL_TEST_STATIC'] : [],
 )
 
-# Cross builds run the test under qemu-user, where backtrace() cannot
-# unwind across the signal frame; skip the crash-trace check there.
-test(
-    'shared - sig-util',
-    test_sig_util,
-    suite: 'unit',
-    args: meson.is_cross_build() ? ['--skip-crash-trace'] : [],
-)
+test('shared - sig-util', test_sig_util, suite: 'unit')
+
+# The crash-handler test is native only: cross builds run under
+# qemu-user, where backtrace() cannot unwind across the signal frame.
+if not is_cross
+    test_crash_handler = executable(
+        'test-crash-handler',
+        ['test-crash-handler.c'],
+        dependencies: [
+            config_dep,
+            shared_dep,
+        ],
+        # The test checks that the trace names its frames; a static
+        # binary has no dynamic symbols to name them with
+        export_dynamic: host_system != 'windows',
+        c_args: is_static ? ['-DSIG_UTIL_TEST_STATIC'] : [],
+    )
+
+    test('shared - crash-handler', test_crash_handler, suite: 'unit')
+endif
 
 if host_system != 'windows'
     test_sandbox_util = executable(
