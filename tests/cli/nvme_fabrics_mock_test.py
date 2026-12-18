@@ -24,10 +24,10 @@ import unittest
 from pathlib import Path
 
 from tests.cli.nvme_mock import (CNS_CTRL, HAVE_JSON, HAVE_LIBKMOD,
-                                 NO_FORK_WRAPPER, MockController,
-                                 MockTestCase, Reply, id_ctrl, main,
-                                 write_sysfs_ctrl)
-from tests.cli.nvme_mock_ipc import NIC_QUEUES_FMT, run_nvme
+                                 MockController, MockTestCase, Reply,
+                                 id_ctrl, main, write_sysfs_ctrl)
+from tests.cli.nvme_mock_ipc import (NIC_QUEUES_FMT, NO_FORK_UNSUPPORTED,
+                                     run_nvme)
 
 # The vendor defaults libnvme ships.
 VENDOR_D = Path(__file__).resolve().parents[2] / 'libnvme/sysfiles/vendor.d'
@@ -399,14 +399,11 @@ class FabricsMockCLITest(MockTestCase):
         if os.geteuid() == 0:
             self.skipTest('process limits do not apply to root')
         conf = self._config_show_conf()
-        wrapper = Path(self.tmp) / 'nvme-no-fork'
-        wrapper.write_text(NO_FORK_WRAPPER)
-        wrapper.chmod(0o755)
-        env = dict(self.env, REAL_NVME=self.nvme_bin, NVME_SANDBOX='1')
+        env = dict(self.env, NVME_SANDBOX='1')
         env.pop('NVME_PRIVSEP_TEST_HELPER', None)
-        res = run_nvme(str(wrapper), env, self.sysfs_dir, self.base_dir,
-                       'config', 'show', '-J', conf)
-        if res.returncode == 99:
+        res = run_nvme(self.nvme_bin, env, self.sysfs_dir, self.base_dir,
+                       'config', 'show', '-J', conf, no_fork=True)
+        if res.returncode == NO_FORK_UNSUPPORTED:
             self.skipTest('ulimit -u not supported')
         self.assertOk(res)
         self.assertIn('--traddr=192.168.50.10', res.stdout)

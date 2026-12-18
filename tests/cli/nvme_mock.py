@@ -30,8 +30,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.cli.nvme_mock_ipc import (MockIPCServer, make_mock_env,
-                                     resolve_mock_lib_path, run_nvme)
+from tests.cli.nvme_mock_ipc import (NO_FORK_UNSUPPORTED, MockIPCServer,
+                                     make_mock_env, resolve_mock_lib_path,
+                                     run_nvme)
 from tests.nvme_test import TestNVMeBase
 
 
@@ -66,14 +67,6 @@ HAVE_LIBARCHIVE = os.environ.get('NVME_TEST_LIBARCHIVE', '1') == '1'
 HAVE_LIBKMOD = os.environ.get('NVME_TEST_LIBKMOD', '1') == '1'
 # Built with the log plugin, which has the get-log command.
 HAVE_GET_LOG = os.environ.get('NVME_TEST_GET_LOG', '1') == '1'
-
-# Runs $REAL_NVME with no child process allowed, or exits 99 when the
-# shell cannot set that limit. dash, the /bin/sh of Debian and Ubuntu,
-# has no ulimit -u: its option for the process limit is -p.
-NO_FORK_WRAPPER = ('#!/bin/sh\n'
-                   'ulimit -u 1 2>/dev/null || ulimit -p 1 2>/dev/null '
-                   '|| exit 99\n'
-                   'exec "$REAL_NVME" "$@"\n')
 
 # Admin command opcodes
 OPC_GET_LOG_PAGE = 0x02
@@ -540,21 +533,19 @@ class MockTestCase(TestNVMeBase):
         sandbox, i.e. that it fails when it cannot fork a child."""
         if os.geteuid() == 0:
             self.skipTest('process limits do not apply to root')
-        wrapper = os.path.join(self.tmp, 'nvme-no-fork')
-        with open(wrapper, 'w', encoding='utf-8') as f:
-            f.write(NO_FORK_WRAPPER)
-        os.chmod(wrapper, 0o755)
-        env = dict(self.env, REAL_NVME=self.nvme_bin)
+        env = dict(self.env)
         # starting the privsep helper needs a child process too
         env.pop('NVME_PRIVSEP_TEST_HELPER', None)
 
-        direct = run_nvme(wrapper, dict(env, NVME_SANDBOX='0'),
-                          self.sysfs_dir, self.base_dir, *args)
-        if direct.returncode == 99:
+        direct = run_nvme(self.nvme_bin, dict(env, NVME_SANDBOX='0'),
+                          self.sysfs_dir, self.base_dir, *args,
+                          no_fork=True)
+        if direct.returncode == NO_FORK_UNSUPPORTED:
             self.skipTest('ulimit -u not supported')
         self.assertOk(direct)
-        sandboxed = run_nvme(wrapper, dict(env, NVME_SANDBOX='1'),
-                             self.sysfs_dir, self.base_dir, *args)
+        sandboxed = run_nvme(self.nvme_bin, dict(env, NVME_SANDBOX='1'),
+                             self.sysfs_dir, self.base_dir, *args,
+                             no_fork=True)
         self.assertEqual(sandboxed.returncode, 1)
         self.assertIn('cannot decode the device data in the sandbox',
                       sandboxed.stderr)
