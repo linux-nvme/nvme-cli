@@ -400,6 +400,9 @@ def make_mock_env(mock_lib, ipc_sock_path):
 _NVME_MEM_LIMIT_MB = 1024
 _NVME_TIMEOUT_S = 60
 
+# The exit code of run_nvme(no_fork=True) without support in the shell.
+NO_FORK_UNSUPPORTED = 99
+
 
 def _is_asan_binary(nvme_bin):
     """ASan reserves terabytes of address space, so RLIMIT_AS cannot be
@@ -414,7 +417,7 @@ def _is_asan_binary(nvme_bin):
 
 def run_nvme(nvme_bin, env, sysfs_dir, base_dir, *args, encoding='utf-8',
              stdin_data=None, stack_limit_kb=None, close_fd=None,
-             file_size_limit=None):
+             file_size_limit=None, no_fork=False):
     """Runs `nvme_bin *args` under libmock_nvme.c. Returns the completed
     subprocess.Popen result, with stdout/stderr captured as text. Callers
     check .returncode/.stdout/.stderr themselves.
@@ -429,7 +432,9 @@ def run_nvme(nvme_bin, env, sysfs_dir, base_dir, *args, encoding='utf-8',
     SIGXFSZ ignored: a write past the limit is cut short instead. The
     gcov counters of such a run go to a scratch directory: the limit
     cuts their write short as well, which corrupts the .gcda files of
-    the build tree."""
+    the build tree. Pass @no_fork to run nvme with no child process
+    allowed. The exit code is NO_FORK_UNSUPPORTED when the shell cannot
+    set that limit."""
     cmd = [
         nvme_bin,
         '--set-options', f'test-sysfs-dir={sysfs_dir},test-base-dir={base_dir}',
@@ -452,7 +457,9 @@ def run_nvme(nvme_bin, env, sysfs_dir, base_dir, *args, encoding='utf-8',
     elif _is_asan_binary(nvme_bin):
         env['ASAN_OPTIONS'] = ':'.join(filter(None, [
             env.get('ASAN_OPTIONS'),
-            f'hard_rss_limit_mb={_NVME_MEM_LIMIT_MB}']))
+            f'hard_rss_limit_mb={_NVME_MEM_LIMIT_MB}',
+            # LeakSanitizer forks a child at exit
+            'detect_leaks=0' if no_fork else '']))
         ulimit = ''
     else:
         ulimit = f'ulimit -v {_NVME_MEM_LIMIT_MB * 1024}; '
@@ -465,6 +472,11 @@ def run_nvme(nvme_bin, env, sysfs_dir, base_dir, *args, encoding='utf-8',
         ulimit += f"trap '' XFSZ; ulimit -f {int(file_size_limit)}; "
         gcov_dir = tempfile.TemporaryDirectory(prefix='nvme-gcov-')
         env['GCOV_PREFIX'] = gcov_dir.name
+    if no_fork:
+        # dash, the /bin/sh of Debian and Ubuntu, has no ulimit -u: its
+        # option for the process limit is -p.
+        ulimit += ('ulimit -u 1 2>/dev/null || ulimit -p 1 2>/dev/null '
+                   f'|| exit {NO_FORK_UNSUPPORTED}; ')
     close = f' {int(close_fd)}>&-' if close_fd is not None else ''
     wrapped_cmd = [
         '/bin/sh', '-c',

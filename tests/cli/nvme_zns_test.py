@@ -14,9 +14,9 @@ Usage: python3 nvme_zns_test.py <path-to-nvme-binary> <mock-lib>
 import os
 
 from tests.cli.nvme_mock import (CNS_CSI_NS, CNS_NS, HAVE_GET_LOG,
-                                 HAVE_JSON, NO_FORK_WRAPPER, NVME_IOCTL_ID,
-                                 MockTestCase, Reply, id_ns, main)
-from tests.cli.nvme_mock_ipc import run_nvme
+                                 HAVE_JSON, NVME_IOCTL_ID, MockTestCase,
+                                 Reply, id_ns, main)
+from tests.cli.nvme_mock_ipc import NO_FORK_UNSUPPORTED, run_nvme
 
 OPC_ZONE_MGMT_SEND = 0x79
 OPC_ZONE_MGMT_RECV = 0x7a
@@ -274,16 +274,14 @@ class ZnsPrintTest(ZnsTestBase):
     def test_zone_list_in_process(self):
         if os.geteuid() == 0:
             self.skipTest('process limits do not apply to root')
-        wrapper = self.file('nvme-no-fork', NO_FORK_WRAPPER.encode())
-        os.chmod(wrapper, 0o755)
-        env = dict(self.env, REAL_NVME=self.nvme_bin, NVME_SANDBOX='1')
+        env = dict(self.env, NVME_SANDBOX='1')
         env.pop('NVME_PRIVSEP_TEST_HELPER', None)
         for fmt in ([], ['-o', 'json']) if HAVE_JSON else ([],):
             with self.subTest(fmt=fmt):
-                result = run_nvme(wrapper, env, self.sysfs_dir,
+                result = run_nvme(self.nvme_bin, env, self.sysfs_dir,
                                   self.base_dir, 'zns', 'report-zones',
-                                  self.ns, '-d', '2', *fmt)
-                if result.returncode == 99:
+                                  self.ns, '-d', '2', *fmt, no_fork=True)
+                if result.returncode == NO_FORK_UNSUPPORTED:
                     self.skipTest('ulimit -u not supported')
                 self.assertOk(result)
                 self.assertIn('nr_zones', result.stdout)
