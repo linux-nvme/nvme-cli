@@ -30,7 +30,7 @@ static bool failed;
 static char results[1024];
 
 static void on_job(const char *unit_name, bool success,
-		   void *user_data __attribute__((unused)))
+		   void *user_data)
 {
 	size_t len = strlen(results);
 

@@ -160,7 +160,7 @@ A member only needs a `'linux'`/`'win'` override when its **value source** — w
 
 **Most members do not need this.** `libnvme_get_{ctrl,ns,path,subsys}_attr()` already has a Windows implementation that unconditionally returns `NULL` — so for a plain `'attr'` member, Windows absence falls out of the existing attr-reader stub for free; the generated getter body is identical C on both platforms, it just behaves differently at runtime because the function it calls does. Only add an override when a *different function* needs to be called, or the *grouping* itself changes — no current spec needs that case; `'absent': True` (every `PATH_ATTRS` member on Windows) is the only override in use today. A member whose OS difference can't be expressed by changing what one function returns (e.g. `NS_ATTRS`'s `lba_*` members: Linux calls two small loaders, Windows calls one big Identify command) uses `'custom': True` instead — a hand-written getter body in `attr-accessors-custom-<os>.c`, with only the prototype and the struct field generated (see `attr_accessors_specs.py`'s `NS_ATTRS` entry for worked examples).
 
-`'absent': True` means the platform has no source for the member at all: the generated getter writes `dflt` to the out-param and always returns `-ENOENT`, no attribute read or loader call ever happens, and (for `PATH_ATTRS`, where every member is absent on Windows) the owning-struct parameter is `__shr_unused` since the body never touches it.
+`'absent': True` means the platform has no source for the member at all: the generated getter writes `dflt` to the out-param and always returns `-ENOENT`. It reads no attribute, calls no loader and does not use the owning-struct parameter.
 
 `'type'` and `'writable'` are never valid inside a `'linux'`/`'win'` override — a member's public signature (name, type, whether a setter exists) must be identical on every platform; only where a value comes from may vary. Enforcing this is currently a documentation convention, not a generator-level check.
 
@@ -187,7 +187,7 @@ The struct definition, `_alloc()`/`_reset()`/`_free()`, and every OS-common gett
 #ifdef CONFIG_FABRICS
 int libnvmf_ctrl_load_fabrics_attrs(struct libnvme_ctrl *c) { ... }
 #else
-int libnvmf_ctrl_load_fabrics_attrs(__shr_unused struct libnvme_ctrl *c) { return 0; }
+int libnvmf_ctrl_load_fabrics_attrs(struct libnvme_ctrl *c) { return 0; }
 #endif
 
 /* CTRL_ATTRS's identity/phy_slot loaders, NS_ATTRS's lba_*/csi/eui64/

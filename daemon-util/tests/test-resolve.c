@@ -53,7 +53,7 @@ static uint64_t now_ms(void)
  * be freed with freeaddrinfo().
  */
 static int slow_lookup(const char *host, const char *service,
-		       const struct addrinfo *hints __attribute__((unused)),
+		       const struct addrinfo *hints,
 		       struct addrinfo **res)
 {
 	struct addrinfo numeric = {

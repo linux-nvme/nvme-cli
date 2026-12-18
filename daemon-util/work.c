@@ -215,8 +215,8 @@ static void finish(struct dmn_work *w, bool timed_out)
 	work_free(w);
 }
 
-static int on_done(sd_event_source *src __attribute__((unused)), int fd,
-		   uint32_t revents __attribute__((unused)), void *user_data)
+static int on_done(sd_event_source *src, int fd,
+		   uint32_t revents, void *user_data)
 {
 	struct dmn_work_pool *p = user_data;
 	struct dmn_work *w;
@@ -242,8 +242,8 @@ static int on_done(sd_event_source *src __attribute__((unused)), int fd,
 	return 0;
 }
 
-static int on_timeout(sd_event_source *src __attribute__((unused)),
-		      uint64_t usec __attribute__((unused)), void *user_data)
+static int on_timeout(sd_event_source *src,
+		      uint64_t usec, void *user_data)
 {
 	struct dmn_work *w = user_data;
 	struct shared *s = w->p->s;

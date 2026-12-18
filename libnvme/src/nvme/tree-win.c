@@ -30,7 +30,7 @@
 #include "util.h"
 
 
-int libnvme_reconfigure_ctrl(__shr_unused struct libnvme_global_ctx *ctx,
+int libnvme_reconfigure_ctrl(struct libnvme_global_ctx *ctx,
 		struct libnvme_ctrl *c, const char *path, const char *name)
 {
 	/*
@@ -66,15 +66,15 @@ __shr_public const char *libnvme_ctrl_get_state(struct libnvme_ctrl *c)
 	return c->state;
 }
 
-__shr_public int libnvme_init_ctrl(__shr_unused struct libnvme_host *h,
-		__shr_unused struct libnvme_ctrl *c,
-		__shr_unused int instance)
+__shr_public int libnvme_init_ctrl(struct libnvme_host *h,
+		struct libnvme_ctrl *c,
+		int instance)
 {
 	return -ENOTSUP;
 }
 
 int libnvme_get_ctrl_transport(struct libnvme_global_ctx *ctx,
-		__shr_unused const char *path,
+		const char *path,
 		const char *name, char **transport,
 		char **traddr, char **addr, char **trsvcid,
 		char **host_traddr, char **host_iface)
@@ -217,53 +217,53 @@ __shr_public int libnvme_scan_ctrl(struct libnvme_global_ctx *ctx,
 }
 
 __shr_public char *libnvme_get_subsys_attr(
-		__shr_unused struct libnvme_subsystem *s,
-		__shr_unused const char *attr)
+		struct libnvme_subsystem *s,
+		const char *attr)
 {
 	return NULL;
 }
 
 __shr_public char *libnvme_get_path_attr(
-		__shr_unused struct libnvme_path *p,
-		__shr_unused const char *attr)
+		struct libnvme_path *p,
+		const char *attr)
 {
 	return NULL;
 }
 
 __shr_public char *libnvme_get_attr(
-		__shr_unused const char *dir,
-		__shr_unused const char *attr)
+		const char *dir,
+		const char *attr)
 {
 	return NULL;
 }
 
 __shr_public char *libnvme_get_ctrl_attr(
-		__shr_unused struct libnvme_ctrl *c,
-		__shr_unused const char *attr)
+		struct libnvme_ctrl *c,
+		const char *attr)
 {
 	return NULL;
 }
 
 __shr_public char *libnvme_get_ns_attr(
-		__shr_unused struct libnvme_ns *n,
-		__shr_unused const char *attr)
+		struct libnvme_ns *n,
+		const char *attr)
 {
 	return NULL;
 }
 
 const char *libnvme_subsys_sysfs_dir(
-		__shr_unused struct libnvme_global_ctx *ctx)
+		struct libnvme_global_ctx *ctx)
 {
 	return NULL;
 }
 
 const char *libnvme_ns_sysfs_dir(
-		__shr_unused struct libnvme_global_ctx *ctx)
+		struct libnvme_global_ctx *ctx)
 {
 	return NULL;
 }
 
-int libnvme_ns_init(__shr_unused const char *path, struct libnvme_ns *ns)
+int libnvme_ns_init(const char *path, struct libnvme_ns *ns)
 {
 	ns->attrs = libnvme_ns_attrs_alloc();
 	if (!ns->attrs)
@@ -273,7 +273,7 @@ int libnvme_ns_init(__shr_unused const char *path, struct libnvme_ns *ns)
 }
 
 int libnvme_ns_open(struct libnvme_global_ctx *ctx,
-		__shr_unused const char *sys_path,
+		const char *sys_path,
 		const char *name, struct libnvme_ns **ns)
 {
 	const struct ctrl_map_entry *ctrl_entry;
@@ -363,7 +363,7 @@ free_ns:
 }
 
 int __libnvme_scan_namespace(struct libnvme_global_ctx *ctx,
-		__shr_unused const char *sysfs_dir,
+		const char *sysfs_dir,
 		const char *name, struct libnvme_ns **ns)
 {
 	struct libnvme_ns *n = NULL;

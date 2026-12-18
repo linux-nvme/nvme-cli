@@ -596,7 +596,7 @@ int __libnvme_scan_namespace(struct libnvme_global_ctx *ctx,
 	return 0;
 }
 
-int libnvme_get_ctrl_transport(__shr_unused struct libnvme_global_ctx *ctx,
+int libnvme_get_ctrl_transport(struct libnvme_global_ctx *ctx,
 		const char *path, const char *name,
 		char **transport, char **traddr, char **addr, char **trsvcid,
 		char **host_traddr, char **host_iface)

@@ -12,8 +12,6 @@
 
 #include <ccan/str/str.h>
 
-#include <shared/compiler-attributes-util.h>
-
 #include "argconfig.h"
 #include "cleanup.h"
 #include "config-create.h"
@@ -63,8 +61,8 @@ static bool same_connection(const struct libnvmf_config_conn *conn,
 	       same_str(libnvmf_config_conn_get_hostid(conn), fa->hostid);
 }
 
-static void count_param(__shr_unused const char *key,
-		__shr_unused const char *value, void *user_data)
+static void count_param(const char *key,
+		const char *value, void *user_data)
 {
 	int *count = user_data;
 

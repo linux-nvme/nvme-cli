@@ -15,11 +15,11 @@
 
 #include "private.h"
 
-int libnvme_open_uring(__shr_unused struct libnvme_transport_handle *hdl)
+int libnvme_open_uring(struct libnvme_transport_handle *hdl)
 {
 	return -ENOTSUP;
 }
-void libnvme_close_uring(__shr_unused struct libnvme_transport_handle *hdl)
+void libnvme_close_uring(struct libnvme_transport_handle *hdl)
 {
 }
 
@@ -31,9 +31,9 @@ int __libnvme_transport_handle_open_uring(struct libnvme_transport_handle *hdl)
 }
 
 __shr_public int libnvme_submit_admin_passthru(
-		__shr_unused struct libnvme_transport_handle *hdl,
-		__shr_unused struct libnvme_passthru_cmd *cmd,
-		__shr_unused void *cookie)
+		struct libnvme_transport_handle *hdl,
+		struct libnvme_passthru_cmd *cmd,
+		void *cookie)
 {
 	if (!hdl)
 		return -ENODEV;
@@ -45,9 +45,9 @@ __shr_public int libnvme_submit_admin_passthru(
 }
 
 __shr_public int libnvme_submit_io_passthru(
-		__shr_unused struct libnvme_transport_handle *hdl,
-		__shr_unused struct libnvme_passthru_cmd *cmd,
-		__shr_unused void *cookie)
+		struct libnvme_transport_handle *hdl,
+		struct libnvme_passthru_cmd *cmd,
+		void *cookie)
 {
 	if (!hdl)
 		return -ENODEV;
@@ -59,14 +59,14 @@ __shr_public int libnvme_submit_io_passthru(
 }
 
 __shr_public int libnvme_reap_passthru(
-		__shr_unused struct libnvme_transport_handle *hdl,
-		__shr_unused struct libnvme_passthru_completion *completion)
+		struct libnvme_transport_handle *hdl,
+		struct libnvme_passthru_completion *completion)
 {
 	return -ENOTSUP;
 }
 
 __shr_public int libnvme_wait_passthru(
-		__shr_unused struct libnvme_transport_handle *hdl)
+		struct libnvme_transport_handle *hdl)
 {
 	return -ENOTSUP;
 }

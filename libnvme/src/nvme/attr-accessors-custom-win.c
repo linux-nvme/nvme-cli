@@ -21,7 +21,7 @@
  * see meson.build's want_fabrics), so there is no build axis to branch
  * on here.
  */
-int libnvmf_ctrl_load_fabrics_attrs(__shr_unused struct libnvme_ctrl *c)
+int libnvmf_ctrl_load_fabrics_attrs(struct libnvme_ctrl *c)
 {
 	return 0;
 }
@@ -80,7 +80,7 @@ int libnvme_ctrl_load_identity(struct libnvme_ctrl *c)
 	return 0;
 }
 
-int libnvme_ctrl_load_phy_slot(__shr_unused struct libnvme_ctrl *c)
+int libnvme_ctrl_load_phy_slot(struct libnvme_ctrl *c)
 {
 	/* Windows has no equivalent of a PCIe physical slot lookup. */
 	return 0;
@@ -279,7 +279,7 @@ __shr_public int libnvme_ns_get_meta_size(
  * value.
  */
 __shr_public int libnvme_ns_get_csi(
-		__shr_unused const struct libnvme_ns *p,
+		const struct libnvme_ns *p,
 		enum nvme_csi *val,
 		enum nvme_csi dflt)
 {
@@ -293,7 +293,7 @@ __shr_public int libnvme_ns_get_csi(
  * as csi above.
  */
 __shr_public int libnvme_ns_get_eui64(
-		__shr_unused const struct libnvme_ns *p,
+		const struct libnvme_ns *p,
 		const uint8_t **val,
 		const uint8_t *dflt)
 {
@@ -303,7 +303,7 @@ __shr_public int libnvme_ns_get_eui64(
 }
 
 __shr_public int libnvme_ns_get_nguid(
-		__shr_unused const struct libnvme_ns *p,
+		const struct libnvme_ns *p,
 		const uint8_t **val,
 		const uint8_t *dflt)
 {
@@ -313,7 +313,7 @@ __shr_public int libnvme_ns_get_nguid(
 }
 
 __shr_public int libnvme_ns_get_uuid(
-		__shr_unused const struct libnvme_ns *p,
+		const struct libnvme_ns *p,
 		const unsigned char **val,
 		const unsigned char *dflt)
 {

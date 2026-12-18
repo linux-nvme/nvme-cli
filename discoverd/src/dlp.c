@@ -196,7 +196,7 @@ static void read_log(void *data)
 	libnvme_free_global_ctx(nctx);
 }
 
-static void read_done(void *data, bool timed_out __attribute__((unused)))
+static void read_done(void *data, bool timed_out)
 {
 	struct dlp_read_job *j = data;
 

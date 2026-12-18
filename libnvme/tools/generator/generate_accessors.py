@@ -1901,7 +1901,7 @@ def emit_src_getter_absent(f, prefix, sname, type_name, mname, mtype):
     dflt_sep = type_sep(dflt_type)
     f.write(
         f'{PUB}int {_get_name(prefix, sname, mname)}(\n'
-        f'\t\t__shr_unused const struct {type_name} *p,\n'
+        f'\t\tconst struct {type_name} *p,\n'
         f'\t\t{out_type}val,\n'
         f'\t\t{dflt_type}{dflt_sep}dflt)\n'
     )

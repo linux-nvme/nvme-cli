@@ -2,7 +2,6 @@
 
 #include <libnvme.h>
 
-#include <shared/compiler-attributes-util.h>
 #include <shared/mmio-util.h>
 
 #include "nvme-print.h"
@@ -14,7 +13,7 @@
  */
 static void binary_ctrl_registers(const struct nvme_reg_val *vals,
 				  unsigned int nr,
-				  enum nvme_regs_style style __shr_unused)
+				  enum nvme_regs_style style)
 {
 	const unsigned int size = NVME_REG_PMRMSCU + sizeof(uint32_t);
 	unsigned char page[NVME_REG_PMRMSCU + sizeof(uint32_t)] = { 0 };

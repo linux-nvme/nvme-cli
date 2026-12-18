@@ -223,7 +223,7 @@ static void process_lines(struct client *cl);
  * separately.
  */
 static int sync_check(sd_event_source *src,
-		      uint64_t usec __attribute__((unused)), void *user_data)
+		      uint64_t usec, void *user_data)
 {
 	struct client *cl = user_data;
 	struct control *c = cl->c;
@@ -311,7 +311,7 @@ static void process_lines(struct client *cl)
 	}
 }
 
-static int on_client(sd_event_source *src __attribute__((unused)), int fd,
+static int on_client(sd_event_source *src, int fd,
 		     uint32_t revents, void *user_data)
 {
 	struct client *cl = user_data;
@@ -344,8 +344,8 @@ static int on_client(sd_event_source *src __attribute__((unused)), int fd,
 	return 0;
 }
 
-static int on_accept(sd_event_source *src __attribute__((unused)), int fd,
-		     uint32_t revents __attribute__((unused)), void *user_data)
+static int on_accept(sd_event_source *src, int fd,
+		     uint32_t revents, void *user_data)
 {
 	struct control *c = user_data;
 	struct client *cl;

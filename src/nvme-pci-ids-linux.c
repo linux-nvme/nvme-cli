@@ -13,8 +13,6 @@
 
 #include <libnvme.h>
 
-#include <shared/compiler-attributes-util.h>
-
 #include "cleanup.h"
 #include "global-ctx.h"
 #include "nvme-print.h"
@@ -63,7 +61,7 @@ static int read_pci_attr(const char *dir, const char *attr, __u32 *out)
 	return 0;
 }
 
-int __nvme_get_pci_id_source(__shr_unused struct libnvme_global_ctx *ctx,
+int __nvme_get_pci_id_source(struct libnvme_global_ctx *ctx,
 		const char *ctrl_name, char **source)
 {
 	return nvme_sysfs_ctrl_path(ctrl_name, source);

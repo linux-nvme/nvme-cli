@@ -10,7 +10,6 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
-#include <shared/compiler-attributes-util.h>
 #include <shared/assert-util.h>
 
 #include <libnvme.h>
@@ -35,8 +34,8 @@ void *mmap(void *addr, size_t length, int prot, int flags, int fd,
 	return real_mmap(addr, length, prot, flags, fd, offset);
 }
 
-int madvise(__shr_unused void *addr, __shr_unused size_t length,
-	    __shr_unused int advice)
+int madvise(void *addr, size_t length,
+	    int advice)
 {
 	madvise_called = true;
 	errno = EINVAL;

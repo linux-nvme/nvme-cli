@@ -29,7 +29,7 @@
 #define O_NOINHERIT 0
 #endif
 
-int shr_mkdir(const char *path, __shr_unused mode_t mode)
+int shr_mkdir(const char *path, mode_t mode)
 {
 	if (_mkdir(path) < 0)
 		return -errno;

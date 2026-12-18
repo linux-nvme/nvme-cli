@@ -68,29 +68,29 @@ static int filter_ns(const struct dirent *d)
 }
 
 __shr_public int libnvme_scan_subsystems(
-		__shr_unused struct libnvme_global_ctx *ctx,
-		__shr_unused struct dirent ***subsys)
+		struct libnvme_global_ctx *ctx,
+		struct dirent ***subsys)
 {
 	return 0;
 }
 
 __shr_public int libnvme_scan_subsystem_namespaces(
-		__shr_unused struct libnvme_subsystem *s,
-		__shr_unused struct dirent ***ns)
+		struct libnvme_subsystem *s,
+		struct dirent ***ns)
 {
 	return 0;
 }
 
 __shr_public int libnvme_scan_ctrls(
-		__shr_unused struct libnvme_global_ctx *ctx,
+		struct libnvme_global_ctx *ctx,
 		struct dirent ***ctrls)
 {
 	return scan_dev_dir(filter_ctrl, ctrls);
 }
 
 __shr_public int libnvme_scan_ctrl_namespace_paths(
-		__shr_unused struct libnvme_ctrl *c,
-		__shr_unused struct dirent ***paths)
+		struct libnvme_ctrl *c,
+		struct dirent ***paths)
 {
 	return 0;
 }
@@ -127,8 +127,8 @@ __shr_public int libnvme_scan_ctrl_namespaces(
 }
 
 __shr_public int libnvme_scan_ns_head_paths(
-		__shr_unused struct libnvme_ns_head *head,
-		__shr_unused struct dirent ***paths)
+		struct libnvme_ns_head *head,
+		struct dirent ***paths)
 {
 	return 0;
 }

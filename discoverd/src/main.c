@@ -404,7 +404,7 @@ static bool release_check_exclusions;
  * controller looks not desired, so the pass waits for on_config_lookup().
  */
 static int release_undesired(sd_event_source *src,
-			     void *user_data __attribute__((unused)))
+			     void *user_data)
 {
 	struct active_ctrl *e, *next;
 	struct saved_ctrl *s, *snext;
@@ -1134,7 +1134,7 @@ static int restart_or_start(struct active_ctrl *e)
 }
 
 static int retry_timeout(sd_event_source *src,
-			 uint64_t usec __attribute__((unused)),
+			 uint64_t usec,
 			 void *user_data)
 {
 	struct active_ctrl *e = user_data;
@@ -1174,7 +1174,7 @@ static int retry_timeout(sd_event_source *src,
 }
 
 static int epcsd_poll_timeout(sd_event_source *src,
-			      uint64_t usec __attribute__((unused)),
+			      uint64_t usec,
 			      void *user_data)
 {
 	struct active_ctrl *e = user_data;
@@ -1239,8 +1239,8 @@ static void epcsd_park(struct active_ctrl *e)
 
 // Periodic FC kickstart (opt-in via fc-kickstart-interval-minutes).
 static int fc_kickstart_timeout(sd_event_source *src,
-				uint64_t usec __attribute__((unused)),
-				void *user_data __attribute__((unused)))
+				uint64_t usec,
+				void *user_data)
 {
 	uint64_t now;
 
@@ -1294,7 +1294,7 @@ static void dc_connected(struct active_ctrl *e, const char *devname)
 }
 
 static void on_job_done(const char *unit_name, bool success,
-			void *user_data __attribute__((unused)))
+			void *user_data)
 {
 	struct active_ctrl *e;
 
@@ -1370,7 +1370,7 @@ static void dc_changed_unowned(const char *devname,
 }
 
 static void on_dc_changed(const char *devname, const struct dc_addr *addr,
-			  void *user_data __attribute__((unused)))
+			  void *user_data)
 {
 	struct active_ctrl *e;
 
@@ -1390,7 +1390,7 @@ static void on_dc_changed(const char *devname, const struct dc_addr *addr,
 }
 
 static void on_ctrl_connected(const char *devname,
-			      void *user_data __attribute__((unused)))
+			      void *user_data)
 {
 	struct active_ctrl *e;
 
@@ -1412,7 +1412,7 @@ static bool sysfs_ctrl_deleting(const char *devname)
 }
 
 static void on_nvme_remove(const char *devname,
-			   void *user_data __attribute__((unused)))
+			   void *user_data)
 {
 	struct active_ctrl *e;
 	bool is_fc;
@@ -1516,7 +1516,7 @@ static void ctrl_retry_now(struct active_ctrl *e)
 }
 
 static void on_fc_discovery(const struct libnvmf_tid *t,
-			    void *user_data __attribute__((unused)))
+			    void *user_data)
 {
 	__cleanup_tid struct libnvmf_tid *tid = libnvmf_tid_dup(t);
 	__cleanup_free char *unit_name = NULL;
@@ -1574,8 +1574,8 @@ static bool kernel_supports_discovery_nqn(void)
 static void on_mdns_add(const char *traddr, const char *trsvcid,
 			const char *transport, const char *nqn,
 			const char *ifname,
-			int ifindex __attribute__((unused)),
-			void *user_data __attribute__((unused)))
+			int ifindex,
+			void *user_data)
 {
 	const char *subsysnqn = NVME_DISC_SUBSYS_NAME;
 	__cleanup_tid struct libnvmf_tid *tid = NULL;
@@ -1796,7 +1796,7 @@ static void connect_desired(void)
  * and run the release pass that waited for it.
  */
 static void on_config_lookup(bool added,
-			     void *user_data __attribute__((unused)))
+			     void *user_data)
 {
 	if (added)
 		connect_desired();
@@ -1833,7 +1833,7 @@ static void load_pre_os(void)
 	ctx.pre_os_cfg = cfg;
 }
 
-static void reload_config(void *user_data __attribute__((unused)))
+static void reload_config(void *user_data)
 {
 	struct discoverd_config *new_cfg;
 	struct libnvmf_config *new_fabrics_cfg;
@@ -1891,12 +1891,12 @@ static int resolve_default_host(void)
  * udev: hand its uevents to the events layer.
  */
 static void on_control_uevent(const struct uevent *ev,
-			      void *user_data __attribute__((unused)))
+			      void *user_data)
 {
 	events_dispatch(ctx.evts, ev);
 }
 
-static bool on_control_busy(void *user_data __attribute__((unused)))
+static bool on_control_busy(void *user_data)
 {
 	return dmn_work_pool_busy(ctx.dlp_pool) ||
 		dmn_resolver_busy(ctx.resolver);
@@ -1909,7 +1909,7 @@ static void json_bool(FILE *f, const char *key, bool val)
 }
 
 /* The tracked controllers, for the control socket's "dump". */
-static void on_control_dump(FILE *f, void *user_data __attribute__((unused)))
+static void on_control_dump(FILE *f, void *user_data)
 {
 	struct active_ctrl *e;
 	bool first = true;
