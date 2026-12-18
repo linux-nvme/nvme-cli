@@ -54,8 +54,8 @@ You may wish to add a new command or possibly an entirely new plug-in
 for some special extension outside the spec.
 
 Every command (built-in or plugin) is a `struct command`: a name, a help
-string, a callback, and optionally an alias, a `deprecated` flag, or a
-`no_device` flag. A group of commands is registered together with
+string, a callback, and optionally an alias, a `deprecated` flag, or the
+kind of its `device` operand. A group of commands is registered together with
 `plugin_add_group()`, and a named plugin additionally calls
 `register_extension()` once. 
 
@@ -101,10 +101,11 @@ int f(int argc, char **argv, struct command *command, struct plugin *plugin);
 Use `.alias = "other-name"` for an alias, and `.deprecated = true` for a
 deprecated command (the deprecated top-level commands live in the
 `plugins/cmds-deprecated` plugin, built with `-Ddeprecated-cmds=enabled`).
-Set `.no_device = true` for a command that doesn't take a positional
-`<device>` argument (e.g. `nvme list` or `nvme gen-hostnqn`) -- this drops
-`<device>` from its usage line and, when none of a plugin's commands need
-one, from that plugin's `--help` output too.
+Set `.device = COMMAND_NO_DEVICE` for a command that doesn't take a
+positional `<device>` argument (e.g. `nvme list` or `nvme gen-hostnqn`) --
+this drops `<device>` from its usage line and, when none of a plugin's
+commands need one, from that plugin's `--help` output too. With
+`.device = COMMAND_DEVICE_OPTIONAL` the argument is optional.
 
 The `title` passed to `plugin_add_group()` (`"I/O Commands"` above) is the
 heading of the group in `nvme help`. Pass `NULL` for no heading, as plugins
