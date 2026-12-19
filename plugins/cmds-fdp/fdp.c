@@ -495,7 +495,9 @@ static int fdp_set_events(int argc, char **argv, struct command *acmd, struct pl
 		buf[i] = (__u8)evts[i];
 
 	err = nvme_set_features(hdl, cfg.nsid, NVME_FEAT_FID_FDP_EVENTS, cfg.sv,
-			(nev << 16) | cfg.ph, cfg.enable ? 0x1 : 0x0,
+			NVME_SET(nev, FEAT_FDPE_NOET) |
+			NVME_SET(cfg.ph, FEAT_FDPE_PHNDL),
+			cfg.enable ? 0x1 : 0x0,
 			0, 0, 0, buf, sizeof(buf), NULL);
 	if (err) {
 		nvme_show_status(err);
@@ -563,12 +565,13 @@ static int fdp_feature(int argc, char **argv, struct command *acmd, struct plugi
 		nvme_show_result("Flexible Direct Placement Enable (FDPE)       : %s",
 				(result & 0x1) ? "Yes" : "No");
 		nvme_show_result("Flexible Direct Placement Configuration Index : %u",
-				(result >> 8) & 0xf);
+				NVME_FEAT_FDPCIDX(result));
 		return err;
 	}
 
 	err = nvme_set_features(hdl, NVME_NSID_ALL, NVME_FEAT_FID_FDP, 1, cfg.endgid,
-			cfg.fdpcidx << 8 | (!cfg.disable),
+			NVME_SET(cfg.fdpcidx, FEAT_FDP_INDEX) |
+			NVME_SET(!cfg.disable, FEAT_FDP_ENABLED),
 			0, 0, 0, NULL, 0, NULL);
 	if (err) {
 		nvme_show_status(err);
