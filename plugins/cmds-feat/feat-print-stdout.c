@@ -774,15 +774,18 @@ void stdout_feature_show_fields(enum nvme_features_id fid, unsigned int result,
 			stdout_kv_add(t,
 				      "Copy Descriptor Format 2h Enabled (CDF2E)",
 				      "%s",
-				      hb->cdfe & (1 << 2) ? "True" : "False");
+				      NVME_FEAT_HB_CDF2E(hb->cdfe) ?
+				      "True" : "False");
 			stdout_kv_add(t,
 				      "Copy Descriptor Format 3h Enabled (CDF3E)",
 				      "%s",
-				      hb->cdfe & (1 << 3) ? "True" : "False");
+				      NVME_FEAT_HB_CDF3E(hb->cdfe) ?
+				      "True" : "False");
 			stdout_kv_add(t,
 				      "Copy Descriptor Format 4h Enabled (CDF4E)",
 				      "%s",
-				      hb->cdfe & (1 << 4) ? "True" : "False");
+				      NVME_FEAT_HB_CDF4E(hb->cdfe) ?
+				      "True" : "False");
 
 			stdout_kv_table_finish(t, "feature-show-fields");
 		}

@@ -128,7 +128,7 @@ static int get_feature_id(struct libnvme_transport_handle *hdl, struct feat_cfg 
 
 	if (cfg->feature_id == NVME_FEAT_FID_FDP_EVENTS) {
 		cfg->data_len = 0xff * sizeof(__u16);
-		cfg->cdw11 |= 0xff << 16;
+		cfg->cdw11 |= NVME_SET(0xff, FEAT_FDPE_NOET);
 	}
 
 	if (NVME_CHECK(cfg->sel, GET_FEATURES_SEL, SUPPORTED))

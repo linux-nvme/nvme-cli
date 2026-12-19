@@ -43,16 +43,16 @@ static void json_feature_show_fields_arbitration(struct json_object *r,
 	char json_str[STR_LEN];
 
 	obj_add_uint(r, "High Priority Weight (HPW)",
-		     ((result & 0xff000000) >> 24) + 1);
+		     NVME_FEAT_ARB_HPW(result) + 1);
 	obj_add_uint(r, "Medium Priority Weight (MPW)",
-		     ((result & 0xff0000) >> 16) + 1);
+		     NVME_FEAT_ARB_MPW(result) + 1);
 	obj_add_uint(r, "Low Priority Weight (LPW)",
-		     ((result & 0xff00) >> 8) + 1);
+		     NVME_FEAT_ARB_LPW(result) + 1);
 
-	if ((result & 7) == 7)
+	if (NVME_FEAT_ARB_BURST(result) == NVME_FEAT_ARBITRATION_BURST_MASK)
 		sprintf(json_str, "No limit");
 	else
-		sprintf(json_str, "%u", 1 << (result & 7));
+		sprintf(json_str, "%u", 1 << NVME_FEAT_ARB_BURST(result));
 
 	obj_add_str(r, "Arbitration Burst (AB)", json_str);
 }
@@ -60,7 +60,7 @@ static void json_feature_show_fields_arbitration(struct json_object *r,
 static void json_feature_show_fields_power_mgmt(struct json_object *r,
 						unsigned int result)
 {
-	__u8 field = (result & 0xe0) >> 5;
+	__u8 field = NVME_FEAT_PM_WH(result);
 
 	obj_add_uint(r, "Workload Hint (WH)", field);
 	obj_add_str(r, "WH description",
@@ -131,19 +131,19 @@ static void json_feature_show_fields_temp_thresh(struct json_object *r,
 	char json_str[STR_LEN];
 	__u8 field;
 
-	field = (result & 0x1c00000) >> 22;
+	field = NVME_FEAT_TT_TMPTHH(result);
 	sprintf(json_str, "%s", nvme_degrees_string(field));
 	obj_add_str(r, "Temperature Threshold Hysteresis (TMPTHH)", json_str);
 
 	sprintf(json_str, "%u K", field);
 	obj_add_str(r, "TMPTHH kelvin", json_str);
 
-	field = (result & 0x300000) >> 20;
+	field = NVME_FEAT_TT_THSEL(result);
 	obj_add_uint(r, "Threshold Type Select (THSEL)", field);
 	obj_add_str(r, "THSEL description",
 		    nvme_feature_temp_type_to_string(field));
 
-	field = (result & 0xf0000) >> 16;
+	field = NVME_FEAT_TT_TMPSEL(result);
 
 	obj_add_uint(r, "Threshold Temperature Select (TMPSEL)", field);
 	obj_add_str(r, "TMPSEL description",
@@ -163,7 +163,7 @@ static void json_feature_show_fields_err_recovery(struct json_object *r,
 
 	obj_add_str(r,
 		    "Deallocated or Unwritten Logical Block Error Enable (DULBE)",
-		    (result & 0x10000) >> 16 ? "Enabled" : "Disabled");
+		    NVME_FEAT_ER_DULBE(result) ? "Enabled" : "Disabled");
 
 	sprintf(json_str, "%u ms", (result & 0xffff) * 100);
 	obj_add_str(r, "Time Limited Error Recovery (TLER)", json_str);
@@ -180,7 +180,7 @@ static void json_feature_show_fields_num_queues(struct json_object *r,
 						unsigned int result)
 {
 	obj_add_uint(r, "Number of IO Completion Queues Allocated (NCQA)",
-		     ((result & 0xffff0000) >> 16) + 1);
+		     NVME_FEAT_NRQS_NCQR(result) + 1);
 	obj_add_uint(r, "Number of IO Submission Queues Allocated (NSQA)",
 		     (result & 0xffff) + 1);
 }
@@ -190,7 +190,7 @@ static void json_feature_show_fields_irq_coalesce(struct json_object *r,
 {
 	char json_str[STR_LEN];
 
-	sprintf(json_str, "%u usec", ((result & 0xff00) >> 8) * 100);
+	sprintf(json_str, "%u usec", NVME_FEAT_IRQC_TIME(result) * 100);
 	obj_add_str(r, "Aggregation Time (TIME)", json_str);
 
 	obj_add_uint(r, "Aggregation Threshold (THR)", (result & 0xff) + 1);
@@ -200,7 +200,7 @@ static void json_feature_show_fields_irq_config(struct json_object *r,
 						unsigned int result)
 {
 	obj_add_str(r, "Coalescing Disable (CD)",
-		    (result & 0x10000) >> 16 ? "True" : "False");
+		    NVME_FEAT_ICFG_CD(result) ? "True" : "False");
 	obj_add_uint(r, "Interrupt Vector (IV)", result & 0xffff);
 }
 
@@ -350,10 +350,11 @@ static void json_feature_show_fields_hctm(struct json_object *r,
 {
 	char json_str[STR_LEN];
 
-	sprintf(json_str, "%u K", result >> 16);
+	sprintf(json_str, "%u K", NVME_FEAT_HCTM_TMT1(result));
 	obj_add_str(r, "Thermal Management Temperature 1 (TMT1)", json_str);
 
-	sprintf(json_str, "%s", nvme_degrees_string(result >> 16));
+	sprintf(json_str, "%s",
+		nvme_degrees_string(NVME_FEAT_HCTM_TMT1(result)));
 	obj_add_str(r, "TMT1 celsius", json_str);
 
 	sprintf(json_str, "%u K", result & 0xffff);
@@ -413,7 +414,7 @@ static void json_feature_show_fields_lba_sts_interval(struct json_object *r,
 						      unsigned int result)
 {
 	obj_add_uint(r, "LBA Status Information Poll Interval (LSIPI)",
-		     result >> 16);
+		     NVME_FEAT_LBAS_LSIPI(result));
 	obj_add_uint(r, "LBA Status Information Report Interval (LSIRI)",
 		     result & 0xffff);
 }
@@ -437,11 +438,11 @@ static void json_feature_show_fields_host_behavior(struct json_object *r,
 		obj_add_str(r, "Host Dispersed Namespace Support (HDISNS)",
 			    host->hdisns ? "Enabled" : "Disabled");
 		obj_add_str(r, "Copy Descriptor Format 2h Enable (CDF2E)",
-			    host->cdfe & (1 << 2) ? "True" : "False");
+			    NVME_FEAT_HB_CDF2E(host->cdfe) ? "True" : "False");
 		obj_add_str(r, "Copy Descriptor Format 3h Enable (CDF3E)",
-			    host->cdfe & (1 << 3) ? "True" : "False");
+			    NVME_FEAT_HB_CDF3E(host->cdfe) ? "True" : "False");
 		obj_add_str(r, "Copy Descriptor Format 4h Enable (CDF4E)",
-			    host->cdfe & (1 << 4) ? "True" : "False");
+			    NVME_FEAT_HB_CDF4E(host->cdfe) ? "True" : "False");
 	}
 }
 
@@ -456,7 +457,7 @@ static void json_feature_show_fields_endurance_evt_cfg(struct json_object *r,
 {
 	obj_add_uint(r, "Endurance Group Identifier (ENDGID)", result & 0xffff);
 	obj_add_uint(r, "Endurance Group Critical Warnings",
-		     result >> 16 & 0xff);
+		     NVME_FEAT_EG_EGCW(result));
 }
 
 static void json_feature_show_fields_iocs_profile(struct json_object *r,
@@ -638,11 +639,11 @@ static void json_feature_show_fields_resv_nf_mask(struct json_object *r,
 						  unsigned int result)
 {
 	obj_add_str(r, "Mask Reservation Preempted Notification (RESPRE)",
-		    (result & 8) >> 3 ? "True" : "False");
+		    NVME_FEAT_RM_RESPRE(result) ? "True" : "False");
 	obj_add_str(r, "Mask Reservation Released Notification (RESREL)",
-		    (result & 4) >> 2 ? "True" : "False");
+		    NVME_FEAT_RM_RESREL(result) ? "True" : "False");
 	obj_add_str(r, "Mask Registration Preempted Notification (REGPRE)",
-		    (result & 2) >> 1 ? "True" : "False");
+		    NVME_FEAT_RM_REGPRE(result) ? "True" : "False");
 }
 
 static void json_feature_show_fields_resv_persist(struct json_object *r,
@@ -665,7 +666,7 @@ static void json_feature_show_fields_fdp(struct json_object *r,
 	obj_add_str(r, "Flexible Direct Placement Enable (FDPE)",
 		    result & 1 ? "Yes" : "No");
 	obj_add_uint(r, "Flexible Direct Placement Configuration Index",
-		     result >> 8 & 0xf);
+		     NVME_FEAT_FDPCIDX(result));
 }
 
 static void json_feature_show_fields_fdp_events(struct json_object *r,
@@ -1050,7 +1051,7 @@ static void json_lba_status_info(__u64 result)
 	struct json_object *r = json_root();
 
 	obj_add_uint(r, "LBA Status Information Poll Interval (LSIPI)",
-		     (result >> 16) & 0xffff);
+		     NVME_FEAT_LBAS_LSIPI(result));
 	obj_add_uint(r, "LBA Status Information Report Interval (LSIRI)",
 		     result & 0xffff);
 }
