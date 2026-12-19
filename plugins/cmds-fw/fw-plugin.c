@@ -327,7 +327,7 @@ static bool fw_commit_support_mud(struct libnvme_transport_handle *hdl)
 	if (err)
 		nvme_show_error("identify-ctrl: %s",
 				libnvme_strerror(err < 0 ? -err : err));
-	else if (ctrl->frmw >> 5 & 0x1)
+	else if (NVME_CTRL_FRMW_SMUD(ctrl->frmw))
 		return true;
 
 	return false;
@@ -341,11 +341,11 @@ static void fw_commit_print_mud(bool mud_supported, __u64 result)
 	nvme_show_result("Multiple Update Detected (MUD) Value: %#" PRIx64,
 		                 (uint64_t)result);
 
-	if (result & 0x1)
+	if (NVME_FW_COMMIT_MUD_ADMIN_SQ(result))
 		nvme_show_result("Detected an overlapping firmware/boot partition image update command "
 		                 "sequence due to processing a command from an Admin SQ on a controller");
 
-	if (result >> 1 & 0x1)
+	if (NVME_FW_COMMIT_MUD_MGMT_EP(result))
 		nvme_show_result("Detected an overlapping firmware/boot partition image update command "
 		                 "sequence due to processing a command from a Management Endpoint");
 }

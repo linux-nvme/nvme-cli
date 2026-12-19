@@ -3109,6 +3109,23 @@ enum nvme_fw_commit_ca {
 };
 
 /**
+ * enum nvme_fw_commit_mud - Firmware Commit - Multiple Update Detected
+ * @NVME_FW_COMMIT_MUD_ADMIN_SQ_SHIFT:	Admin SQ shift
+ * @NVME_FW_COMMIT_MUD_ADMIN_SQ_MASK:	Admin SQ mask
+ * @NVME_FW_COMMIT_MUD_MGMT_EP_SHIFT:	Mgmt Endpoint shift
+ * @NVME_FW_COMMIT_MUD_MGMT_EP_MASK:	Mgmt Endpoint mask
+ */
+enum nvme_fw_commit_mud {
+	NVME_FW_COMMIT_MUD_ADMIN_SQ_SHIFT	= 0,
+	NVME_FW_COMMIT_MUD_ADMIN_SQ_MASK	= 0x1,
+	NVME_FW_COMMIT_MUD_MGMT_EP_SHIFT	= 1,
+	NVME_FW_COMMIT_MUD_MGMT_EP_MASK		= 0x1,
+};
+
+#define NVME_FW_COMMIT_MUD_ADMIN_SQ(v)	NVME_GET(v, FW_COMMIT_MUD_ADMIN_SQ)
+#define NVME_FW_COMMIT_MUD_MGMT_EP(v)	NVME_GET(v, FW_COMMIT_MUD_MGMT_EP)
+
+/**
  * enum nvme_directive_dtype - Directive Types
  * @NVME_DIRECTIVE_DTYPE_IDENTIFY:	Identify directive type
  * @NVME_DIRECTIVE_DTYPE_STREAMS:	Streams directive type
