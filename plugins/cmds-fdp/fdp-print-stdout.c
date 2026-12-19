@@ -24,7 +24,7 @@ static struct shr_table *stdout_fdp_config_fdpa_table(uint8_t fdpa)
 {
 	struct shr_table *t;
 	__u8 valid = NVME_GET(fdpa, FDP_CONFIG_FDPA_VALID);
-	__u8 rsvd = (fdpa >> 5) & 0x3;
+	__u8 rsvd = NVME_FDP_CONFIG_FDPA_RSVD5(fdpa);
 	__u8 fdpvwc = NVME_GET(fdpa, FDP_CONFIG_FDPA_FDPVWC);
 	__u8 rgif = NVME_GET(fdpa, FDP_CONFIG_FDPA_RGIF);
 
