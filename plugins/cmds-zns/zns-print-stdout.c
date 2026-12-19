@@ -35,8 +35,8 @@ static struct shr_table *show_nvme_id_ns_zoned_zoc_table(__le16 ns_zoc)
 {
 	struct shr_table *t;
 	__u16 zoc = le16_to_cpu(ns_zoc);
-	__u8 rsvd = (zoc & 0xfffc) >> 2;
-	__u8 ze = (zoc & 0x2) >> 1;
+	__u8 rsvd = NVME_ZNS_ID_NS_ZOC_RSVD2(zoc);
+	__u8 ze = NVME_ZNS_ID_NS_ZOC_ZAE(zoc);
 	__u8 vzc = zoc & 0x1;
 
 	t = stdout_bits_table_create();
@@ -57,9 +57,9 @@ static struct shr_table *show_nvme_id_ns_zoned_ozcs_table(__le16 ns_ozcs)
 {
 	struct shr_table *t;
 	__u16 ozcs = le16_to_cpu(ns_ozcs);
-	__u8 rsvd = (ozcs & 0xfffc) >> 2;
+	__u8 rsvd = NVME_ZNS_ID_NS_OZCS_RSVD2(ozcs);
 	__u8 razb = ozcs & 0x1;
-	__u8 zrwasup = (ozcs & 0x2) >> 1;
+	__u8 zrwasup = NVME_ZNS_ID_NS_OZCS_ZRWASUP(ozcs);
 
 	t = stdout_bits_table_create();
 	if (!t)
@@ -89,7 +89,7 @@ static void stdout_zns_id_ns_recommended_limit(struct shr_table *t,
 static struct shr_table *stdout_zns_id_ns_zrwacap_table(__u8 zrwacap)
 {
 	struct shr_table *t;
-	__u8 rsvd = (zrwacap & 0xfe) >> 1;
+	__u8 rsvd = NVME_ZNS_ID_NS_ZRWACAP_RSVD1(zrwacap);
 	__u8 expflushsup = zrwacap & 0x1;
 
 	t = stdout_bits_table_create();
