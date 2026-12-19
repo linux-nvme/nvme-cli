@@ -138,7 +138,6 @@ struct rpmb_config_block_t {
 	unsigned char rsvd[510];
 };
 
-#define RPMB_DATA_FRAME_SIZE  256
 #define RPMB_NVME_SECP        0xEA
 #define RPMB_NVME_SPSP        0x0001
 

@@ -327,7 +327,6 @@ static int get_feature(int argc, char **argv, struct command *acmd,
 	return err;
 }
 
-#define STRTOUL_AUTO_BASE              (0)
 #define NVME_FEAT_TIMESTAMP_DATA_SIZE  (6)
 
 static int set_feature(int argc, char **argv, struct command *acmd, struct plugin *plugin)
