@@ -64,7 +64,6 @@
 #define D0_log_size 512
 #define FB_log_size 512
 #define E1_log_size 256
-#define MaxLogChunk (16 * 1024)
 #define CommonChunkSize (16 * 4096)
 #define C6_log_size 512
 #define C5_MicronWorkLoad_log_size 256

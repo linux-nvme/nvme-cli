@@ -73,12 +73,6 @@ static int compare_fw_version(const char *fw1, const char *fw2)
 
 /* 2.13 = papaya */
 #define IS_PAPAYA(str)			(!strcmp(str, "2.13"))
-/* 2.83 = raisin */
-#define IS_RAISIN(str)			(!strcmp(str, "2.83"))
-/* 2.94 = kumquat */
-#define IS_KUMQUAT(str)			(!strcmp(str, "2.94"))
-/* 0.60 = loquat */
-#define IS_LOQUAT(str)			(!strcmp(str, "0.60"))
 
 #define STR_VER_SIZE			(5)
 
