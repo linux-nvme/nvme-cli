@@ -724,8 +724,8 @@ static int rpmb_get_regs(struct libnvme_transport_handle *hdl,
 
 	regs->rpmbs = le32_to_cpu(ctrl.rpmbs);
 	regs->num_targets = regs->rpmbs & NVME_CTRL_RPMBS_NR_UNITS;
-	regs->total_size = (regs->rpmbs & NVME_CTRL_RPMBS_TOTAL_SIZE) >> 16;
-	regs->access_size = (regs->rpmbs & NVME_CTRL_RPMBS_ACCESS_SIZE) >> 24;
+	regs->total_size = NVME_CTRL_RPMBS_TSZE(regs->rpmbs);
+	regs->access_size = NVME_CTRL_RPMBS_ASZE(regs->rpmbs);
 	if (regs->num_targets == 0) {
 		nvme_show_error("No RPMB targets are supported by the drive");
 		return -1;
