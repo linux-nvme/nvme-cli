@@ -504,6 +504,28 @@ enum nvme_host_behavior_support {
 };
 
 /**
+ * enum nvme_feat_host_behavior_cdfe - Copy Descriptor Formats Enable fields
+ * @NVME_FEAT_HB_CDF2E_SHIFT:	Shift amount to get CDF2E
+ * @NVME_FEAT_HB_CDF2E_MASK:	Mask to get CDF2E
+ * @NVME_FEAT_HB_CDF3E_SHIFT:	Shift amount to get CDF3E
+ * @NVME_FEAT_HB_CDF3E_MASK:	Mask to get CDF3E
+ * @NVME_FEAT_HB_CDF4E_SHIFT:	Shift amount to get CDF4E
+ * @NVME_FEAT_HB_CDF4E_MASK:	Mask to get CDF4E
+ */
+enum nvme_feat_host_behavior_cdfe {
+	NVME_FEAT_HB_CDF2E_SHIFT	= 2,
+	NVME_FEAT_HB_CDF2E_MASK		= 0x1,
+	NVME_FEAT_HB_CDF3E_SHIFT	= 3,
+	NVME_FEAT_HB_CDF3E_MASK		= 0x1,
+	NVME_FEAT_HB_CDF4E_SHIFT	= 4,
+	NVME_FEAT_HB_CDF4E_MASK		= 0x1,
+};
+
+#define NVME_FEAT_HB_CDF2E(v)	NVME_GET(v, FEAT_HB_CDF2E)
+#define NVME_FEAT_HB_CDF3E(v)	NVME_GET(v, FEAT_HB_CDF3E)
+#define NVME_FEAT_HB_CDF4E(v)	NVME_GET(v, FEAT_HB_CDF4E)
+
+/**
  * struct nvme_host_mem_buf_attrs - Host Memory Buffer - Attributes Data
  *				    Structure
  * @hsize:	Host Memory Buffer Size
