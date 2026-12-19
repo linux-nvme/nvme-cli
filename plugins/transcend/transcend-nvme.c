@@ -41,7 +41,7 @@ static int getHealthValue(int argc, char **argv, struct command *acmd, struct pl
 		printf("Transcend NVME heath value: ");
 		percent_used = smart_log.percent_used;
 
-		if (percent_used > 100 || percent_used < 0) {
+		if (percent_used > 100) {
 			printf("0%%\n");
 		} else {
 			healthvalue = 100 - percent_used;
