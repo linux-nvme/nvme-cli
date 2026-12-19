@@ -95,7 +95,8 @@ static void json_report_zones(void *report, __u32 descs, __u8 ext_size,
 		obj_add_uint64(zone, "wp", le64_to_cpu(desc->wp));
 		obj_add_uint64(zone, "cap", le64_to_cpu(desc->zcap));
 		obj_add_str(zone, "state",
-			    zns_zone_state_to_string(desc->zs >> 4));
+			    zns_zone_state_to_string(
+				    NVME_ZNS_DESC_ZS(desc->zs)));
 		obj_add_str(zone, "type", zns_zone_type_to_string(desc->zt));
 		obj_add_uint(zone, "attrs", desc->za);
 		obj_add_uint(zone, "attrs_info", desc->zai);

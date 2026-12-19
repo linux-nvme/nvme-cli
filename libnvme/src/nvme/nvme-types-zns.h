@@ -46,16 +46,21 @@ struct nvme_zns_lbafe {
  * @NVME_ZNS_ID_NS_ZOC_ZAE_SHIFT:	Shift amount to get Zone Active
  *					Excursions (ZAE)
  * @NVME_ZNS_ID_NS_ZOC_ZAE_MASK:	Mask to get ZAE
+ * @NVME_ZNS_ID_NS_ZOC_RSVD2_SHIFT:	Reserved shift
+ * @NVME_ZNS_ID_NS_ZOC_RSVD2_MASK:	Reserved mask
  */
 enum nvme_zns_id_ns_zoc {
 	NVME_ZNS_ID_NS_ZOC_VZC_SHIFT	= 0,
 	NVME_ZNS_ID_NS_ZOC_VZC_MASK	= 0x1,
 	NVME_ZNS_ID_NS_ZOC_ZAE_SHIFT	= 1,
 	NVME_ZNS_ID_NS_ZOC_ZAE_MASK	= 0x1,
+	NVME_ZNS_ID_NS_ZOC_RSVD2_SHIFT	= 2,
+	NVME_ZNS_ID_NS_ZOC_RSVD2_MASK	= 0x3fff,
 };
 
 #define NVME_ZNS_ID_NS_ZOC_VZC(zoc)	NVME_GET(zoc, ZNS_ID_NS_ZOC_VZC)
 #define NVME_ZNS_ID_NS_ZOC_ZAE(zoc)	NVME_GET(zoc, ZNS_ID_NS_ZOC_ZAE)
+#define NVME_ZNS_ID_NS_ZOC_RSVD2(zoc)	NVME_GET(zoc, ZNS_ID_NS_ZOC_RSVD2)
 
 /**
  * enum nvme_zns_id_ns_ozcs - Optional Zoned Command Support
@@ -65,29 +70,44 @@ enum nvme_zns_id_ns_zoc {
  * @NVME_ZNS_ID_NS_OZCS_ZRWASUP_SHIFT:	Shift amount to get ZRWA Supported
  *					(ZRWASUP)
  * @NVME_ZNS_ID_NS_OZCS_ZRWASUP_MASK:	Mask to get ZRWASUP
+ * @NVME_ZNS_ID_NS_OZCS_RSVD2_SHIFT:	Reserved shift
+ * @NVME_ZNS_ID_NS_OZCS_RSVD2_MASK:	Reserved mask
  */
 enum nvme_zns_id_ns_ozcs {
 	NVME_ZNS_ID_NS_OZCS_RAZB_SHIFT		= 0,
 	NVME_ZNS_ID_NS_OZCS_RAZB_MASK		= 0x1,
 	NVME_ZNS_ID_NS_OZCS_ZRWASUP_SHIFT	= 1,
 	NVME_ZNS_ID_NS_OZCS_ZRWASUP_MASK	= 0x1,
+	NVME_ZNS_ID_NS_OZCS_RSVD2_SHIFT		= 2,
+	NVME_ZNS_ID_NS_OZCS_RSVD2_MASK		= 0x3fff,
 };
 
-#define NVME_ZNS_ID_NS_OZCS_RAZB(ozcs)		NVME_GET(ozcs, ZNS_ID_NS_OZCS_RAZB)
-#define NVME_ZNS_ID_NS_OZCS_ZRWASUP(ozcs)	NVME_GET(ozcs, ZNS_ID_NS_OZCS_ZRWASUP)
+#define NVME_ZNS_ID_NS_OZCS_RAZB(ozcs) \
+	NVME_GET(ozcs, ZNS_ID_NS_OZCS_RAZB)
+#define NVME_ZNS_ID_NS_OZCS_ZRWASUP(ozcs) \
+	NVME_GET(ozcs, ZNS_ID_NS_OZCS_ZRWASUP)
+#define NVME_ZNS_ID_NS_OZCS_RSVD2(ozcs) \
+	NVME_GET(ozcs, ZNS_ID_NS_OZCS_RSVD2)
 
 /**
  * enum nvme_zns_id_ns_zrwacap - ZRWA Capability
  * @NVME_ZNS_ID_NS_ZRWACAP_EXPFLUSHSUP_SHIFT:	Shift amount to get Explicit
  *						Flush Support (EXPFLUSHSUP)
  * @NVME_ZNS_ID_NS_ZRWACAP_EXPFLUSHSUP_MASK:	Mask to get EXPFLUSHSUP
+ * @NVME_ZNS_ID_NS_ZRWACAP_RSVD1_SHIFT:	Reserved shift
+ * @NVME_ZNS_ID_NS_ZRWACAP_RSVD1_MASK:	Reserved mask
  */
 enum nvme_zns_id_ns_zrwacap {
 	NVME_ZNS_ID_NS_ZRWACAP_EXPFLUSHSUP_SHIFT	= 0,
 	NVME_ZNS_ID_NS_ZRWACAP_EXPFLUSHSUP_MASK		= 0x1,
+	NVME_ZNS_ID_NS_ZRWACAP_RSVD1_SHIFT		= 1,
+	NVME_ZNS_ID_NS_ZRWACAP_RSVD1_MASK		= 0x7f,
 };
 
-#define NVME_ZNS_ID_NS_ZRWACAP_EXPFLUSHSUP(zrwacap)	NVME_GET(zrwacap, ZNS_ID_NS_ZRWACAP_EXPFLUSHSUP)
+#define NVME_ZNS_ID_NS_ZRWACAP_EXPFLUSHSUP(zrwacap) \
+	NVME_GET(zrwacap, ZNS_ID_NS_ZRWACAP_EXPFLUSHSUP)
+#define NVME_ZNS_ID_NS_ZRWACAP_RSVD1(zrwacap) \
+	NVME_GET(zrwacap, ZNS_ID_NS_ZRWACAP_RSVD1)
 
 /**
  * struct nvme_zns_id_ns -  Zoned Namespace Command Set Specific  Identify Namespace Data Structure
