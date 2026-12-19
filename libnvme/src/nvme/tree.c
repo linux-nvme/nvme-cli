@@ -216,7 +216,7 @@ __shr_public int libnvme_refresh_topology(struct libnvme_global_ctx *ctx)
 	return libnvme_scan_topology(ctx, NULL, NULL);
 }
 
-void nvme_root_release_fds(struct libnvme_global_ctx *ctx)
+__shr_public void libnvme_release_fds(struct libnvme_global_ctx *ctx)
 {
 	struct libnvme_host *h, *_h;
 
