@@ -1362,33 +1362,33 @@ static struct shr_table *stdout_id_ctrl_sgls_table(__le32 ctrl_sgls)
 
 	if (rsvd22)
 		stdout_bits_add(t, "[31:22]", rsvd22, "Reserved");
-	if (sglsp || (!sglsp && trsdbd))
+	if (sglsp || trsdbd)
 		stdout_bits_add(t, "[21:21]", trsdbd,
 				 "Transport SGL Data Block Descriptor %sSupported",
 				 trsdbd ? "" : "Not ");
-	if (sglsp || (!sglsp && aofdsl))
+	if (sglsp || aofdsl)
 		stdout_bits_add(t, "[20:20]", aofdsl,
 				 "Address Offsets %sSupported",
 				 aofdsl ? "" : "Not ");
-	if (sglsp || (!sglsp && mpcsd))
+	if (sglsp || mpcsd)
 		stdout_bits_add(t, "[19:19]", mpcsd,
 				 "Metadata Pointer Containing SGL Descriptor is %sSupported",
 				 mpcsd ? "" : "Not ");
-	if (sglsp || (!sglsp && sglltb))
+	if (sglsp || sglltb)
 		stdout_bits_add(t, "[18:18]", sglltb,
 				 "SGL Length Larger than Buffer %sSupported",
 				 sglltb ? "" : "Not ");
-	if (sglsp || (!sglsp && bacmdb))
+	if (sglsp || bacmdb)
 		stdout_bits_add(t, "[17:17]", bacmdb,
 				 "Byte-Aligned Contig. MD Buffer %sSupported",
 				 bacmdb ? "" : "Not ");
-	if (sglsp || (!sglsp && bbs))
+	if (sglsp || bbs)
 		stdout_bits_add(t, "[16:16]", bbs, "SGL Bit-Bucket %sSupported",
 				 bbs ? "" : "Not ");
 	stdout_bits_add(t, "[15:8]", sdt, "SGL Descriptor Threshold");
 	if (rsvd3)
 		stdout_bits_add(t, "[7:3]", rsvd3, "Reserved");
-	if (sglsp || (!sglsp && key))
+	if (sglsp || key)
 		stdout_bits_add(t, "[2:2]", key,
 				 "Keyed SGL Data Block descriptor %sSupported",
 				 key ? "" : "Not ");
@@ -1730,7 +1730,7 @@ static struct shr_table *stdout_id_ns_fpi_table(__u8 fpi)
 	stdout_bits_add(t, "[7:7]", fpis,
 			 "Format Progress Indicator %sSupported",
 			 fpis ? "" : "Not ");
-	if (fpis || (!fpis && fpii))
+	if (fpis || fpii)
 		stdout_bits_add(t, "[6:0]", fpii,
 				 "Format Progress Indicator (Remaining %d%%)",
 				 fpii);

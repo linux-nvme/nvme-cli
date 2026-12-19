@@ -98,7 +98,7 @@ static void netapp_convert_string(char *dst, char *src, unsigned int count)
 	for (i = 0; i < count; i++)
 		dst[i] = src[i * 2 + 1];
 	/* the json routines won't accept empty strings */
-	if (strlen(dst) == 0 && count)
+	if (strlen(dst) == 0)
 		dst[0] = ' ';
 }
 
