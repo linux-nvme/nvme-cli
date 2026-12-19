@@ -1029,6 +1029,9 @@ void sedopal_print_features(struct sedopal_feature_parser *sfp)
 	if (sfp->features & OPAL_FEATURE_CONFIG_NS_LOCKING)
 		sedopal_print_config_ns(sfp->config_ns_desc);
 
+	if (sfp->features & OPAL_FEATURE_DATA_REMOVAL)
+		sedopal_print_data_removal(sfp->data_removal_desc);
+
 	if (sfp->features & OPAL_FEATURE_NS_GEOMETRY)
 		sedopal_print_ns_geometry(sfp->ns_geometry_desc);
 }
