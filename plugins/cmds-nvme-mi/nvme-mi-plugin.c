@@ -127,7 +127,10 @@ static int libnvme_mi(int argc, char **argv, __u8 admin_opcode, const char *desc
 	struct libnvme_passthru_cmd cmd = {
 		.opcode		= admin_opcode,
 		.nsid		= cfg.namespace_id,
-		.cdw10		= cfg.nmimt << 11 | 4,
+		.cdw10		= NVME_SET(cfg.nmimt,
+					   MI_SEND_RECV_CDW10_NMIMT) |
+				  NVME_SET(NVME_MI_MSGTYPE_NVME,
+					   MI_SEND_RECV_CDW10_MCTP_TYPE),
 		.cdw11		= cfg.opcode,
 		.cdw12		= cfg.nmd0,
 		.cdw13		= cfg.nmd1,
@@ -145,10 +148,12 @@ static int libnvme_mi(int argc, char **argv, __u8 admin_opcode, const char *desc
 	nvme_show_verbose_result(
 		"%s Command is Success and result: 0x%08x (status: 0x%02x, response: 0x%06x)",
 		nvme_cmd_to_string(true, admin_opcode), result,
-		result & 0xff, result >> 8);
-	if (result & 0xff)
+		NVME_MI_SEND_RECV_RESULT_STATUS(result),
+		NVME_MI_SEND_RECV_RESULT_RESPONSE(result));
+	if (NVME_MI_SEND_RECV_RESULT_STATUS(result))
 		nvme_show_verbose_result("status: %s",
-					 libnvme_mi_status_to_string(result & 0xff));
+			libnvme_mi_status_to_string(
+				NVME_MI_SEND_RECV_RESULT_STATUS(result)));
 	if (!send && strlen(cfg.input_file)) {
  		if (write(fd, (void *)data, cfg.data_len) < 0) {
  			err = -errno;

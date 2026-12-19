@@ -70,6 +70,42 @@ enum nvme_mi_cmd_supported_effects {
 #define NVME_MI_CMD_SUPPORTED_EFFECTS_SCOPE(effects)	NVME_GET(effects, MI_CMD_SUPPORTED_EFFECTS_SCOPE)
 
 /**
+ * enum nvme_mi_send_recv - NVMe-MI Send/Receive command dword fields
+ * @NVME_MI_SEND_RECV_CDW10_MCTP_TYPE_SHIFT:	Shift amount to get the MCTP
+ *						Message Type from Command
+ *						Dword 10
+ * @NVME_MI_SEND_RECV_CDW10_MCTP_TYPE_MASK:	Mask to get MCTP Message Type
+ * @NVME_MI_SEND_RECV_CDW10_NMIMT_SHIFT:	Shift amount to get the NVMe-MI
+ *						Message Type (NMIMT) from
+ *						Command Dword 10
+ * @NVME_MI_SEND_RECV_CDW10_NMIMT_MASK:		Mask to get NMIMT
+ * @NVME_MI_SEND_RECV_RESULT_STATUS_SHIFT:	Shift amount to get the Tunneled
+ *						Status from the command
+ *						result
+ * @NVME_MI_SEND_RECV_RESULT_STATUS_MASK:	Mask to get the Tunneled Status
+ * @NVME_MI_SEND_RECV_RESULT_RESPONSE_SHIFT:	Shift amount to get the Tunneled
+ *						NVMe Management Response
+ *						from the command result
+ * @NVME_MI_SEND_RECV_RESULT_RESPONSE_MASK:	Mask to get the Tunneled NVMe
+ *						Management Response
+ */
+enum nvme_mi_send_recv {
+	NVME_MI_SEND_RECV_CDW10_MCTP_TYPE_SHIFT		= 0,
+	NVME_MI_SEND_RECV_CDW10_MCTP_TYPE_MASK		= 0x7f,
+	NVME_MI_SEND_RECV_CDW10_NMIMT_SHIFT		= 11,
+	NVME_MI_SEND_RECV_CDW10_NMIMT_MASK		= 0xf,
+	NVME_MI_SEND_RECV_RESULT_STATUS_SHIFT		= 0,
+	NVME_MI_SEND_RECV_RESULT_STATUS_MASK		= 0xff,
+	NVME_MI_SEND_RECV_RESULT_RESPONSE_SHIFT		= 8,
+	NVME_MI_SEND_RECV_RESULT_RESPONSE_MASK		= 0xffffff,
+};
+
+#define NVME_MI_SEND_RECV_RESULT_STATUS(result)\
+	NVME_GET(result, MI_SEND_RECV_RESULT_STATUS)
+#define NVME_MI_SEND_RECV_RESULT_RESPONSE(result)\
+	NVME_GET(result, MI_SEND_RECV_RESULT_RESPONSE)
+
+/**
  * struct nvme_mi_cmd_supported_effects_log - NVMe-MI Commands Supported and Effects Log
  * @mi_cmd_support:	NVMe-MI Commands Supported
  * @rsvd128:		Reserved
