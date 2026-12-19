@@ -220,8 +220,7 @@ static int get_log(int argc, char **argv, struct command *acmd, struct plugin *p
 	}
 	cmd.cdw10 |= NVME_SET(cfg.lsp, LOG_CDW10_LSP);
 	cmd.cdw11 |= NVME_SET(cfg.lsi, LOG_CDW11_LSI);
-	cmd.cdw12 = cfg.lpo & 0xffffffff;
-	cmd.cdw13 = cfg.lpo >> 32;
+	nvme_init_get_log_lpo(&cmd, cfg.lpo);
 	cmd.cdw14 |= NVME_SET(cfg.uuid_index, LOG_CDW14_UUID) |
 		     NVME_SET(cfg.ot, LOG_CDW14_OT);
 

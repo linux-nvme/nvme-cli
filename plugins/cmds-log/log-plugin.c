@@ -2146,8 +2146,7 @@ static int get_dispersed_ns_psub(struct libnvme_transport_handle *hdl, __u32 nsi
 
 	nvme_init_get_log_dispersed_ns_participating_nss(&cmd, nsid,
 		(void *)log->participating_nss, psub_list_len);
-	cmd.cdw12 = header_len & 0xffffffff;
-	cmd.cdw13 = header_len >> 32;
+	nvme_init_get_log_lpo(&cmd, header_len);
 	err = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (err)
 		goto err_free;
@@ -2401,8 +2400,7 @@ static int get_log_offset(struct libnvme_transport_handle *hdl,
 			  args->csi, args->log, args->len);
 	cmd.cdw10 |= NVME_SET(args->lsp, LOG_CDW10_LSP);
 	cmd.cdw11 |= NVME_SET(args->lsi, LOG_CDW11_LSI);
-	cmd.cdw12 = args->lpo & 0xffffffff;
-	cmd.cdw13 = args->lpo >> 32;
+	nvme_init_get_log_lpo(&cmd, args->lpo);
 	cmd.cdw14 |= NVME_SET(args->uidx, LOG_CDW14_UUID) |
 		     NVME_SET(args->ot, LOG_CDW14_OT);
 
