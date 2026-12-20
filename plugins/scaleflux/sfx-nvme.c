@@ -563,7 +563,7 @@ int sfx_nvme_get_log(struct libnvme_transport_handle *hdl, __u32 nsid, __u8 log_
 	__u32 numd = (data_len >> 2) - 1;
 	__u16 numdu = numd >> 16, numdl = numd & 0xffff;
 
-	cmd.cdw10 = log_id | ((__u32)numdl << 16);
+	cmd.cdw10 = log_id | NVME_SET(numdl, LOG_CDW10_NUMDL);
 	cmd.cdw11 = numdu;
 
 	return libnvme_exec_admin_passthru(hdl, &cmd);
