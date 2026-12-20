@@ -12492,7 +12492,8 @@ static int wdc_vs_temperature_stats(int argc, char **argv,
 	nvme_init_get_features(&cmd, 0x10, NVME_GET_FEATURES_SEL_CURRENT);
 	libnvme_exec_admin_passthru(hdl, &cmd);
 	hctm_tmt = cmd.result;
-	temp_tmt1 = ((hctm_tmt >> 16) & 0xffff) ? ((hctm_tmt >> 16) & 0xffff) - 273 : 0;
+	temp_tmt1 = NVME_FEAT_HCTM_TMT1(hctm_tmt) ?
+		    NVME_FEAT_HCTM_TMT1(hctm_tmt) - 273 : 0;
 	temp_tmt2 = (hctm_tmt & 0xffff) ? (hctm_tmt & 0xffff) - 273 : 0;
 
 	if (fmt == NORMAL) {
@@ -12986,7 +12987,7 @@ static int wdc_enc_get_nic_log(struct libnvme_transport_handle *hdl, __u8 log_id
 	admin_cmd.nsid = curr_data_offset;
 	admin_cmd.addr = (__u64)(uintptr_t) dump_data;
 	admin_cmd.data_len = curr_data_len;
-	admin_cmd.cdw10 = log_id | (numdl << 16);
+	admin_cmd.cdw10 = log_id | NVME_SET(numdl, LOG_CDW10_NUMDL);
 	admin_cmd.cdw11 = numdu;
 
 	while (curr_data_offset < data_len) {
@@ -13016,7 +13017,7 @@ static int wdc_enc_get_nic_log(struct libnvme_transport_handle *hdl, __u8 log_id
 		admin_cmd.addr = (__u64)(uintptr_t)dump_data + (__u64)curr_data_offset;
 		admin_cmd.nsid = curr_data_offset;
 		admin_cmd.data_len = curr_data_len;
-		admin_cmd.cdw10 = log_id | (numdl << 16);
+		admin_cmd.cdw10 = log_id | NVME_SET(numdl, LOG_CDW10_NUMDL);
 		admin_cmd.cdw11 = numdu;
 		i++;
 	}
