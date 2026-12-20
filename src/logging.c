@@ -18,6 +18,9 @@
 #include "logging.h"
 #include "nvme-print.h"
 
+/* Upper limit of retries for a single passthru command */
+#define NVME_DEFAULT_RETRY_COUNT 10
+
 struct submit_data {
 	struct timeval start;
 	struct timeval end;
