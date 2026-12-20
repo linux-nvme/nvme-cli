@@ -496,7 +496,7 @@ static int NVMEGetLogPage(struct libnvme_transport_handle *hdl, unsigned char uc
 
 		cmd.opcode = ucOpCode;
 		cmd.cdw10 |= ucLogID;
-		cmd.cdw10 |= ((uiXferDwords - 1) & 0x0000FFFF) << 16;
+		cmd.cdw10 |= NVME_SET(uiXferDwords - 1, LOG_CDW10_NUMDL);
 
 		if (ucLogID == 0x7 && offset == 0)
 			cmd.cdw10 |= 0x100;
@@ -506,8 +506,7 @@ static int NVMEGetLogPage(struct libnvme_transport_handle *hdl, unsigned char uc
 		if (ullBytesRead > 0 && !(ucLogID == 0xE6 || ucLogID == 0xE7)) {
 			unsigned long long ullOffset = ullBytesRead;
 
-			cmd.cdw12 = ullOffset & 0xFFFFFFFF;
-			cmd.cdw13 = (ullOffset >> 32) & 0xFFFFFFFF;
+			nvme_init_get_log_lpo(&cmd, ullOffset);
 		}
 
 		cmd.addr = (__u64) (uintptr_t) pTempPtr;
@@ -1777,7 +1776,7 @@ static int micron_nand_stats(int argc, char **argv,
 
 	nsze = (ctrl.vs[987] == 0x12);
 	if (!nsze && nsze_from_oacs)
-		nsze = ((ctrl.oacs >> 3) & 0x1);
+		nsze = NVME_CTRL_OACS_NMS(ctrl.oacs);
 
 	if (has_fb_log) {
 		__u8 spec = 1; /* FB spec version */
@@ -3439,7 +3438,7 @@ static int micron_ocp_smart_health_logs(int argc, char **argv, struct command *a
 
 		nsze = (ctrl.vs[987] == 0x12);
 		if (!nsze && nsze_from_oacs)
-			nsze = ((ctrl.oacs >> 3) & 0x1);
+			nsze = NVME_CTRL_OACS_NMS(ctrl.oacs);
 		print_nand_stats_fb((__u8 *)logFB, NULL, nsze, is_json, spec);
 		goto out;
 	}
@@ -4581,11 +4580,10 @@ static int micron_health_info(int argc, char **argv, struct command *acmd,
  * Identify Controller field offsets for Micron-specific fields
  * PMS:   Power Measurement Support - bit 21 of CTRATT
  */
-#define CTRATT_PMS_BIT           21
 
 static inline bool get_id_ctrl_pms(struct nvme_id_ctrl *ctrl)
 {
-	return (le32_to_cpu(ctrl->ctratt) >> CTRATT_PMS_BIT) & 0x1;
+	return NVME_CTRL_CTRATT_PMS(le32_to_cpu(ctrl->ctratt));
 }
 
 /* Micron vendor-specific id-ctrl fields display */
