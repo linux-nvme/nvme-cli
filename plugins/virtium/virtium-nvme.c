@@ -796,7 +796,8 @@ static void vt_parse_detail_identify(const struct nvme_id_ctrl *ctrl)
 	vt_build_identify_lv2(temp, 0, 1, FRMWtable, false);
 	shr_bin_to_hex(s, sizeof(s), &buf[260], 1,
 		       SHR_HEX_UPPER | SHR_HEX_REVERSE);
-	printf("        \"Firmware Slot\":\"%uh\",\n", ((ctrl->frmw >> 1) & 0x07));
+	printf("        \"Firmware Slot\":\"%uh\",\n",
+	       NVME_CTRL_FRMW_NOFS(ctrl->frmw));
 	vt_build_identify_lv2(temp, 4, 1, FRMWtable, true);
 
 	temp = ctrl->lpa;
@@ -855,10 +856,14 @@ static void vt_parse_detail_identify(const struct nvme_id_ctrl *ctrl)
 		       SHR_HEX_UPPER | SHR_HEX_REVERSE);
 	printf("        \"Value\":\"%sh\",\n", s);
 	printf("        \"Number of RPMB Units\":\"%u\",\n", (temp & 0x00000003));
-	snprintf(s, sizeof(s), ((temp >> 3) & 0x00000007) ? "Reserved" : "HMAC SHA-256");
-	printf("        \"Authentication Method\":\"%u: %s\",\n", ((temp >> 3) & 0x00000007), s);
-	printf("        \"Total Size\":\"%u\",\n", ((temp >> 16) & 0x000000FF));
-	printf("        \"Access Size\":\"%u\",\n", ((temp >> 24) & 0x000000FF));
+	snprintf(s, sizeof(s),
+		 NVME_CTRL_RPMBS_AUTHM(temp) ? "Reserved" : "HMAC SHA-256");
+	printf("        \"Authentication Method\":\"%u: %s\",\n",
+	       NVME_CTRL_RPMBS_AUTHM(temp), s);
+	printf("        \"Total Size\":\"%u\",\n",
+	       NVME_CTRL_RPMBS_TSZE(temp));
+	printf("        \"Access Size\":\"%u\",\n",
+	       NVME_CTRL_RPMBS_ASZE(temp));
 	printf("    },\n");
 
 	shr_bin_to_hex(s, sizeof(s), &buf[316], 2,
