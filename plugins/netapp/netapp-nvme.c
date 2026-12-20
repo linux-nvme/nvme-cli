@@ -697,8 +697,8 @@ static int nvme_get_ontap_c2_log(struct libnvme_transport_handle *hdl, __u32 nsi
 	__u32 numdu = numd >> 16;
 	__u32 numdl = numd & 0xFFFF;
 
-	get_log.cdw10 = ONTAP_C2_LOG_ID | (numdl << 16);
-	get_log.cdw10 |= ONTAP_C2_LOG_NSINFO_LSP << 8;
+	get_log.cdw10 = ONTAP_C2_LOG_ID | NVME_SET(numdl, LOG_CDW10_NUMDL);
+	get_log.cdw10 |= NVME_SET(ONTAP_C2_LOG_NSINFO_LSP, LOG_CDW10_LSP);
 	get_log.cdw11 = numdu;
 
 	return libnvme_exec_admin_passthru(hdl, &get_log);
