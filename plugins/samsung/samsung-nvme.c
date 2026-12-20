@@ -111,11 +111,12 @@ static int samsung_nvme_get_log_page(struct libnvme_transport_handle *hdl,
 		.nsid     = nsid,
 		.addr     = (__u64)(uintptr_t) data,
 		.data_len = data_len,
-		.cdw10    = ((lsp & 0x7F) << 8) | log_id,
-		.cdw12    = lpo & 0xFFFFFFFF,
-		.cdw13    = lpo >> 32,
+		.cdw10    = NVME_SET(lsp, LOG_CDW10_LSP) |
+			    NVME_SET(log_id, LOG_CDW10_LID),
 		.cdw14    = cdw14,
 	};
+
+	nvme_init_get_log_lpo(&cmd, lpo);
 
 	return libnvme_get_log(hdl, &cmd, rae, data_len);
 }
@@ -522,7 +523,7 @@ static void print_telemetry_header(struct telemetry_initiated_log *log_header,
 // Admin command - Identify - Identify Controller - Log Page Attributes
 static int get_da4s(struct nvme_id_ctrl *ctrl, bool *da4s)
 {
-	*da4s = ((ctrl->lpa >> 6) & 0x01);
+	*da4s = NVME_CTRL_LPA_DA4S(ctrl->lpa);
 	return 0;
 }
 
