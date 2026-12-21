@@ -104,6 +104,14 @@ static struct tostr_test tostr_tests[] = {
 		"340282366920938463463374607431768211455"
 	},
 	{ "fr_FR.utf-8", U128(0, 0, 0, 1000), "1%s000" },
+	/* a separator of three bytes, U+202F */
+	{ "fr_FR.utf-8", U128(0, 0, 0, 1000000), "1%s000%s000" },
+	{
+		"fr_FR.utf-8",
+		U128(0, 0, 0xffffffff, 0xffffffff),
+		"18%s446%s744%s073%s709%s551%s615"
+	},
+	{ "en_US.utf-8", U128(0, 0, 0, 1000000), "1%s000%s000" },
 };
 
 static bool test_uint128_to_string(void)
@@ -136,7 +144,8 @@ static bool test_uint128_to_string(void)
 			}
 
 			if (strstr(test->exp, "%s")) {
-				snprintf(exp_buf, sizeof(exp_buf), test->exp, sep);
+				snprintf(exp_buf, sizeof(exp_buf), test->exp,
+					 sep, sep, sep, sep, sep, sep);
 				exp = exp_buf;
 			}
 			str = uint128_t_to_l10n_string(test->val);
