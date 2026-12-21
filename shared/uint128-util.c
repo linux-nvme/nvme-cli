@@ -9,6 +9,7 @@
  *          Daniel Wagner <dwagner@suse.de>
  */
 
+#include <limits.h>
 #include <locale.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -59,23 +60,26 @@ long double uint128_t_to_double(shr_uint128_t data)
 
 static char *uint128_to_str(shr_uint128_t val, bool l10n)
 {
-	static char str[60];
-	int idx = 60;
+	/* 39 digits, a separator before every third one, and the NUL */
+	static char str[40 + 12 * MB_LEN_MAX];
+	int idx = sizeof(str);
 	uint64_t div, rem;
 	char *sep = NULL;
-	int i, len = 0, cl = 0;
+	int i, len = 0, digits = 0;
 
 	if (l10n) {
 		sep = localeconv()->thousands_sep;
 		len = strlen(sep);
-		cl = 1;
+		/* one character, which is three bytes in e.g. fr_FR.UTF-8 */
+		if (len > MB_LEN_MAX)
+			len = 0;
 	}
 
 	/* terminate at the end, and build up from the ones */
 	str[--idx] = '\0';
 
 	do {
-		if (len && !((sizeof(str) - idx) % (3 + cl))) {
+		if (len && digits && !(digits % 3)) {
 			for (i = 0; i < len; i++)
 				str[--idx] = sep[len - i - 1];
 		}
@@ -99,6 +103,7 @@ static char *uint128_to_str(shr_uint128_t val, bool l10n)
 		val.words[3] = div;
 
 		str[--idx] = '0' + rem;
+		digits++;
 	} while (val.words[0] || val.words[1] || val.words[2] || val.words[3]);
 
 	return str + idx;
