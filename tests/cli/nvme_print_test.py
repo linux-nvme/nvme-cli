@@ -311,6 +311,30 @@ class PrintCLITest(MockTestCase):
                 self.assertIn('loop', result.stdout)
                 self.assertNotIn('(null)', result.stdout)
 
+    def test_list_ctrl_without_state(self):
+        # The state of a controller is gone while it is deleted.
+        self.sysfs_dir = os.path.join(self.tmp, 'tree-pcie')
+        os.mkdir(self.sysfs_dir)
+        subprocess.run(['tar', 'xJf', _SYSFS_DATA / 'tree-pcie.tar.xz',
+                        '-C', self.sysfs_dir], check=True)
+        ctrls = os.path.join(self.sysfs_dir, 'sys/class/nvme')
+        for ctrl in os.listdir(ctrls):
+            os.unlink(os.path.join(ctrls, ctrl, 'state'))
+        # nvme-subsys0 (nvme0) has no multipath, nvme-subsys1 (nvme1 and
+        # nvme2) has
+        both = ['nvme0', 'nvme2']
+        for cmd, ctrls in [(['list-subsys'], both),
+                           (['list-subsys', '/dev/nvme1n1'], ['nvme2']),
+                           (['show-topology'], both),
+                           (['show-topology', '-r', 'ctrl'], both),
+                           (['show-topology', '-r', 'multipath'], both),
+                           (['show-topology', '-o', 'tabular'], both)]:
+            with self.subTest(cmd=' '.join(cmd)):
+                result = self.assertOk(self.nvme(*cmd))
+                for ctrl in ctrls:
+                    self.assertIn(ctrl, result.stdout)
+                self.assertNotIn('(null)', result.stdout)
+
     def test_list_subsys_address(self):
         # The whole address, not only traddr: the paths of a subsystem
         # may differ in trsvcid only.
