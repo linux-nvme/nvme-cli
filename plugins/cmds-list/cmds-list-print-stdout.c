@@ -134,6 +134,14 @@ struct nvme_resources_table {
 	struct shr_table *t;
 };
 
+/* controllers without an address, e.g. loop, don't report one */
+static const char *ctrl_address(struct libnvme_ctrl *c)
+{
+	const char *address = libnvme_ctrl_get_address(c);
+
+	return address ? address : "";
+}
+
 static unsigned int stdout_subsystem_multipath(struct libnvme_subsystem *s)
 {
 	struct libnvme_ns *n;
@@ -560,7 +568,7 @@ static bool stdout_detailed_ctrl(const char *name, void *arg)
 		       model,
 		       firmware,
 		       tr,
-		       libnvme_ctrl_get_address(c),
+		       ctrl_address(c),
 		       slot ? slot : "",
 		       libnvme_subsystem_get_name(
 			       libnvme_ctrl_get_subsystem(c)));
@@ -789,7 +797,7 @@ stdout_tabular_subsystem_topology_multipath(struct libnvme_subsystem *s)
 					iopolicy_info,
 					libnvme_ctrl_get_name(c),
 					libnvme_ctrl_get_transport(c),
-					libnvme_ctrl_get_address(c),
+					ctrl_address(c),
 					libnvme_ctrl_get_state(c));
 			if (ret < 0)
 				goto free_tbl;
@@ -815,7 +823,7 @@ stdout_tabular_subsystem_topology_multipath(struct libnvme_subsystem *s)
 					"--", /* Nodes/Qdepth */
 					libnvme_ctrl_get_name(c),
 					libnvme_ctrl_get_transport(c),
-					libnvme_ctrl_get_address(c),
+					ctrl_address(c),
 					libnvme_ctrl_get_state(c));
 			if (ret < 0)
 				goto free_tbl;
@@ -855,7 +863,7 @@ stdout_subsystem_topology_multipath(struct libnvme_subsystem *s,
 				printf("  +- %s %s %s %s %s\n",
 				       libnvme_ctrl_get_name(c),
 				       libnvme_ctrl_get_transport(c),
-				       libnvme_ctrl_get_address(c),
+				       ctrl_address(c),
 				       libnvme_ctrl_get_state(c),
 				       ana_state);
 			}
@@ -866,7 +874,7 @@ stdout_subsystem_topology_multipath(struct libnvme_subsystem *s,
 			printf(" +- %s %s %s\n",
 			       libnvme_ctrl_get_name(c),
 			       libnvme_ctrl_get_transport(c),
-			       libnvme_ctrl_get_address(c));
+			       ctrl_address(c));
 			printf(" \\\n");
 
 			libnvme_subsystem_for_each_ns(s, n) {
@@ -913,7 +921,7 @@ stdout_subsystem_topology_multipath(struct libnvme_subsystem *s,
 						numa_nodes,
 						libnvme_ctrl_get_name(c),
 						libnvme_ctrl_get_transport(c),
-						libnvme_ctrl_get_address(c),
+						ctrl_address(c),
 						libnvme_ctrl_get_state(c));
 
 				} else if (streq(iopolicy, "queue-depth")) {
@@ -931,7 +939,7 @@ stdout_subsystem_topology_multipath(struct libnvme_subsystem *s,
 						queue_depth,
 						libnvme_ctrl_get_name(c),
 						libnvme_ctrl_get_transport(c),
-						libnvme_ctrl_get_address(c),
+						ctrl_address(c),
 						libnvme_ctrl_get_state(c));
 
 				} else { /* round-robin */
@@ -944,7 +952,7 @@ stdout_subsystem_topology_multipath(struct libnvme_subsystem *s,
 						ana_state,
 						libnvme_ctrl_get_name(c),
 						libnvme_ctrl_get_transport(c),
-						libnvme_ctrl_get_address(c),
+						ctrl_address(c),
 						libnvme_ctrl_get_state(c));
 				}
 			}
@@ -1013,7 +1021,7 @@ static void stdout_tabular_subsystem_topology(struct libnvme_subsystem *s)
 					"--",	/* NSID */
 					libnvme_ctrl_get_name(c),
 					libnvme_ctrl_get_transport(c),
-					libnvme_ctrl_get_address(c),
+					ctrl_address(c),
 					libnvme_ctrl_get_state(c));
 			if (ret < 0)
 				goto free_tbl;
@@ -1029,7 +1037,7 @@ static void stdout_tabular_subsystem_topology(struct libnvme_subsystem *s)
 						(const char *)nsid,
 						libnvme_ctrl_get_name(c),
 						libnvme_ctrl_get_transport(c),
-						libnvme_ctrl_get_address(c),
+						ctrl_address(c),
 						libnvme_ctrl_get_state(c));
 				if (ret < 0)
 					goto free_tbl;
@@ -1055,7 +1063,7 @@ static void stdout_subsystem_topology(struct libnvme_subsystem *s,
 				printf("  +- %s %s %s %s\n",
 				       libnvme_ctrl_get_name(c),
 				       libnvme_ctrl_get_transport(c),
-				       libnvme_ctrl_get_address(c),
+				       ctrl_address(c),
 				       libnvme_ctrl_get_state(c));
 			}
 		}
@@ -1065,7 +1073,7 @@ static void stdout_subsystem_topology(struct libnvme_subsystem *s,
 			printf(" +- %s %s %s\n",
 			       libnvme_ctrl_get_name(c),
 			       libnvme_ctrl_get_transport(c),
-			       libnvme_ctrl_get_address(c));
+			       ctrl_address(c));
 			printf(" \\\n");
 			libnvme_ctrl_for_each_ns(c, n) {
 				printf("  +- ns %d %s\n",
@@ -1086,7 +1094,7 @@ static void stdout_subsystem_topology(struct libnvme_subsystem *s,
 				printf("  +- %s %s %s %s\n",
 						libnvme_ctrl_get_name(c),
 						libnvme_ctrl_get_transport(c),
-						libnvme_ctrl_get_address(c),
+						ctrl_address(c),
 						libnvme_ctrl_get_state(c));
 			}
 		}

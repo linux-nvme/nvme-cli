@@ -294,6 +294,22 @@ class PrintCLITest(MockTestCase):
                 with self.subTest(cmd=' '.join(cmd + fmt)):
                     self._run(cmd + fmt, compare=False)
 
+    def test_list_loop(self):
+        # A loop controller has no address.
+        self.sysfs_dir = os.path.join(self.tmp, 'tree-loop-duplicate')
+        os.mkdir(self.sysfs_dir)
+        subprocess.run(['tar', 'xJf',
+                        _SYSFS_DATA / 'tree-loop-duplicate.tar.xz',
+                        '-C', self.sysfs_dir], check=True)
+        for cmd in [['list', '-v'], ['show-topology'],
+                    ['show-topology', '-r', 'ctrl'],
+                    ['show-topology', '-r', 'multipath'],
+                    ['show-topology', '-o', 'tabular']]:
+            with self.subTest(cmd=' '.join(cmd)):
+                result = self.assertOk(self.nvme(*cmd))
+                self.assertIn('loop', result.stdout)
+                self.assertNotIn('(null)', result.stdout)
+
     def test_persistent_event(self):
         # One event of each type. Each one has enough data for the largest
         # event (SMART / Health, 512 bytes).
