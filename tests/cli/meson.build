@@ -457,6 +457,10 @@ if python3.found()
         subdir('inspur')
     endif
 
+    if 'memblaze' in selected_plugins
+        subdir('memblaze')
+    endif
+
     if 'ymtc' in selected_plugins
         subdir('ymtc')
     endif
