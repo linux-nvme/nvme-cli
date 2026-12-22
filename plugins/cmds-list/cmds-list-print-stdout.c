@@ -142,6 +142,14 @@ static const char *ctrl_address(struct libnvme_ctrl *c)
 	return address ? address : "";
 }
 
+/* the state is gone while a controller is deleted, e.g. at a failover */
+static const char *ctrl_state(struct libnvme_ctrl *c)
+{
+	const char *state = libnvme_ctrl_get_state(c);
+
+	return state ? state : "";
+}
+
 static unsigned int stdout_subsystem_multipath(struct libnvme_subsystem *s)
 {
 	struct libnvme_ns *n;
@@ -162,7 +170,7 @@ static unsigned int stdout_subsystem_multipath(struct libnvme_subsystem *s)
 			libnvme_ctrl_get_name(c),
 			libnvme_ctrl_get_transport(c),
 			ctrl_address(c),
-			libnvme_ctrl_get_state(c),
+			ctrl_state(c),
 			ana_state);
 		i++;
 	}
@@ -179,7 +187,7 @@ static void stdout_subsystem_ctrls(struct libnvme_subsystem *s)
 			libnvme_ctrl_get_name(c),
 			libnvme_ctrl_get_transport(c),
 			ctrl_address(c),
-			libnvme_ctrl_get_state(c));
+			ctrl_state(c));
 	}
 }
 
@@ -798,7 +806,7 @@ stdout_tabular_subsystem_topology_multipath(struct libnvme_subsystem *s)
 					libnvme_ctrl_get_name(c),
 					libnvme_ctrl_get_transport(c),
 					ctrl_address(c),
-					libnvme_ctrl_get_state(c));
+					ctrl_state(c));
 			if (ret < 0)
 				goto free_tbl;
 		}
@@ -824,7 +832,7 @@ stdout_tabular_subsystem_topology_multipath(struct libnvme_subsystem *s)
 					libnvme_ctrl_get_name(c),
 					libnvme_ctrl_get_transport(c),
 					ctrl_address(c),
-					libnvme_ctrl_get_state(c));
+					ctrl_state(c));
 			if (ret < 0)
 				goto free_tbl;
 		}
@@ -864,7 +872,7 @@ stdout_subsystem_topology_multipath(struct libnvme_subsystem *s,
 				       libnvme_ctrl_get_name(c),
 				       libnvme_ctrl_get_transport(c),
 				       ctrl_address(c),
-				       libnvme_ctrl_get_state(c),
+				       ctrl_state(c),
 				       ana_state);
 			}
 		}
@@ -888,7 +896,7 @@ stdout_subsystem_topology_multipath(struct libnvme_subsystem *s,
 							&ana_state, "");
 					printf("  +- ns %d %s %s\n",
 					       libnvme_ns_get_nsid(n),
-					       libnvme_ctrl_get_state(c),
+					       ctrl_state(c),
 					       ana_state);
 				}
 			}
@@ -922,7 +930,7 @@ stdout_subsystem_topology_multipath(struct libnvme_subsystem *s,
 						libnvme_ctrl_get_name(c),
 						libnvme_ctrl_get_transport(c),
 						ctrl_address(c),
-						libnvme_ctrl_get_state(c));
+						ctrl_state(c));
 
 				} else if (streq(iopolicy, "queue-depth")) {
 					int queue_depth;
@@ -940,7 +948,7 @@ stdout_subsystem_topology_multipath(struct libnvme_subsystem *s,
 						libnvme_ctrl_get_name(c),
 						libnvme_ctrl_get_transport(c),
 						ctrl_address(c),
-						libnvme_ctrl_get_state(c));
+						ctrl_state(c));
 
 				} else { /* round-robin */
 					/*
@@ -953,7 +961,7 @@ stdout_subsystem_topology_multipath(struct libnvme_subsystem *s,
 						libnvme_ctrl_get_name(c),
 						libnvme_ctrl_get_transport(c),
 						ctrl_address(c),
-						libnvme_ctrl_get_state(c));
+						ctrl_state(c));
 				}
 			}
 		}
@@ -1022,7 +1030,7 @@ static void stdout_tabular_subsystem_topology(struct libnvme_subsystem *s)
 					libnvme_ctrl_get_name(c),
 					libnvme_ctrl_get_transport(c),
 					ctrl_address(c),
-					libnvme_ctrl_get_state(c));
+					ctrl_state(c));
 			if (ret < 0)
 				goto free_tbl;
 		} else {
@@ -1038,7 +1046,7 @@ static void stdout_tabular_subsystem_topology(struct libnvme_subsystem *s)
 						libnvme_ctrl_get_name(c),
 						libnvme_ctrl_get_transport(c),
 						ctrl_address(c),
-						libnvme_ctrl_get_state(c));
+						ctrl_state(c));
 				if (ret < 0)
 					goto free_tbl;
 			}
@@ -1064,7 +1072,7 @@ static void stdout_subsystem_topology(struct libnvme_subsystem *s,
 				       libnvme_ctrl_get_name(c),
 				       libnvme_ctrl_get_transport(c),
 				       ctrl_address(c),
-				       libnvme_ctrl_get_state(c));
+				       ctrl_state(c));
 			}
 		}
 	} else if (ranking == NVME_CLI_TOPO_CTRL) {
@@ -1078,7 +1086,7 @@ static void stdout_subsystem_topology(struct libnvme_subsystem *s,
 			libnvme_ctrl_for_each_ns(c, n) {
 				printf("  +- ns %d %s\n",
 				       libnvme_ns_get_nsid(n),
-				       libnvme_ctrl_get_state(c));
+				       ctrl_state(c));
 			}
 		}
 	} else {
@@ -1095,7 +1103,7 @@ static void stdout_subsystem_topology(struct libnvme_subsystem *s,
 						libnvme_ctrl_get_name(c),
 						libnvme_ctrl_get_transport(c),
 						ctrl_address(c),
-						libnvme_ctrl_get_state(c));
+						ctrl_state(c));
 			}
 		}
 	}
