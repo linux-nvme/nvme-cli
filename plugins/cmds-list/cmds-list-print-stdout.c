@@ -161,7 +161,7 @@ static unsigned int stdout_subsystem_multipath(struct libnvme_subsystem *s)
 		printf(" +- %s %s %s %s %s\n",
 			libnvme_ctrl_get_name(c),
 			libnvme_ctrl_get_transport(c),
-			libnvme_ctrl_get_traddr(c),
+			ctrl_address(c),
 			libnvme_ctrl_get_state(c),
 			ana_state);
 		i++;
@@ -178,7 +178,7 @@ static void stdout_subsystem_ctrls(struct libnvme_subsystem *s)
 		printf(" +- %s %s %s %s\n",
 			libnvme_ctrl_get_name(c),
 			libnvme_ctrl_get_transport(c),
-			libnvme_ctrl_get_traddr(c),
+			ctrl_address(c),
 			libnvme_ctrl_get_state(c));
 	}
 }

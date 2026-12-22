@@ -31,7 +31,7 @@ from pathlib import Path
 from tests.cli.nvme_mock import (CNS_CTRL, HAVE_JSON, NVME_IOCTL_ID,
                                  OPC_DIRECTIVE_RECV, OPC_GET_LOG_PAGE,
                                  OPC_IDENTIFY, MockController, MockTestCase,
-                                 Reply, main)
+                                 Reply, main, write_sysfs_ctrl)
 from tests.cli.nvme_mock_ipc import run_nvme
 
 _SEEDS = (1, 2)
@@ -301,7 +301,8 @@ class PrintCLITest(MockTestCase):
         subprocess.run(['tar', 'xJf',
                         _SYSFS_DATA / 'tree-loop-duplicate.tar.xz',
                         '-C', self.sysfs_dir], check=True)
-        for cmd in [['list', '-v'], ['show-topology'],
+        for cmd in [['list', '-v'], ['list-subsys'],
+                    ['list-subsys', '/dev/nvme0n1'], ['show-topology'],
                     ['show-topology', '-r', 'ctrl'],
                     ['show-topology', '-r', 'multipath'],
                     ['show-topology', '-o', 'tabular']]:
@@ -309,6 +310,14 @@ class PrintCLITest(MockTestCase):
                 result = self.assertOk(self.nvme(*cmd))
                 self.assertIn('loop', result.stdout)
                 self.assertNotIn('(null)', result.stdout)
+
+    def test_list_subsys_address(self):
+        # The whole address, not only traddr: the paths of a subsystem
+        # may differ in trsvcid only.
+        address = 'traddr=192.168.1.1,trsvcid=4420,src_addr=192.168.1.2'
+        write_sysfs_ctrl(self.sysfs_dir, 0, 'tcp', address)
+        result = self.assertOk(self.nvme('list-subsys'))
+        self.assertIn(f' +- nvme0 tcp {address} live', result.stdout)
 
     def test_persistent_event(self):
         # One event of each type. Each one has enough data for the largest
