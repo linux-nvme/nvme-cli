@@ -563,6 +563,8 @@ static int mb_set_high_latency_log(int argc, char **argv, struct command *acmd,
 			   "	p2 value: 1 .. 5000 ms";
 	const char *param = "input parameters";
 	int param1 = 0, param2 = 0;
+	// parse_params() writes to the string, so it can't be a literal
+	char default_param[] = "0,0";
 	__cleanup_nvme_global_ctx struct libnvme_global_ctx *ctx = NULL;
 	__cleanup_nvme_transport_handle struct libnvme_transport_handle *hdl = NULL;
 
@@ -577,7 +579,7 @@ static int mb_set_high_latency_log(int argc, char **argv, struct command *acmd,
 
 	struct config cfg = {
 		.feature_id = MB_FEAT_HIGH_LATENCY,
-		.param = "0,0",
+		.param = default_param,
 		.value = 0,
 	};
 
