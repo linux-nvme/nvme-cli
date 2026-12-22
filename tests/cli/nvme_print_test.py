@@ -20,12 +20,16 @@ Each command must exit without a crash, and its JSON output must parse.
 
 Usage: python3 nvme_print_test.py <path-to-nvme-binary> <path-to-mock-lib>
 """
+import errno
 import json
 import os
 import random
 import re
+import shutil
 import struct
 import subprocess
+import threading
+import time
 from pathlib import Path
 
 from tests.cli.nvme_mock import (CNS_CTRL, HAVE_JSON, NVME_IOCTL_ID,
@@ -195,6 +199,66 @@ def _pretty_indent_error(text):
     return None
 
 
+class _CtrlGone(threading.Thread):
+    """Deletes the controller @name of the sysfs tree @root while nvme
+    scans it, as at a failover: its attribute @attr turns into a FIFO,
+    and the controller is deleted after nvme opens @attr, before nvme
+    reads the value."""
+
+    def __init__(self, root, name, attr):
+        super().__init__(daemon=True)
+        subsys = os.path.join(root, 'sys/class/nvme-subsystem')
+        link = os.path.join(root, 'sys/class/nvme', name)
+        self.links = [link] + [
+            os.path.join(subsys, s, name) for s in os.listdir(subsys)
+            if os.path.lexists(os.path.join(subsys, s, name))]
+        self.ctrl = os.path.realpath(link)
+        self.fifo = os.path.join(self.ctrl, attr)
+        with open(self.fifo, 'rb') as f:
+            self.value = f.read()
+        os.unlink(self.fifo)
+        os.mkfifo(self.fifo)
+        self.deleted = False
+        self.error = None
+        self.done = threading.Event()
+        self.start()
+
+    def run(self):
+        try:
+            self.delete_on_open()
+        except OSError as e:
+            self.error = e
+
+    def delete_on_open(self):
+        """Deletes the controller once a reader opens the FIFO"""
+        while not self.done.is_set():
+            try:
+                fd = os.open(self.fifo, os.O_WRONLY | os.O_NONBLOCK)
+            except OSError as e:
+                if e.errno != errno.ENXIO:  # no reader yet
+                    raise
+                time.sleep(0.01)
+                continue
+            try:
+                for link in self.links:
+                    os.unlink(link)
+                shutil.rmtree(self.ctrl)
+                self.deleted = True
+                os.write(fd, self.value)
+            finally:
+                os.close(fd)
+            return
+
+    def stop(self):
+        """Waits for the thread. Returns None if it deleted the
+        controller, else why not."""
+        self.done.set()
+        self.join()
+        if self.error:
+            return repr(self.error)
+        return None if self.deleted else 'nvme did not read ' + self.fifo
+
+
 class PrintCLITest(MockTestCase):
 
     controller_class = PrintController
@@ -309,6 +373,29 @@ class PrintCLITest(MockTestCase):
             with self.subTest(cmd=' '.join(cmd)):
                 result = self.assertOk(self.nvme(*cmd))
                 self.assertIn('loop', result.stdout)
+                self.assertNotIn('(null)', result.stdout)
+
+    def test_list_ctrl_gone(self):
+        # A controller may be deleted while nvme scans it. The scan
+        # must not keep it, half set up and without a name.
+        for i, cmd in enumerate([['list'], ['list', '-v'], ['list-subsys'],
+                                 ['show-topology', '-r', 'ctrl'],
+                                 ['show-topology', '-o', 'tabular']]):
+            with self.subTest(cmd=' '.join(cmd)):
+                self.sysfs_dir = os.path.join(self.tmp, f'ctrl-gone-{i}')
+                os.mkdir(self.sysfs_dir)
+                subprocess.run(['tar', 'xJf',
+                                _SYSFS_DATA / 'tree-loop-duplicate.tar.xz',
+                                '-C', self.sysfs_dir], check=True)
+                gone = _CtrlGone(self.sysfs_dir, 'nvme1', 'address')
+                try:
+                    result = self.nvme(*cmd)
+                finally:
+                    error = gone.stop()
+                self.assertIsNone(error)
+                self.assertOk(result)
+                self.assertIn('nvme0', result.stdout)
+                self.assertNotRegex(result.stdout, r'\bnvme1\b')
                 self.assertNotIn('(null)', result.stdout)
 
     def test_list_subsys_address(self):
