@@ -1428,6 +1428,7 @@ int libnvme_ctrl_alloc(struct libnvme_global_ctx *ctx, struct libnvme_subsystem 
 	__cleanup_free char *host_traddr = NULL, *host_iface = NULL;
 	__cleanup_free char *traddr = NULL, *trsvcid = NULL;
 	struct libnvme_ctrl *c, *p;
+	bool created = false;
 	int ret;
 
 	ret = libnvme_get_ctrl_transport(ctx, path, name, &transport, &traddr,
@@ -1469,6 +1470,7 @@ int libnvme_ctrl_alloc(struct libnvme_global_ctx *ctx, struct libnvme_subsystem 
 				libnvme_strerror(-ret));
 			return ret;
 		}
+		created = true;
 	}
 
 	FREE_CTRL_ATTR(c->address);
@@ -1476,8 +1478,16 @@ int libnvme_ctrl_alloc(struct libnvme_global_ctx *ctx, struct libnvme_subsystem 
 	if (shr_streq0(s->subsystype, "discovery"))
 		c->discovery_ctrl = true;
 	ret = libnvme_reconfigure_ctrl(ctx, c, path, name);
-	if (ret)
+	if (ret) {
+		/*
+		 * The controller may be gone, e.g. deleted after its
+		 * attributes were read. Don't leave a controller which
+		 * was created here, but isn't set up, in the subsystem.
+		 */
+		if (created)
+			libnvme_free_ctrl(c);
 		return ret;
+	}
 
 	*cp = c;
 	return 0;
