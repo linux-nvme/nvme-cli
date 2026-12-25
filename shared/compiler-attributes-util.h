@@ -60,6 +60,24 @@
  */
 #define __shr_destructor __attribute__((destructor))
 
+/**
+ * __shr_align(x) - align a variable to x bytes.
+ *
+ * Place it after the declaration, e.g. for a buffer that must meet a
+ * minimum alignment requirement of the code using it:
+ *
+ *     static char buf[4096] __shr_align(16);
+ */
+#define __shr_align(x) __attribute__((aligned(x)))
+
+/**
+ * __shr_noinline - do not inline a function.
+ *
+ * Keeps the function as a separate frame, e.g. so that it shows up
+ * by name in a stack trace.
+ */
+#define __shr_noinline __attribute__((noinline))
+
 /*
  * __packed - mark a struct/union as having no padding between members.
  *

@@ -61,7 +61,7 @@ else
     sources += ['kmod-util-stub.c']
 endif
 
-shared_deps = [ccan_dep]
+shared_deps = [ccan_dep, execinfo_dep]
 if host_system != 'windows'
     shared_deps += [openssl_dep]
 endif

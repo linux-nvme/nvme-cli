@@ -147,8 +147,17 @@ static int start_worker(struct shared *s)
 		return -ret;
 	pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
 
-	// Signals go to the event loop thread, not to a worker.
+	// Signals go to the event loop thread, not to a worker. The
+	// synchronous fault signals stay unblocked: blocking them is
+	// undefined behaviour, and a blocked SIGSEGV would kill the
+	// process with the default disposition before the crash
+	// handler could print a trace.
 	sigfillset(&all);
+	sigdelset(&all, SIGSEGV);
+	sigdelset(&all, SIGBUS);
+	sigdelset(&all, SIGFPE);
+	sigdelset(&all, SIGILL);
+	sigdelset(&all, SIGABRT);
 	pthread_sigmask(SIG_BLOCK, &all, &old);
 	ret = pthread_create(&t, &attr, worker, s);
 	pthread_sigmask(SIG_SETMASK, &old, NULL);

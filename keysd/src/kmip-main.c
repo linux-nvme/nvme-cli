@@ -30,6 +30,7 @@
 #include <ccan/str/str.h>
 #include <daemon-util/resolve.h>
 #include <nvme/lib.h>
+#include <shared/sig-util.h>
 #include <shared/string-util.h>
 
 #include "config.h"
@@ -315,6 +316,13 @@ int main(int argc, char **argv)
 	const char *conf_path = KEYSD_CONF_PATH;
 	bool debug = false;
 	int r, c;
+
+	/*
+	 * Best effort: print a stack trace to stderr if the process
+	 * dies from a fatal signal. Failing to install the handler is
+	 * not fatal; the process then crashes the usual way.
+	 */
+	shr_install_crash_handler();
 
 	while ((c = getopt_long(argc, argv, "c:dh", long_opts, NULL)) != -1) {
 		switch (c) {
