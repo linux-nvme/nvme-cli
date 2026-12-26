@@ -1,5 +1,21 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
+if json_c_dep.found()
+    test('nvme-cli - solidigm-telemetry',
+         python3,
+         args: [files('solidigm_telemetry_test.py'), nvme_exe],
+         env: cli_test_env,
+         depends: nvme_runtime,
+         suite: 'mock')
+
+    test('nvme-cli - solidigm-telemetry-tlv',
+         python3,
+         args: [files('solidigm_telemetry_tlv_test.py'), nvme_exe],
+         env: cli_test_env,
+         depends: nvme_runtime,
+         suite: 'mock')
+endif
+
 if json_c_dep.found() and json_c_dep.version().version_compare('>=0.14')
     test('solidigm - telemetry type name',
          python3,

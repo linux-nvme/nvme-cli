@@ -5,6 +5,10 @@
  * Author: leonardo.da.cunha@solidigm.com
  */
 
+#include <ccan/endian/endian.h>
+
+#include <string.h>
+
 #include "cod.h"
 #include "config.h"
 #include "data-area.h"
@@ -12,6 +16,7 @@
 #include "nlog.h"
 #include "side-trace.h"
 #include "skht.h"
+#include "type-lengh-val.h"
 
 #define SIGNED_int_PREFIX "int"
 #define SIGNED_INT_PREFIX "INT"
@@ -46,49 +51,39 @@ static void telemetry_json_path_index(char *path, size_t path_size,
 
 static bool telemetry_log_get_value(const struct telemetry_log *tl,
 				    uint64_t offset_bit, uint32_t size_bit,
-				    bool is_signed, struct json_object **val_obj)
+				    bool is_signed, const char *json_path,
+				    struct json_object **val_obj)
 {
 	uint32_t offset_bit_from_byte = 0;
 	uint64_t offset_byte = 0;
 	uint32_t size_byte = 0;
 	uint64_t val = 0;
+	char warning[MAX_WARNING_SIZE];
 
 	if (!size_bit) {
-		char err_msg[MAX_WARNING_SIZE];
-
-		snprintf(err_msg, MAX_WARNING_SIZE,
+		snprintf(warning, sizeof(warning),
 			 "Value with size_bit=0 not supported.");
-		*val_obj = json_object_new_string(err_msg);
-
-		return false;
+		goto warning;
 	}
 	offset_byte = offset_bit / NUM_BITS_IN_BYTE;
 	offset_bit_from_byte = offset_bit % NUM_BITS_IN_BYTE;
 	if (size_bit > sizeof(uint64_t) * NUM_BITS_IN_BYTE -
 		       offset_bit_from_byte) {
-		char err_msg[MAX_WARNING_SIZE];
-
-		snprintf(err_msg, MAX_WARNING_SIZE,
+		snprintf(warning, sizeof(warning),
 			"Value crossing 64 bit, byte aligned boundary, not supported. size_bit=%u, offset_bit_from_byte=%u.",
 			size_bit, offset_bit_from_byte);
-		*val_obj = json_object_new_string(err_msg);
-
-		return false;
+		goto warning;
 	}
 
 	size_byte = (size_bit + offset_bit_from_byte + NUM_BITS_IN_BYTE - 1) /
 		    NUM_BITS_IN_BYTE;
 	if (offset_byte > tl->log_size ||
 	    size_byte > tl->log_size - offset_byte) {
-		char err_msg[MAX_WARNING_SIZE];
-
-		snprintf(err_msg, MAX_WARNING_SIZE,
+		snprintf(warning, sizeof(warning),
 			 "Value offset greater than binary size (%llu + %u > %zu).",
 			 (unsigned long long)offset_byte, size_byte,
 			 tl->log_size);
-		*val_obj = json_object_new_string(err_msg);
-
-		return false;
+		goto warning;
 	}
 
 	for (uint32_t i = 0; i < size_byte; i++)
@@ -106,6 +101,12 @@ static bool telemetry_log_get_value(const struct telemetry_log *tl,
 	}
 
 	return true;
+
+warning:
+	if (!tl->has_tlv)
+		SOLIDIGM_LOG_WARNING("Warning: %s From JSON path '%s'",
+				     warning, json_path);
+	return false;
 }
 
 static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
@@ -164,7 +165,7 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 		if (!type) {
 			SOLIDIGM_LOG_WARNING(
 				"Warning: Structure '%s' property 'type' is not a string.",
-				name);
+				json_path);
 			return -1;
 		}
 	}
@@ -172,7 +173,7 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 	if (!json_object_object_get_ex(struct_def, "offsetBit", &obj)) {
 		SOLIDIGM_LOG_WARNING(
 			    "Warning: Structure '%s' missing property 'offsetBit'.",
-			    name);
+			    json_path);
 		return  -1;
 	}
 
@@ -181,7 +182,7 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 	if (!json_object_object_get_ex(struct_def, "sizeBit", &obj)) {
 		SOLIDIGM_LOG_WARNING(
 			    "Warning: Structure '%s' missing property 'sizeBit'.",
-			    name);
+			    json_path);
 		return  -1;
 	}
 
@@ -199,7 +200,7 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 				       &obj_arraySizeArray)) {
 		SOLIDIGM_LOG_WARNING(
 			    "Warning: Structure '%s' missing property 'arraySize'.",
-			    name);
+			    json_path);
 		return  -1;
 	}
 
@@ -207,13 +208,13 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 	if (!array_rank) {
 		SOLIDIGM_LOG_WARNING(
 			    "Warning: '%s' arraySize does not support flexible arrays.",
-			    name);
+			    json_path);
 		return -1;
 	}
 	if (array_rank > MAX_ARRAY_RANK) {
 		SOLIDIGM_LOG_WARNING(
 		    "Warning: Structure '%s' 'arraySize' exceeds maximum %d dimensions.",
-		    name, MAX_ARRAY_RANK);
+		    json_path, MAX_ARRAY_RANK);
 		return -1;
 	}
 
@@ -341,18 +342,14 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 			else
 				snprintf(element_path, sizeof(element_path),
 					 "%s", json_path);
-			if (telemetry_log_get_value(tl, offset, size_bit, is_signed, &val_obj)) {
+			if (telemetry_log_get_value(tl, offset, size_bit,
+						    is_signed, element_path,
+						    &val_obj)) {
 				if (json_object_is_type(sub_output,
 							json_type_array))
 					json_object_array_put_idx(sub_output, j, val_obj);
 				else
 					json_object_object_add(sub_output, name, val_obj);
-			} else {
-				SOLIDIGM_LOG_WARNING(
-					"Warning: %s From JSON path '%s'",
-					json_object_get_string(val_obj),
-					element_path);
-				json_free_object(val_obj);
 			}
 		} else {
 			struct json_object *sub_sub_output = json_object_new_object();
@@ -462,7 +459,8 @@ static int telemetry_log_nlog_parse(const struct telemetry_log *tl, struct json_
 	return solidigm_nlog_parse(((char *) tl->log) + nlog_file_offset,
 				   nlog_size, formats, metadata, output);
 }
-
+//packed structures
+#pragma pack(push, 1)
 struct toc_item {
 	uint32_t OffsetBytes;
 	uint32_t ContentSizeBytes;
@@ -488,6 +486,8 @@ struct telemetry_object_header {
 	uint8_t CoreId;
 	uint8_t Reserved[3];
 };
+
+#pragma pack(pop)
 
 static void telemetry_log_data_area_toc_parse(const struct telemetry_log *tl,
 					      enum nvme_telemetry_da da,
@@ -668,6 +668,32 @@ static void telemetry_log_data_area_toc_parse(const struct telemetry_log *tl,
 	}
 }
 
+static void telemetry_log_data_area_parse(struct telemetry_log *tl,
+					  enum nvme_telemetry_da da,
+					  struct json_object *toc_array,
+					  struct json_object *tele_obj_array)
+{
+	const uint8_t *data_area;
+	uint32_t da_offset;
+	uint32_t da_size;
+
+	if (telemetry_log_data_area_get_offset(tl, da, &da_offset, &da_size))
+		return;
+	if (da_size < 2) {
+		SOLIDIGM_LOG_WARNING(
+		    "Warning: Data Area %d is too small for its header.", da);
+		return;
+	}
+
+	data_area = (const uint8_t *)tl->log + da_offset;
+	if (data_area[0] == 10 && data_area[1] == 0) {
+		tl->has_tlv = true;
+		sldm_tlv_parse(tl, da, da_offset, da_size, tele_obj_array);
+	} else
+		telemetry_log_data_area_toc_parse(tl, da, toc_array,
+						  tele_obj_array);
+}
+
 void solidigm_telemetry_log_da1_check_ocp(struct telemetry_log *tl)
 {
 	const uint64_t ocp_telemetry_uuid[] = {0xBC73719D87E64EFA, 0xBA560A9C3043424C};
@@ -723,7 +749,8 @@ int solidigm_telemetry_log_data_areas_parse(struct telemetry_log *tl,
 		json_object_add_value_array(tl->root, "telemetryObjects", tele_obj_array);
 
 		for (enum nvme_telemetry_da da = first_da; da <= last_da; da++)
-			telemetry_log_data_area_toc_parse(tl, da, toc_array, tele_obj_array);
+			telemetry_log_data_area_parse(tl, da, toc_array,
+						      tele_obj_array);
 	}
 	return 0;
 }

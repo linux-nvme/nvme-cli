@@ -30,5 +30,6 @@ struct telemetry_log {
 	struct json_object *root;
 	struct json_object *configuration;
 	bool is_ocp;
+	bool has_tlv;
 	uint32_t skhT_offset;
 };

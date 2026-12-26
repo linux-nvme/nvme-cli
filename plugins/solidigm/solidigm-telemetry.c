@@ -24,6 +24,8 @@
 #include "solidigm-telemetry/telemetry-log.h"
 #include "solidigm-util.h"
 
+#define TELEMETRY_CONFIG_MAX_DEPTH 34
+
 struct config {
 	__u32 host_gen;
 	bool ctrl_init;
@@ -117,6 +119,7 @@ int solidigm_get_telemetry_log(int argc, char **argv, struct command *acmd, stru
 
 	if (argconfig_given(opts, &cfg.cfg_file)) {
 		__cleanup_free char *conf_str = NULL;
+		struct json_tokener *tok;
 		enum json_tokener_error jerr;
 
 		err = shr_read_file_as_string(NULL, cfg.cfg_file, NULL,
@@ -126,7 +129,14 @@ int solidigm_get_telemetry_log(int argc, char **argv, struct command *acmd, stru
 					libnvme_strerror(-err));
 			return err;
 		}
-		configuration = json_tokener_parse_verbose(conf_str, &jerr);
+		tok = json_tokener_new_ex(TELEMETRY_CONFIG_MAX_DEPTH);
+		if (!tok) {
+			nvme_show_error("Failed to allocate JSON parser");
+			return -ENOMEM;
+		}
+		configuration = json_tokener_parse_ex(tok, conf_str, -1);
+		jerr = json_tokener_get_error(tok);
+		json_tokener_free(tok);
 		if (!configuration) {
 			nvme_show_error(
 				"Failed to parse JSON file %s: %s",
