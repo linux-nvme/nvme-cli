@@ -1141,6 +1141,12 @@ PyObject *exclusion_match(struct libnvme_global_ctx *ctx,
 %}
 
 %pythoncode %{
+import os
+import sys
+
+# Must match __libnvme_ref_debug_init() in tree.c.
+_REF_DEBUG = os.environ.get('LIBNVME_REF_DEBUG', '') not in ('', '0')
+
 from libnvme3._exceptions import (
 	NvmeError,
 	ConnectError,
@@ -1516,8 +1522,6 @@ const char *_git_version(void)
 }
 %}
 
-%rename(_libnvme_first_host)        libnvme_first_host;
-%rename(_libnvme_next_host)         libnvme_next_host;
 %rename(_libnvme_first_subsystem)   libnvme_first_subsystem;
 %rename(_libnvme_next_subsystem)    libnvme_next_subsystem;
 %rename(_libnvme_subsystem_first_ctrl) libnvme_subsystem_first_ctrl;
@@ -1526,8 +1530,6 @@ const char *_git_version(void)
 %rename(_libnvme_subsystem_next_ns)    libnvme_subsystem_next_ns;
 %rename(_libnvme_ctrl_first_ns)     libnvme_ctrl_first_ns;
 %rename(_libnvme_ctrl_next_ns)      libnvme_ctrl_next_ns;
-struct libnvme_host *libnvme_first_host(struct libnvme_global_ctx *ctx);
-struct libnvme_host *libnvme_next_host(struct libnvme_global_ctx *ctx, struct libnvme_host *h);
 struct libnvme_subsystem *libnvme_first_subsystem(struct libnvme_host *h);
 struct libnvme_subsystem *libnvme_next_subsystem(struct libnvme_host *h, struct libnvme_subsystem *s);
 struct libnvme_ctrl *libnvme_subsystem_first_ctrl(struct libnvme_subsystem *s);
@@ -1536,6 +1538,14 @@ struct libnvme_ns *libnvme_subsystem_first_ns(struct libnvme_subsystem *s);
 struct libnvme_ns *libnvme_subsystem_next_ns(struct libnvme_subsystem *s, struct libnvme_ns *n);
 struct libnvme_ns *libnvme_ctrl_first_ns(struct libnvme_ctrl *c);
 struct libnvme_ns *libnvme_ctrl_next_ns(struct libnvme_ctrl *c, struct libnvme_ns *n);
+
+/*
+ * %newobject rather than setting thisown in Python: SWIG only balances its
+ * own refcount for proxies that own their pointer from creation.
+ */
+%newobject libnvme_next_host_ref_at;
+%rename(_next_host_ref_at) libnvme_next_host_ref_at;
+struct libnvme_host *libnvme_next_host_ref_at(struct libnvme_global_ctx *ctx, struct libnvme_host *h, const char *file, int line);
 
 %extend libnvme_global_ctx {
 	%feature("autodoc", "__init__(self, owner=None, hostnqn=None, hostid=None)\n"
@@ -1599,10 +1609,17 @@ struct libnvme_ns *libnvme_ctrl_next_ns(struct libnvme_ctrl *c, struct libnvme_n
 	%pythoncode %{
 	def hosts(self):
 	    """Yield each Host in this context."""
-	    h = _libnvme_first_host(self)
-	    while h:
+	    h = None
+	    while True:
+	        if _REF_DEBUG:
+	            _frame = sys._getframe(1)
+	            file, line = _frame.f_code.co_filename, _frame.f_lineno
+	        else:
+	            file, line = None, 0
+	        h = _next_host_ref_at(self, h, file, line)
+	        if h is None:
+	            return
 	        yield h
-	        h = _libnvme_next_host(self, h)
 	%}
 	%feature("autodoc", "Scan the NVMe topology and add what is found to "
 		"the device tree.\n"
@@ -1616,10 +1633,13 @@ struct libnvme_ns *libnvme_ctrl_next_ns(struct libnvme_ctrl *c, struct libnvme_n
 	%feature("autodoc", "Discard the device tree and scan the NVMe "
 		"topology again.\n"
 		"\n"
-		"Destructive: every host, subsystem, controller and namespace "
-		"is freed before the scan, so any object the caller still "
-		"holds becomes invalid. Use it to drop devices that have gone "
-		"away; use scan_topology() to pick up new ones.") refresh_topology;
+		"Destructive: the whole tree is dropped before the scan. A "
+		"subsystem, controller or namespace the caller still holds "
+		"becomes invalid, unless its Host is also held. A held Host "
+		"stays valid, but is no longer part of the tree: connecting "
+		"through it fails, and a hosts() loop in progress ends. Use "
+		"it to drop devices that have gone away; use scan_topology() "
+		"to pick up new ones.") refresh_topology;
 	void refresh_topology() {
 		libnvme_refresh_topology($self);
 	}
@@ -1649,11 +1669,23 @@ struct libnvme_ns *libnvme_ctrl_next_ns(struct libnvme_ctrl *c, struct libnvme_n
 
 
 
+%pythonprepend libnvme_host::libnvme_host(struct libnvme_global_ctx *ctx,
+				   const char *hostnqn,
+				   const char *hostid,
+				   const char *hostkey,
+				   const char *hostsymname,
+				   const char *_file,
+				   int _line) {
+	if _REF_DEBUG:
+	    _frame = sys._getframe(1)
+	    _file, _line = _frame.f_code.co_filename, _frame.f_lineno}
 %pythonappend libnvme_host::libnvme_host(struct libnvme_global_ctx *ctx,
 				   const char *hostnqn,
 				   const char *hostid,
 				   const char *hostkey,
-				   const char *hostsymname) {
+				   const char *hostsymname,
+				   const char *_file,
+				   int _line) {
 	self.__parent = ctx  # Keep a reference to parent to ensure garbage collection happens in the right order}
 %extend libnvme_host {
 	%feature("autodoc", "__init__(self, ctx, hostnqn=None, hostid=None, hostkey=None, hostsymname=None)\n"
@@ -1672,7 +1704,9 @@ struct libnvme_ns *libnvme_ctrl_next_ns(struct libnvme_ctrl *c, struct libnvme_n
 		     const char *hostnqn = NULL,
 		     const char *hostid = NULL,
 		     const char *hostkey = NULL,
-		     const char *hostsymname = NULL) {
+		     const char *hostsymname = NULL,
+		     const char *_file = NULL,
+		     int _line = 0) {
 		struct libnvme_host *h;
 		int err;
 
@@ -1681,7 +1715,10 @@ struct libnvme_ns *libnvme_ctrl_next_ns(struct libnvme_ctrl *c, struct libnvme_n
 		if (!hostid)
 			hostid = ctx->hostid;
 
-		err = libnvme_get_host(ctx, hostnqn, hostid, &h);
+		libnvme_topology_guard(ctx);
+
+		err = libnvme_get_host_ref_at(ctx, hostnqn, hostid, &h,
+					      _file, _line);
 		if (err)
 			return NULL;
 
@@ -1693,7 +1730,7 @@ struct libnvme_ns *libnvme_ctrl_next_ns(struct libnvme_ctrl *c, struct libnvme_n
 		return h;
 	}
 	~libnvme_host() {
-		/* tree-owned, do not free */
+		libnvme_host_unref_at($self, "<gc>", 0);
 	}
 	struct libnvme_host* __enter__() {
 		return $self;
