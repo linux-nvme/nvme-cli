@@ -9,10 +9,13 @@
  */
 
 #include <shared/assert-util.h>
+#include <pthread.h>
+#include <errno.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <unistd.h>
 
 #include <libnvme.h>
 #include <nvme/private.h>
@@ -383,9 +386,402 @@ static bool test_subsystem_iteration(void)
 	return pass;
 }
 
+/**
+ * test_host_ref_unref - libnvme_host_ref() must increment h->refcount,
+ * and libnvme_host_unref() must decrement it back down. A freshly
+ * created host starts at refcount 1 (the tree's own reference).
+ */
+static bool test_host_ref_unref(void)
+{
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_host *h;
+	bool pass = true;
+
+	printf("test_host_ref_unref:\n");
+
+	ctx = libnvme_create_global_ctx();
+	shr_assert(ctx);
+
+	libnvme_set_logging_file(ctx, stdout);
+	libnvme_set_logging_level(ctx, LIBNVME_LOG_ERR, false, false);
+
+	shr_assert(!libnvme_get_host(ctx, HOSTNQN_1, HOSTID_1, &h));
+	shr_assert(h);
+
+	if (h->refcount != 1) {
+		printf(" - new host refcount 1, got %d [FAIL]\n", h->refcount);
+		pass = false;
+	} else {
+		printf(" - new host refcount 1 [PASS]\n");
+	}
+
+	libnvme_host_ref(h);
+	if (h->refcount != 2) {
+		printf(" - ref() refcount 2, got %d [FAIL]\n", h->refcount);
+		pass = false;
+	} else {
+		printf(" - ref() refcount 2 [PASS]\n");
+	}
+
+	libnvme_host_unref(h);
+	if (h->refcount != 1) {
+		printf(" - unref() refcount 1, got %d [FAIL]\n", h->refcount);
+		pass = false;
+	} else {
+		printf(" - unref() refcount 1 [PASS]\n");
+	}
+
+	libnvme_free_global_ctx(ctx);
+	return pass;
+}
+
+/**
+ * test_host_ref_survives_refresh_topology - libnvme_refresh_topology()
+ * must only drop the tree's own reference. The one taken here remains.
+ */
+static bool test_host_ref_survives_refresh_topology(void)
+{
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_host *h;
+	bool pass = true;
+
+	printf("test_host_ref_survives_refresh_topology:\n");
+
+	ctx = libnvme_create_global_ctx();
+	shr_assert(ctx);
+
+	libnvme_set_logging_file(ctx, stdout);
+	libnvme_set_logging_level(ctx, LIBNVME_LOG_ERR, false, false);
+
+	shr_assert(!libnvme_get_host(ctx, HOSTNQN_1, HOSTID_1, &h));
+	shr_assert(h);
+
+	libnvme_host_ref(h);
+
+	libnvme_refresh_topology(ctx);
+
+	if (h->refcount != 1) {
+		printf(" - survives refresh, got %d [FAIL]\n", h->refcount);
+		pass = false;
+	} else {
+		printf(" - host survives refresh [PASS]\n");
+	}
+
+	libnvme_host_unref(h);
+
+	libnvme_free_global_ctx(ctx);
+	return pass;
+}
+
+/**
+ * test_next_host_after_detach - a detached host is linked to itself, so
+ * libnvme_next_host() must end the iteration, not return it forever.
+ */
+static bool test_next_host_after_detach(void)
+{
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_host *h;
+	bool pass = true;
+
+	printf("test_next_host_after_detach:\n");
+
+	ctx = libnvme_create_global_ctx();
+	shr_assert(ctx);
+
+	libnvme_set_logging_file(ctx, stdout);
+	libnvme_set_logging_level(ctx, LIBNVME_LOG_ERR, false, false);
+
+	shr_assert(!libnvme_get_host(ctx, HOSTNQN_1, HOSTID_1, &h));
+	shr_assert(h);
+
+	libnvme_host_ref(h);
+	libnvme_refresh_topology(ctx);
+
+	if (libnvme_next_host(ctx, h)) {
+		printf(" - next of a detached host is not NULL [FAIL]\n");
+		pass = false;
+	} else {
+		printf(" - next of a detached host is NULL [PASS]\n");
+	}
+
+	libnvme_host_unref(h);
+	libnvme_free_global_ctx(ctx);
+	return pass;
+}
+
+static bool test_refresh_topology_null_ctx(void)
+{
+	int ret;
+
+	printf("test_refresh_topology_null_ctx:\n");
+
+	ret = libnvme_refresh_topology(NULL);
+	if (ret != -EINVAL) {
+		printf(" - NULL ctx returned %d, want %d [FAIL]\n",
+		       ret, -EINVAL);
+		return false;
+	}
+
+	printf(" - NULL ctx returned -EINVAL [PASS]\n");
+	return true;
+}
+
+/**
+ * test_host_survives_ctx_teardown - freeing the ctx must detach a host
+ * that is still referenced. The last unref then frees both.
+ */
+static bool test_host_survives_ctx_teardown(void)
+{
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_host *h;
+	bool pass = true;
+
+	printf("test_host_survives_ctx_teardown:\n");
+
+	ctx = libnvme_create_global_ctx();
+	shr_assert(ctx);
+
+	libnvme_set_logging_file(ctx, stdout);
+	libnvme_set_logging_level(ctx, LIBNVME_LOG_ERR, false, false);
+
+	shr_assert(!libnvme_get_host(ctx, HOSTNQN_1, HOSTID_1, &h));
+	shr_assert(h);
+
+	libnvme_host_ref(h);
+
+	libnvme_free_global_ctx(ctx);
+
+	if (libnvme_host_get_global_ctx(h) != NULL) {
+		printf(" - host ctx not cleared after teardown [FAIL]\n");
+		pass = false;
+	} else {
+		printf(" - host detached from torn-down ctx [PASS]\n");
+	}
+
+	libnvme_host_unref(h);
+
+	printf(" - last unref after ctx teardown did not crash [PASS]\n");
+
+	return pass;
+}
+
+/**
+ * test_double_free_host_does_not_steal_a_ref - a second
+ * libnvme_free_host() on the same host must do nothing.
+ */
+static bool test_double_free_host_does_not_steal_a_ref(void)
+{
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_host *h;
+	bool pass = true;
+
+	printf("test_double_free_host_does_not_steal_a_ref:\n");
+
+	ctx = libnvme_create_global_ctx();
+	shr_assert(ctx);
+
+	libnvme_set_logging_file(ctx, stdout);
+	libnvme_set_logging_level(ctx, LIBNVME_LOG_ERR, false, false);
+
+	shr_assert(!libnvme_get_host(ctx, HOSTNQN_1, HOSTID_1, &h));
+	shr_assert(h);
+
+	libnvme_host_ref(h);
+
+	libnvme_free_host(h);
+	libnvme_free_host(h);
+
+	if (h->refcount != 1) {
+		printf(" - double free_host() refcount %d, want 1 [FAIL]\n",
+		       h->refcount);
+		pass = false;
+	} else {
+		printf(" - double free_host() did not steal the ref [PASS]\n");
+	}
+
+	libnvme_host_unref(h);
+	libnvme_free_global_ctx(ctx);
+
+	return pass;
+}
+
+/**
+ * test_host_ref_debug_log_disabled_by_default - ref()/unref() write
+ * nothing to stderr when LIBNVME_REF_DEBUG is unset or empty.
+ */
+static bool test_host_ref_debug_log_disabled_by_default(void)
+{
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_host *h;
+	FILE *capture;
+	int saved_stderr;
+	char buf[256];
+	size_t n;
+	bool pass = true;
+
+	printf("test_host_ref_debug_log_disabled_by_default:\n");
+
+	ctx = libnvme_create_global_ctx();
+	shr_assert(ctx);
+
+	libnvme_set_logging_file(ctx, stdout);
+	libnvme_set_logging_level(ctx, LIBNVME_LOG_ERR, false, false);
+
+	shr_assert(!libnvme_get_host(ctx, HOSTNQN_1, HOSTID_1, &h));
+	shr_assert(h);
+
+	capture = tmpfile();
+	shr_assert(capture);
+	saved_stderr = dup(fileno(stderr));
+	shr_assert(saved_stderr != -1);
+	shr_assert(dup2(fileno(capture), fileno(stderr)) != -1);
+
+	libnvme_host_ref(h);
+	libnvme_host_unref(h);
+
+	fflush(stderr);
+	dup2(saved_stderr, fileno(stderr));
+	close(saved_stderr);
+	rewind(capture);
+	n = fread(buf, 1, sizeof(buf) - 1, capture);
+	buf[n] = '\0';
+	fclose(capture);
+
+	if (n != 0) {
+		printf(" - no stderr, got %zu bytes: %s [FAIL]\n", n, buf);
+		pass = false;
+	} else {
+		printf(" - no stderr output when disabled [PASS]\n");
+	}
+
+	libnvme_free_global_ctx(ctx);
+	return pass;
+}
+
+/**
+ * test_host_ref_debug_log_enabled - with LIBNVME_REF_DEBUG set,
+ * libnvme_host_ref() logs call site and refcount to stderr.
+ *
+ * The variable is read once per process, so meson runs this test on its
+ * own, with --ref-debug.
+ */
+static bool test_host_ref_debug_log_enabled(void)
+{
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_host *h;
+	FILE *capture;
+	int saved_stderr;
+	char buf[256];
+	size_t n;
+	bool pass;
+
+	printf("test_host_ref_debug_log_enabled:\n");
+
+	ctx = libnvme_create_global_ctx();
+	shr_assert(ctx);
+
+	libnvme_set_logging_file(ctx, stdout);
+	libnvme_set_logging_level(ctx, LIBNVME_LOG_ERR, false, false);
+
+	shr_assert(!libnvme_get_host(ctx, HOSTNQN_1, HOSTID_1, &h));
+	shr_assert(h);
+
+	capture = tmpfile();
+	shr_assert(capture);
+	saved_stderr = dup(fileno(stderr));
+	shr_assert(saved_stderr != -1);
+	shr_assert(dup2(fileno(capture), fileno(stderr)) != -1);
+
+	libnvme_host_ref(h);
+	libnvme_host_unref(h);
+
+	fflush(stderr);
+	dup2(saved_stderr, fileno(stderr));
+	close(saved_stderr);
+	rewind(capture);
+	n = fread(buf, 1, sizeof(buf) - 1, capture);
+	buf[n] = '\0';
+	fclose(capture);
+
+	pass = n != 0 && strstr(buf, "tree.c") && strstr(buf, "ref host=") &&
+	       strstr(buf, "count=2");
+	if (!pass)
+		printf(" - stderr shows call site, got: %s [FAIL]\n", buf);
+	else
+		printf(" - stderr shows call site and refcount [PASS]\n");
+
+	libnvme_free_global_ctx(ctx);
+	return pass;
+}
+
+#define STRESS_THREAD_COUNT 8
+#define STRESS_ITERATIONS   50000
+
+static void *ref_unref_thread(void *arg)
+{
+	struct libnvme_host *h = arg;
+	int i;
+
+	for (i = 0; i < STRESS_ITERATIONS; i++) {
+		libnvme_host_ref(h);
+		libnvme_host_unref(h);
+	}
+
+	return NULL;
+}
+
+/**
+ * test_host_ref_unref_is_thread_safe - no ref or unref may get lost when
+ * several threads use the same host.
+ */
+static bool test_host_ref_unref_is_thread_safe(void)
+{
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_host *h;
+	pthread_t threads[STRESS_THREAD_COUNT];
+	int i;
+	bool pass = true;
+
+	printf("test_host_ref_unref_is_thread_safe:\n");
+
+	ctx = libnvme_create_global_ctx();
+	shr_assert(ctx);
+
+	libnvme_set_logging_file(ctx, stdout);
+	libnvme_set_logging_level(ctx, LIBNVME_LOG_ERR, false, false);
+
+	shr_assert(!libnvme_get_host(ctx, HOSTNQN_1, HOSTID_1, &h));
+	shr_assert(h);
+
+	for (i = 0; i < STRESS_THREAD_COUNT; i++)
+		shr_assert(!pthread_create(&threads[i], NULL,
+				ref_unref_thread, h));
+
+	for (i = 0; i < STRESS_THREAD_COUNT; i++)
+		shr_assert(!pthread_join(threads[i], NULL));
+
+	if (h->refcount != 1) {
+		printf(" - refcount 1 after %d x %d ref/unref, got %d [FAIL]\n",
+			STRESS_THREAD_COUNT, STRESS_ITERATIONS, h->refcount);
+		pass = false;
+	} else {
+		printf(" - refcount 1 after %d x %d ref/unref [PASS]\n",
+			STRESS_THREAD_COUNT, STRESS_ITERATIONS);
+	}
+
+	libnvme_free_global_ctx(ctx);
+	return pass;
+}
+
 int main(int argc, char *argv[])
 {
 	bool pass = true;
+
+	if (argc > 1 && !strcmp(argv[1], "--ref-debug")) {
+		pass = test_host_ref_debug_log_enabled();
+		fflush(stdout);
+		exit(pass ? EXIT_SUCCESS : EXIT_FAILURE);
+	}
 
 	pass &= test_host_dedup();
 	pass &= test_hostid_from_hostnqn();
@@ -395,6 +791,14 @@ int main(int argc, char *argv[])
 	pass &= test_subsystem_attrs();
 	pass &= test_ns_attr_not_null();
 	pass &= test_subsystem_iteration();
+	pass &= test_host_ref_unref();
+	pass &= test_host_ref_survives_refresh_topology();
+	pass &= test_next_host_after_detach();
+	pass &= test_refresh_topology_null_ctx();
+	pass &= test_host_survives_ctx_teardown();
+	pass &= test_double_free_host_does_not_steal_a_ref();
+	pass &= test_host_ref_debug_log_disabled_by_default();
+	pass &= test_host_ref_unref_is_thread_safe();
 
 	fflush(stdout);
 	exit(pass ? EXIT_SUCCESS : EXIT_FAILURE);

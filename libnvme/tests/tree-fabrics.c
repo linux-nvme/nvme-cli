@@ -5,6 +5,7 @@
  */
 
 #include <shared/assert-util.h>
+#include <errno.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1774,6 +1775,45 @@ static bool test_lookup_ctrl_pagination(void)
 }
 
 /**
+ * test_add_ctrl_detached_host - a detached host must be rejected before
+ * the kernel connects, or the controller stays connected after the error.
+ */
+static bool test_add_ctrl_detached_host(void)
+{
+	struct test_data d = { DEFAULTS("loop", NULL, NULL, NULL, NULL) };
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_host *h;
+	struct libnvme_ctrl *c;
+	bool pass = true;
+	int ret;
+
+	printf("\ntest_add_ctrl_detached_host:\n");
+
+	ctx = libnvme_create_global_ctx();
+	shr_assert(ctx);
+
+	shr_assert(!libnvme_get_host(ctx, DEFAULT_HOSTNQN, DEFAULT_HOSTID, &h));
+	shr_assert(!libnvmf_create_ctrl(ctx, &d.f, &c));
+
+	libnvme_host_ref(h);
+	libnvme_free_host(h);
+
+	ret = libnvmf_add_ctrl(h, c);
+	if (ret != -ENODEV) {
+		printf(" - detached host returned %d, want %d [FAIL]\n",
+		       ret, -ENODEV);
+		pass = false;
+	} else {
+		printf(" - detached host returned -ENODEV [PASS]\n");
+	}
+
+	libnvme_free_ctrl(c);
+	libnvme_host_unref(h);
+	libnvme_free_global_ctx(ctx);
+	return pass;
+}
+
+/**
  * This test module uses a mocked ifaddrs library (mock-ifaddrs.c)
  * such that there are 2 fake interfaces (eth0 and lo) with the
  * following IP addresses:
@@ -1804,6 +1844,7 @@ int main(int argc, char *argv[])
 	pass &= test_ctrl_config_match_rdma();
 	pass &= test_ctrl_config_match_fc();
 	pass &= test_lookup_ctrl_pagination();
+	pass &= test_add_ctrl_detached_host();
 
 	fflush(stdout);
 
