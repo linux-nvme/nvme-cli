@@ -88,7 +88,8 @@ struct libnvme_global_ctx *libnvme_host_get_global_ctx(struct libnvme_host *h);
  * hostnqn/hostid are NULL.
  *
  * The returned host is borrowed: it is valid only until it is freed or
- * @ctx is refreshed. To keep it, take a reference with libnvme_host_ref().
+ * @ctx is refreshed. Use libnvme_get_host_ref() if another thread can do
+ * that.
  *
  * Return: 0 on success, negative error code otherwise.
  */
@@ -943,6 +944,62 @@ void libnvme_host_unref_at(struct libnvme_host *h, const char *file, int line);
  * caller owns: the host from libnvme_get_host() is borrowed.
  */
 #define libnvme_host_unref(h) libnvme_host_unref_at(h, __FILE__, __LINE__)
+
+/**
+ * libnvme_get_host_ref_at() - libnvme_get_host_ref() backing function
+ * @ctx:	struct libnvme_global_ctx object
+ * @hostnqn:	Host NQN (optional)
+ * @hostid:	Host ID (optional)
+ * @h:		&struct libnvme_host object to return
+ * @file:	Caller file
+ * @line:	Caller line
+ *
+ * Return: 0 on success, negative error code otherwise.
+ */
+int libnvme_get_host_ref_at(struct libnvme_global_ctx *ctx,
+		const char *hostnqn, const char *hostid,
+		struct libnvme_host **h, const char *file, int line);
+
+/**
+ * libnvme_next_host_ref_at() - libnvme_next_host_ref() backing function
+ * @ctx:	struct libnvme_global_ctx object
+ * @h:		Previous host, or NULL to start
+ * @file:	Caller file
+ * @line:	Caller line
+ *
+ * Return: Next &struct libnvme_host object, or NULL at the end
+ */
+struct libnvme_host *libnvme_next_host_ref_at(struct libnvme_global_ctx *ctx,
+		struct libnvme_host *h, const char *file, int line);
+
+/**
+ * libnvme_get_host_ref() - Returns a host object with a reference
+ * @ctx:	struct libnvme_global_ctx object
+ * @hostnqn:	Host NQN (optional)
+ * @hostid:	Host ID (optional)
+ * @h:		&struct libnvme_host object to return
+ *
+ * Like libnvme_get_host(), but safe while other threads free hosts or
+ * refresh @ctx. Release the host with libnvme_host_unref().
+ *
+ * Return: 0 on success, negative error code otherwise.
+ */
+#define libnvme_get_host_ref(ctx, hostnqn, hostid, h) \
+	libnvme_get_host_ref_at(ctx, hostnqn, hostid, h, __FILE__, __LINE__)
+
+/**
+ * libnvme_next_host_ref() - Next host iterator with a reference
+ * @ctx:	struct libnvme_global_ctx object
+ * @h:		Previous host, or NULL to start
+ *
+ * Like libnvme_next_host(), but safe while other threads free hosts or
+ * refresh @ctx. Release each host, also @h, with libnvme_host_unref().
+ *
+ * Return: Next &struct libnvme_host object, or NULL at the end or if @h
+ * is no longer in the tree
+ */
+#define libnvme_next_host_ref(ctx, h) \
+	libnvme_next_host_ref_at(ctx, h, __FILE__, __LINE__)
 
 /**
  * libnvme_refresh_topology() - Refresh libnvme_root_t object contents

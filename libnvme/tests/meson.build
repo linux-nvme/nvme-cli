@@ -342,6 +342,7 @@ if want_fabrics
             config_dep,
             ccan_dep,
             libnvme_test_dep,
+            threads_dep,
         ],
         link_with: mock_ifaddrs,
     )

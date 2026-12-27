@@ -2094,9 +2094,68 @@ __shr_public int libnvmf_create_ctrl(struct libnvme_global_ctx *ctx,
 	return 0;
 }
 
-__shr_public int libnvmf_add_ctrl(struct libnvme_host *h, struct libnvme_ctrl *c)
+/* @ctx is a parameter, because a ctrl outside the tree has no c->s. */
+static int delete_ctrl(struct libnvme_global_ctx *ctx, struct libnvme_ctrl *c)
 {
+	int ret;
+
+	if (ctx && ctx->dry_run) {
+		libnvme_msg(ctx, LIBNVME_LOG_DEBUG,
+			    "dry-run: disconnect of %s skipped\n", c->name);
+		return 0;
+	}
+
+	if (ctx && ctx->privsep)
+		ret = __libnvme_privsep_delete_ctrl(ctx->privsep, c->name);
+	else
+		ret = libnvme_set_attr(libnvme_ctrl_get_sysfs_dir(c),
+				       "delete_controller", "1");
+	if (ret < 0) {
+		libnvme_msg(ctx, LIBNVME_LOG_ERR,
+			"%s: failed to disconnect, error %d\n", c->name, -ret);
+		return ret;
+	}
+	libnvme_msg(ctx, LIBNVME_LOG_INFO, "%s: %s disconnected\n",
+		c->name, c->subsysnqn);
+	libnvme_deconfigure_ctrl(c);
+	return 0;
+}
+
+static bool host_is_attached(struct libnvme_host *h)
+{
+	libnvme_topology_guard(h->ctx);
+
+	return h->attached;
+}
+
+/* Take over the config of an existing ctrl on the same subsystem. */
+static void carry_over_config(struct libnvme_host *h, struct libnvme_ctrl *c)
+{
+	struct libnvme_ctrl_params params = {
+		.transport = libnvme_ctrl_get_transport(c),
+		.traddr = libnvme_ctrl_get_traddr(c),
+		.host_traddr = libnvme_ctrl_get_host_traddr(c),
+		.host_iface = libnvme_ctrl_get_host_iface(c),
+		.trsvcid = libnvme_ctrl_get_trsvcid(c),
+	};
 	struct libnvme_subsystem *s;
+	struct libnvme_ctrl *fc;
+
+	s = libnvme_lookup_subsystem(h, NULL, libnvme_ctrl_get_subsysnqn(c));
+	if (!s)
+		return;
+
+	fc = libnvme_ctrl_find(s, &params, NULL);
+	if (!fc)
+		return;
+
+	merge_config(c, &fc->cfg);
+	ctrl_merge_keys(c, fc);
+}
+
+__shr_public int libnvmf_add_ctrl(struct libnvme_host *h,
+		struct libnvme_ctrl *c)
+{
 	__cleanup_free char *argstr = NULL;
 	int instance, ret;
 
@@ -2104,28 +2163,18 @@ __shr_public int libnvmf_add_ctrl(struct libnvme_host *h, struct libnvme_ctrl *c
 	if (libnvme_ctrl_get_name(c) && !c->cfg.duplicate_connect)
 		return -ENVME_CONNECT_ALREADY;
 
-	/* Later is too late: the kernel would keep the controller connected. */
-	if (!h->attached)
-		return -ENODEV;
+	{
+		/* Must end before the connect, which can block for long. */
+		libnvme_topology_guard(h->ctx);
 
-	/* carry over config from an existing ctrl on the same subsystem */
-	s = libnvme_lookup_subsystem(h, NULL, libnvme_ctrl_get_subsysnqn(c));
-	if (s) {
-		struct libnvme_ctrl *fc;
-		struct libnvme_ctrl_params params = {
-			.transport = libnvme_ctrl_get_transport(c),
-			.traddr = libnvme_ctrl_get_traddr(c),
-			.host_traddr = libnvme_ctrl_get_host_traddr(c),
-			.host_iface = libnvme_ctrl_get_host_iface(c),
-			.trsvcid = libnvme_ctrl_get_trsvcid(c),
-		};
+		/*
+		 * Later is too late: the kernel would keep the controller
+		 * connected.
+		 */
+		if (!h->attached)
+			return -ENODEV;
 
-		fc = libnvme_ctrl_find(s, &params, NULL);
-		if (fc) {
-			merge_config(c, &fc->cfg);
-			ctrl_merge_keys(c, fc);
-		}
-
+		carry_over_config(h, c);
 	}
 
 	libnvme_ctrl_set_discovered(c, true);
@@ -2147,6 +2196,14 @@ __shr_public int libnvmf_add_ctrl(struct libnvme_host *h, struct libnvme_ctrl *c
 			    "nvme%d: %s connect not complete, kernel retrying\n",
 			    instance, libnvme_ctrl_get_subsysnqn(c));
 		return ret;
+	}
+	if (ret == -ENVME_CONNECT_LOOKUP_SUBSYS && !host_is_attached(h)) {
+		/*
+		 * @h was detached during the connect. Nobody would own the
+		 * controller, so do not leave it behind.
+		 */
+		delete_ctrl(h->ctx, c);
+		return -ENODEV;
 	}
 
 	libnvme_msg(h->ctx, LIBNVME_LOG_INFO, "nvme%d: %s connected\n",
@@ -2182,28 +2239,8 @@ __shr_public int libnvmf_connect_ctrl(struct libnvme_ctrl *c)
 __shr_public int libnvmf_disconnect_ctrl(struct libnvme_ctrl *c)
 {
 	struct libnvme_global_ctx *ctx = c->s && c->s->h ? c->s->h->ctx : NULL;
-	int ret;
 
-	if (ctx && ctx->dry_run) {
-		libnvme_msg(ctx, LIBNVME_LOG_DEBUG,
-			    "dry-run: disconnect of %s skipped\n", c->name);
-		return 0;
-	}
-
-	if (ctx && ctx->privsep)
-		ret = __libnvme_privsep_delete_ctrl(ctx->privsep, c->name);
-	else
-		ret = libnvme_set_attr(libnvme_ctrl_get_sysfs_dir(c),
-				       "delete_controller", "1");
-	if (ret < 0) {
-		libnvme_msg(ctx, LIBNVME_LOG_ERR,
-			"%s: failed to disconnect, error %d\n", c->name, -ret);
-		return ret;
-	}
-	libnvme_msg(ctx, LIBNVME_LOG_INFO, "%s: %s disconnected\n",
-		c->name, c->subsysnqn);
-	libnvme_deconfigure_ctrl(c);
-	return 0;
+	return delete_ctrl(ctx, c);
 }
 
 static void nvmf_update_tls_concat(struct nvmf_disc_log_entry *e,

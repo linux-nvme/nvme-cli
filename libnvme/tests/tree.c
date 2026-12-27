@@ -474,6 +474,53 @@ static bool test_host_ref_survives_refresh_topology(void)
 }
 
 /**
+ * test_owned_host_lookup - libnvme_get_host_ref() and
+ * libnvme_next_host_ref() must each return a new reference.
+ */
+static bool test_owned_host_lookup(void)
+{
+	struct libnvme_host *h, *first, *end, *other;
+	struct libnvme_global_ctx *ctx;
+	bool pass = true;
+
+	printf("test_owned_host_lookup:\n");
+
+	ctx = libnvme_create_global_ctx();
+	shr_assert(ctx);
+
+	libnvme_set_logging_file(ctx, stdout);
+	libnvme_set_logging_level(ctx, LIBNVME_LOG_ERR, false, false);
+
+	shr_assert(!libnvme_get_host_ref(ctx, HOSTNQN_1, HOSTID_1, &h));
+	first = libnvme_next_host_ref(ctx, NULL);
+	end = libnvme_next_host_ref(ctx, h);
+
+	/* one for the tree and one for each lookup */
+	if (first != h || end || h->refcount != 3) {
+		printf(" - want 1 host with refcount 3, got %d [FAIL]\n",
+		       h->refcount);
+		pass = false;
+	} else {
+		printf(" - each lookup returned a reference [PASS]\n");
+	}
+
+	libnvme_free_host(h);
+	shr_assert(!libnvme_get_host_ref(ctx, HOSTNQN_2, HOSTID_2, &other));
+	if (libnvme_next_host_ref(ctx, h)) {
+		printf(" - next of a detached host is not NULL [FAIL]\n");
+		pass = false;
+	} else {
+		printf(" - next of a detached host is NULL [PASS]\n");
+	}
+
+	libnvme_host_unref(other);
+	libnvme_host_unref(first);
+	libnvme_host_unref(h);
+	libnvme_free_global_ctx(ctx);
+	return pass;
+}
+
+/**
  * test_next_host_after_detach - a detached host is linked to itself, so
  * libnvme_next_host() must end the iteration, not return it forever.
  */
@@ -773,6 +820,175 @@ static bool test_host_ref_unref_is_thread_safe(void)
 	return pass;
 }
 
+#define RACE_THREAD_COUNT 4
+#define RACE_ITERATIONS   5000
+
+static void *lookup_ref_thread(void *arg)
+{
+	struct libnvme_global_ctx *ctx = arg;
+	int i;
+
+	for (i = 0; i < RACE_ITERATIONS; i++) {
+		struct libnvme_host *h, *next;
+
+		shr_assert(!libnvme_get_host_ref(ctx, HOSTNQN_1, HOSTID_1, &h));
+		shr_assert(streq(libnvme_host_get_hostnqn(h), HOSTNQN_1));
+		libnvme_host_unref(h);
+
+		h = libnvme_next_host_ref(ctx, NULL);
+		while (h) {
+			shr_assert(libnvme_host_get_hostnqn(h));
+			next = libnvme_next_host_ref(ctx, h);
+			libnvme_host_unref(h);
+			h = next;
+		}
+	}
+
+	return NULL;
+}
+
+static void *churn_thread(void *arg)
+{
+	struct libnvme_global_ctx *ctx = arg;
+	int i;
+
+	for (i = 0; i < RACE_ITERATIONS; i++) {
+		struct libnvme_host *h;
+
+		h = libnvme_next_host_ref(ctx, NULL);
+		if (!h)
+			continue;
+		libnvme_free_host(h);
+		libnvme_host_unref(h);
+	}
+
+	return NULL;
+}
+
+/**
+ * test_lookup_ref_races_with_free - libnvme_get_host_ref() and
+ * libnvme_next_host_ref() must never return a host that another thread is
+ * freeing.
+ */
+static bool test_lookup_ref_races_with_free(void)
+{
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_host *h;
+	pthread_t lookers[RACE_THREAD_COUNT], churners[RACE_THREAD_COUNT];
+	int i;
+	bool pass = true;
+
+	printf("test_lookup_ref_races_with_free:\n");
+
+	ctx = libnvme_create_global_ctx();
+	shr_assert(ctx);
+
+	libnvme_set_logging_file(ctx, stdout);
+	libnvme_set_logging_level(ctx, LIBNVME_LOG_ERR, false, false);
+
+	for (i = 0; i < RACE_THREAD_COUNT; i++) {
+		shr_assert(!pthread_create(&lookers[i], NULL,
+				lookup_ref_thread, ctx));
+		shr_assert(!pthread_create(&churners[i], NULL,
+				churn_thread, ctx));
+	}
+	for (i = 0; i < RACE_THREAD_COUNT; i++) {
+		shr_assert(!pthread_join(lookers[i], NULL));
+		shr_assert(!pthread_join(churners[i], NULL));
+	}
+
+	if (libnvme_get_host(ctx, HOSTNQN_1, HOSTID_1, &h) ||
+	    !streq(libnvme_host_get_hostnqn(h), HOSTNQN_1)) {
+		printf(" - tree unusable after the race [FAIL]\n");
+		pass = false;
+	} else {
+		printf(" - concurrent lookup/ref vs free survived [PASS]\n");
+	}
+
+	libnvme_free_global_ctx(ctx);
+	return pass;
+}
+
+#define ADD_THREAD_COUNT 2
+/* Few, because CCAN_LIST_DEBUG checks the whole list at every step. */
+#define ADD_ITERATIONS   250
+
+struct add_subsys_args {
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_host *h;
+	pthread_barrier_t *start;
+	int id;
+};
+
+static void *add_subsystems_thread(void *arg)
+{
+	struct add_subsys_args *a = arg;
+	int i;
+
+	pthread_barrier_wait(a->start);
+
+	for (i = 0; i < ADD_ITERATIONS; i++) {
+		struct libnvme_subsystem *s;
+		char nqn[64];
+
+		snprintf(nqn, sizeof(nqn), "nqn.test:%d.%d", a->id, i);
+		shr_assert(!libnvme_get_subsystem(a->ctx, a->h, NULL, nqn, &s));
+	}
+
+	return NULL;
+}
+
+/**
+ * test_get_subsystem_is_thread_safe - subsystems added to one host by
+ * several threads must all end up in its list.
+ */
+static bool test_get_subsystem_is_thread_safe(void)
+{
+	struct add_subsys_args args[ADD_THREAD_COUNT];
+	pthread_t threads[ADD_THREAD_COUNT];
+	int i, count = 0, want = ADD_THREAD_COUNT * ADD_ITERATIONS;
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_subsystem *s;
+	struct libnvme_host *h;
+	pthread_barrier_t start;
+	bool pass = true;
+
+	printf("test_get_subsystem_is_thread_safe:\n");
+
+	ctx = libnvme_create_global_ctx();
+	shr_assert(ctx);
+
+	libnvme_set_logging_file(ctx, stdout);
+	libnvme_set_logging_level(ctx, LIBNVME_LOG_ERR, false, false);
+
+	shr_assert(!libnvme_get_host(ctx, HOSTNQN_1, HOSTID_1, &h));
+
+	shr_assert(!pthread_barrier_init(&start, NULL, ADD_THREAD_COUNT));
+	for (i = 0; i < ADD_THREAD_COUNT; i++) {
+		args[i] = (struct add_subsys_args){
+			.ctx = ctx, .h = h, .start = &start, .id = i };
+		shr_assert(!pthread_create(&threads[i], NULL,
+				add_subsystems_thread, &args[i]));
+	}
+	for (i = 0; i < ADD_THREAD_COUNT; i++)
+		shr_assert(!pthread_join(threads[i], NULL));
+
+	pthread_barrier_destroy(&start);
+
+	libnvme_for_each_subsystem(h, s)
+		count++;
+
+	if (count != want) {
+		printf(" - %d subsystems, want %d [FAIL]\n", count, want);
+		pass = false;
+	} else {
+		printf(" - all %d subsystems found [PASS]\n", want);
+	}
+
+	libnvme_free_global_ctx(ctx);
+	return pass;
+}
+
 int main(int argc, char *argv[])
 {
 	bool pass = true;
@@ -793,12 +1009,15 @@ int main(int argc, char *argv[])
 	pass &= test_subsystem_iteration();
 	pass &= test_host_ref_unref();
 	pass &= test_host_ref_survives_refresh_topology();
+	pass &= test_owned_host_lookup();
 	pass &= test_next_host_after_detach();
 	pass &= test_refresh_topology_null_ctx();
 	pass &= test_host_survives_ctx_teardown();
 	pass &= test_double_free_host_does_not_steal_a_ref();
 	pass &= test_host_ref_debug_log_disabled_by_default();
 	pass &= test_host_ref_unref_is_thread_safe();
+	pass &= test_lookup_ref_races_with_free();
+	pass &= test_get_subsystem_is_thread_safe();
 
 	fflush(stdout);
 	exit(pass ? EXIT_SUCCESS : EXIT_FAILURE);

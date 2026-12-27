@@ -129,6 +129,8 @@ __shr_public int libnvme_scan_topology(struct libnvme_global_ctx *ctx,
 	if (!ctx)
 		return 0;
 
+	libnvme_topology_guard(ctx);
+
 	ctrls.num = libnvme_scan_ctrls(ctx, &ctrls.ents);
 	if (ctrls.num < 0) {
 		libnvme_msg(ctx, LIBNVME_LOG_DEBUG, "failed to scan ctrls: %s\n",
@@ -218,6 +220,8 @@ __shr_public int libnvme_refresh_topology(struct libnvme_global_ctx *ctx)
 
 	if (!ctx)
 		return -EINVAL;
+
+	libnvme_topology_guard(ctx);
 
 	libnvme_for_each_host_safe(ctx, h, _h)
 		libnvme_free_host(h);
@@ -409,6 +413,8 @@ __shr_public int libnvme_get_subsystem(struct libnvme_global_ctx *ctx,
 	struct libnvme_subsystem *s;
 	int err;
 
+	libnvme_topology_guard(h->ctx);
+
 	s = libnvme_lookup_subsystem(h, name, subsysnqn);
 	if (s)
 		goto found;
@@ -500,14 +506,26 @@ __shr_public void libnvme_host_release_fds(struct libnvme_host *h)
 
 __shr_public void libnvme_free_host(struct libnvme_host *h)
 {
-	/*
-	 * For a detached host, the tree's reference is already gone. Another
-	 * unref would drop the reference of somebody else.
-	 */
-	if (!h || !h->attached)
+	struct libnvme_global_ctx *ctx;
+
+	if (!h)
 		return;
 
-	__libnvme_detach_host(h);
+	/* Never changes after the creation, so it needs no lock. */
+	ctx = h->ctx;
+	{
+		libnvme_topology_guard(ctx);
+
+		/*
+		 * The tree's reference is already gone. Another unref would
+		 * drop the reference of somebody else.
+		 */
+		if (!h->attached)
+			return;
+
+		__libnvme_detach_host(h);
+	}
+	/* May free @ctx, so the lock must be released by now. */
 	libnvme_host_unref(h);
 }
 
@@ -520,6 +538,11 @@ int libnvme_create_host(struct libnvme_global_ctx *ctx,
 
 	if (!hostnqn)
 		return -EINVAL;
+
+	libnvme_topology_guard(ctx);
+
+	if (ctx->destroying)
+		return -ENODEV;
 
 	hnqn = strdup(hostnqn);
 	if (hostid)
@@ -591,6 +614,8 @@ __shr_public int libnvme_get_host(
 	if (!hostid)
 		hostid = NVME_DEFAULT_HOSTID;
 
+	libnvme_topology_guard(ctx);
+
 	h = libnvme_lookup_host(ctx, hostnqn, hostid);
 	if (h)
 		goto found;
@@ -606,6 +631,37 @@ __shr_public int libnvme_get_host(
 found:
 	*host = h;
 	return 0;
+}
+
+__shr_public int libnvme_get_host_ref_at(struct libnvme_global_ctx *ctx,
+		const char *hostnqn, const char *hostid,
+		struct libnvme_host **host, const char *file, int line)
+{
+	int err;
+
+	libnvme_topology_guard(ctx);
+
+	err = libnvme_get_host(ctx, hostnqn, hostid, host);
+	if (err)
+		return err;
+
+	libnvme_host_ref_at(*host, file, line);
+	return 0;
+}
+
+__shr_public struct libnvme_host *libnvme_next_host_ref_at(
+		struct libnvme_global_ctx *ctx, struct libnvme_host *h,
+		const char *file, int line)
+{
+	struct libnvme_host *next;
+
+	libnvme_topology_guard(ctx);
+
+	next = h ? libnvme_next_host(ctx, h) : libnvme_first_host(ctx);
+	if (next)
+		libnvme_host_ref_at(next, file, line);
+
+	return next;
 }
 
 static int nvme_subsystem_scan_namespaces(struct libnvme_global_ctx *ctx,
@@ -1284,6 +1340,12 @@ void libnvme_deconfigure_ctrl(struct libnvme_ctrl *c)
 
 __shr_public void libnvme_unlink_ctrl(struct libnvme_ctrl *c)
 {
+	/* Not in the tree, so there is no list to protect. */
+	if (!c->s)
+		return;
+
+	libnvme_topology_guard(c->s->h->ctx);
+
 	list_del_init(&c->entry);
 	c->s = NULL;
 }

@@ -5,7 +5,10 @@
  */
 
 #include <shared/assert-util.h>
+#include <shared/fs-util.h>
 #include <errno.h>
+#include <limits.h>
+#include <pthread.h>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1813,6 +1816,105 @@ static bool test_add_ctrl_detached_host(void)
 	return pass;
 }
 
+#define CTRL_THREAD_COUNT 2
+#define CTRL_ITERATIONS   2000
+
+struct churn_ctrl_args {
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_host *h;
+	int instance;
+};
+
+static void *churn_ctrls_thread(void *arg)
+{
+	struct test_data d = { DEFAULTS("loop", NULL, NULL, NULL, NULL) };
+	struct churn_ctrl_args *a = arg;
+	int i;
+
+	for (i = 0; i < CTRL_ITERATIONS; i++) {
+		struct libnvme_ctrl *c;
+
+		shr_assert(!libnvmf_create_ctrl(a->ctx, &d.f, &c));
+		shr_assert(!libnvme_init_ctrl(a->h, c, a->instance));
+		libnvme_free_ctrl(c);
+	}
+
+	return NULL;
+}
+
+/**
+ * test_init_ctrl_races_with_free - threads that add controllers to the
+ * same subsystem and free them again must not corrupt its list.
+ */
+static bool test_init_ctrl_races_with_free(void)
+{
+	static const char * const dirs[] = {
+		"sys/class/nvme/nvme0",
+		"sys/class/nvme/nvme1",
+		"sys/class/nvme-subsystem/nvme-subsys0/nvme0",
+		"sys/class/nvme-subsystem/nvme-subsys0/nvme1",
+		/* the parents, for the cleanup */
+		"sys/class/nvme-subsystem/nvme-subsys0",
+		"sys/class/nvme-subsystem",
+		"sys/class/nvme",
+		"sys/class",
+		"sys",
+	};
+	struct churn_ctrl_args args[CTRL_THREAD_COUNT];
+	pthread_t threads[CTRL_THREAD_COUNT];
+	char root[] = "/tmp/nvme-tree-test-XXXXXX";
+	struct libnvme_global_ctx *ctx;
+	struct libnvme_subsystem *s;
+	struct libnvme_host *h;
+	char path[PATH_MAX];
+	bool pass = true;
+	int i;
+
+	printf("\ntest_init_ctrl_races_with_free:\n");
+
+	shr_assert(mkdtemp(root));
+	for (i = 0; i < (int)ARRAY_SIZE(dirs); i++) {
+		snprintf(path, sizeof(path), "%s/%s", root, dirs[i]);
+		shr_assert(!shr_mkdir_p(path, 0755));
+	}
+
+	ctx = libnvme_create_global_ctx();
+	shr_assert(ctx);
+	shr_assert(!libnvme_set_test_sysfs_dir(ctx, root));
+
+	shr_assert(!libnvme_get_host(ctx, DEFAULT_HOSTNQN, DEFAULT_HOSTID, &h));
+
+	/* Fill the ctx's cache of sysfs paths before there are threads. */
+	libnvme_ctrl_sysfs_dir(ctx);
+	libnvme_subsys_sysfs_dir(ctx);
+
+	for (i = 0; i < CTRL_THREAD_COUNT; i++) {
+		args[i] = (struct churn_ctrl_args){
+			.ctx = ctx, .h = h, .instance = i };
+		shr_assert(!pthread_create(&threads[i], NULL,
+				churn_ctrls_thread, &args[i]));
+	}
+	for (i = 0; i < CTRL_THREAD_COUNT; i++)
+		shr_assert(!pthread_join(threads[i], NULL));
+
+	s = libnvme_first_subsystem(h);
+	if (!s || libnvme_next_subsystem(h, s) ||
+	    libnvme_subsystem_first_ctrl(s)) {
+		printf(" - want 1 subsystem without controllers [FAIL]\n");
+		pass = false;
+	} else {
+		printf(" - 1 subsystem without controllers [PASS]\n");
+	}
+
+	libnvme_free_global_ctx(ctx);
+	for (i = 0; i < (int)ARRAY_SIZE(dirs); i++) {
+		snprintf(path, sizeof(path), "%s/%s", root, dirs[i]);
+		rmdir(path);
+	}
+	rmdir(root);
+	return pass;
+}
+
 /**
  * This test module uses a mocked ifaddrs library (mock-ifaddrs.c)
  * such that there are 2 fake interfaces (eth0 and lo) with the
@@ -1845,6 +1947,7 @@ int main(int argc, char *argv[])
 	pass &= test_ctrl_config_match_fc();
 	pass &= test_lookup_ctrl_pagination();
 	pass &= test_add_ctrl_detached_host();
+	pass &= test_init_ctrl_races_with_free();
 
 	fflush(stdout);
 

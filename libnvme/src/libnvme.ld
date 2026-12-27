@@ -41,6 +41,7 @@ LIBNVME_3 {
 		libnvme_get_directive_receive_length;
 		libnvme_get_feature_length;
 		libnvme_get_host;
+		libnvme_get_host_ref_at;
 		libnvme_get_host_telemetry;
 		libnvme_get_log;
 		libnvme_get_log_dynamic_chunk;
@@ -65,6 +66,7 @@ LIBNVME_3 {
 		libnvme_namespace_first_path;
 		libnvme_namespace_next_path;
 		libnvme_next_host;
+		libnvme_next_host_ref_at;
 		libnvme_next_subsystem;
 		libnvme_ns_compare;
 		libnvme_ns_flush;

@@ -7,6 +7,7 @@
  */
 #pragma once
 
+#include <pthread.h>
 #include <stdatomic.h>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -18,12 +19,16 @@
 
 #include <ccan/list/list.h>
 
+#include <shared/compiler-attributes-util.h>
 #include <shared/string-util.h>
 
 #include "nvme/nvme-types.h"
 #include "nvme/lib-types.h"
 
+#include <nvme/lib.h>
 #include <nvme/tree.h>
+
+#include "cleanup.h"
 
 struct libnvme_passthru_completion;
 struct libnvme_async_req;
@@ -465,6 +470,15 @@ struct libnvme_global_ctx { // !generate-accessors:read=none,write=none,prefix=l
 	atomic_int refcount;
 
 	/*
+	 * Protects the host list, and adding subsystems and adding or
+	 * unlinking controllers below a host. Walking those lower lists is
+	 * not covered. Recursive, because the functions that take it call
+	 * each other.
+	 */
+	pthread_mutex_t topology_lock;
+	bool destroying;	/* no new hosts, the ctx is being freed */
+
+	/*
 	 * Orchestrator identity. Tri-state: NULL means --owner was never
 	 * given, "" means an explicit disown, and a name means a claim.
 	 * On a reuse the NULL case leaves the registry entry alone.
@@ -499,6 +513,47 @@ int libnvme_set_attr(const char *dir, const char *attr, const char *value);
 
 void __libnvme_global_ctx_ref(struct libnvme_global_ctx *ctx);
 void __libnvme_global_ctx_unref(struct libnvme_global_ctx *ctx);
+
+static inline void libnvme_topology_lock(struct libnvme_global_ctx *ctx)
+{
+	pthread_mutex_lock(&ctx->topology_lock);
+}
+
+static inline void libnvme_topology_unlock(struct libnvme_global_ctx *ctx)
+{
+	pthread_mutex_unlock(&ctx->topology_lock);
+}
+
+/*
+ * libnvme_topology_guard(ctx) holds the lock until the end of the enclosing
+ * scope. End that scope before a call that may drop the last reference on
+ * @ctx, e.g. libnvme_host_unref(): it destroys the lock.
+ */
+struct libnvme_topology_guard {
+	struct libnvme_global_ctx *ctx;
+};
+
+static inline void __libnvme_topology_guard_release(
+		struct libnvme_topology_guard *g)
+{
+	libnvme_topology_unlock(g->ctx);
+}
+
+static inline struct libnvme_topology_guard __libnvme_topology_guard_acquire(
+		struct libnvme_global_ctx *ctx)
+{
+	libnvme_topology_lock(ctx);
+	return (struct libnvme_topology_guard){ .ctx = ctx };
+}
+
+#define __LIBNVME_CONCAT_(a, b) a##b
+#define __LIBNVME_CONCAT(a, b) __LIBNVME_CONCAT_(a, b)
+
+#define libnvme_topology_guard(ctx) \
+	struct libnvme_topology_guard \
+		__cleanup(__libnvme_topology_guard_release) __shr_unused \
+		__LIBNVME_CONCAT(__libnvme_topology_guard_, __LINE__) = \
+			__libnvme_topology_guard_acquire(ctx)
 
 void *__libnvme_submit_entry(struct libnvme_transport_handle *hdl,
 		struct libnvme_passthru_cmd *cmd);
