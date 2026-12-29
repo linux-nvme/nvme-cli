@@ -1090,13 +1090,15 @@ static int mb_set_lat_stats(int argc, char **argv, struct command *acmd, struct 
 	};
 	enum Option option = None;
 
-	if (cfg.enable && cfg.disable)
-		nvme_show_error("Cannot enable and disable simultaneously.");
-	else if (cfg.enable || cfg.disable)
-		option = cfg.enable;
-
 	if (err)
 		return err;
+
+	if (cfg.enable && cfg.disable) {
+		nvme_show_error("Cannot enable and disable simultaneously.");
+		return -EINVAL;
+	}
+	if (cfg.enable || cfg.disable)
+		option = cfg.enable;
 	switch (option) {
 	case None:
 		err = nvme_get_features(hdl, nsid, fid, sel, cdw11, 0, buf, data_len,
