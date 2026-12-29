@@ -1124,7 +1124,8 @@ static int nvme_parse_evtlog(void *pevent_log_info, __u32 log_len, char *output)
 	while (length > 0) {
 		info = (struct sfx_nvme_evtlog_info *)(pevent_log_info + offset);
 
-		if ((info->magic1 == 0x474F4C545645) &&
+		if (length >= sizeof(*info) &&
+		    (info->magic1 == 0x474F4C545645) &&
 		    (info->magic2 == 0x38B0B3ABA9BA)) {
 
 			memset(str_buffer, 0, 512);
@@ -1143,8 +1144,9 @@ static int nvme_parse_evtlog(void *pevent_log_info, __u32 log_len, char *output)
 			str_pos = strlen(str_buffer);
 
 			snprintf(str_buffer + str_pos, 128,
-				 "  > fw_version:         %s\n  > bl2_version:        %s\n",
-				 info->fw_ver, info->bl2_ver);
+				 "  > fw_version:         %.*s\n  > bl2_version:        %.*s\n",
+				 (int)sizeof(info->fw_ver), info->fw_ver,
+				 (int)sizeof(info->bl2_ver), info->bl2_ver);
 			str_pos = strlen(str_buffer);
 
 			code_level = (info->code & 0x100) >> 8;
