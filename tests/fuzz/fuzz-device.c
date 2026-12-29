@@ -479,6 +479,9 @@ static const struct {
 	{ { "shannon", "id-ctrl" } },
 	{ { "shannon", "get-additional-feature", "--data-len=4096" },
 	  "--feature-id", .opts = { {}, { "--raw-binary" } } },
+	/* without --output-file, vs-internal-log dumps what it reads */
+	{ { "toshiba", "vs-internal-log" }, .opts = { {}, { "--prev-log" } } },
+	{ { "toshiba", "clear-pcie-correctable-errors" } },
 };
 
 #define NR_COMMANDS ARRAY_SIZE(commands)
