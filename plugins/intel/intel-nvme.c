@@ -957,6 +957,7 @@ static void json_lat_stats(int write)
 		case 3:
 		case 4:
 		case 5:
+		case 6:
 			json_lat_stats_4_0(&stats, write);
 			break;
 		default:
