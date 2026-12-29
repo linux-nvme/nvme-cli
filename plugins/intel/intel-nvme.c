@@ -349,6 +349,7 @@ static int get_additional_smart_log(int argc, char **argv, struct command *acmd,
 #endif /* CONFIG_JSONC */
 
 	struct nvme_additional_smart_log smart_log;
+	struct libnvme_passthru_cmd cmd;
 	__cleanup_nvme_global_ctx struct libnvme_global_ctx *ctx = NULL;
 	__cleanup_nvme_transport_handle struct libnvme_transport_handle *hdl = NULL;
 	nvme_print_flags_t flags;
@@ -378,7 +379,9 @@ static int get_additional_smart_log(int argc, char **argv, struct command *acmd,
 
 	flags = nvme_args.output_flags;
 
-	err = nvme_get_log_simple(hdl, 0xca, &smart_log, sizeof(smart_log));
+	nvme_init_get_log(&cmd, cfg.namespace_id, 0xca, NVME_CSI_NVM,
+			  &smart_log, sizeof(smart_log));
+	err = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (!err) {
 		if (flags & JSON || cfg.json)
 			show_intel_smart_log_jsn(&smart_log, cfg.namespace_id,
