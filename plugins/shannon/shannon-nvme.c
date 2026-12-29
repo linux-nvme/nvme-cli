@@ -111,7 +111,7 @@ static void show_shannon_smart_log(struct nvme_shannon_smart_log *smart,
 	       smart->items[HOST_WRITE].norm,
 	       int48_to_long(smart->items[HOST_WRITE].item_val));
 	printf("sram_error_count        : %3d%%       %"PRIu64"\n",
-	       smart->items[RETRY_BUFFER_OVERFLOW].norm,
+	       smart->items[SRAM_ERROR_CNT].norm,
 	       int48_to_long(smart->items[SRAM_ERROR_CNT].item_val));
 }
 
