@@ -484,6 +484,10 @@ if python3.found()
         subdir('ymtc')
     endif
 
+    if 'virtium' in selected_plugins
+        subdir('virtium')
+    endif
+
     if 'ssstc' in selected_plugins
         subdir('ssstc')
     endif
