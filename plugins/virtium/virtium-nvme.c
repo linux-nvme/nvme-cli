@@ -125,7 +125,7 @@ static void vt_convert_smart_data_to_human_readable_format(
 			    capacity / 1000000000);
 	shr_snprintf_append(text, size, &len, "Critical_Warning;%u;",
 			    log->critical_warning);
-	shr_snprintf_append(text, size, &len, "Temperature;%u;", temperature);
+	shr_snprintf_append(text, size, &len, "Temperature;%d;", temperature);
 	shr_snprintf_append(text, size, &len, "Available_Spare;%u;",
 			    log->avail_spare);
 	shr_snprintf_append(text, size, &len, "Available_Spare_Threshold;%u;",
