@@ -2031,8 +2031,8 @@ static int sfx_status(int argc, char **argv, struct command *acmd, struct plugin
 		printf("%-35s%s\n",		"Host Data Written:",				uint128_t_to_si_string(le128_to_cpu( \
 																	smart_log.data_units_written), 1000 * 512));
 																	write_amp = int48_to_long(additional_smart_log.nand_bytes_written.raw)/(1.0 * int48_to_long(additional_smart_log.host_bytes_written.raw));
-		printf("%-35s%i\n",		"Correctable Error Cnt:",		sfx_smart.pcie_rx_correct_errs);
-		printf("%-35s%i\n",		"Uncorrectable Error Cnt:",		sfx_smart.pcie_rx_uncorrect_errs);
+		printf("%-35s%u\n",		"Correctable Error Cnt:",		sfx_smart.pcie_rx_correct_errs);
+		printf("%-35s%u\n",		"Uncorrectable Error Cnt:",		sfx_smart.pcie_rx_uncorrect_errs);
 		printf("%-35s%s\n",		"PCIe Link Status:",			link_string);
 		printf("%-35s%s\n",		"PCIe Device Status:",			pcie_status);
 		if (sfx_smart.friendly_changecap_support) {
