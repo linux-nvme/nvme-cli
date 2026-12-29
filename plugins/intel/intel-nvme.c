@@ -8,6 +8,7 @@
 
 #include <libnvme.h>
 
+#include <ccan/array_size/array_size.h>
 #include <ccan/endian/endian.h>
 #include <ccan/minmax/minmax.h>
 #include <shared/compiler-attributes-util.h>
@@ -1692,7 +1693,7 @@ static int set_lat_stats_thresholds(int argc, char **argv,
 
 		num = shr_parse_csv_int(cfg.bucket_thresholds,
 						      thresholds,
-						      sizeof(thresholds));
+						      ARRAY_SIZE(thresholds));
 		if (num == -1) {
 			nvme_show_error("ERROR: Bucket list is malformed");
 			goto close_dev;
