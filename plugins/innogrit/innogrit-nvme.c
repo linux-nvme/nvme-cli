@@ -206,6 +206,12 @@ static int innogrit_geteventlog(int argc, char **argv,
 	printf("output eventlog file : %s\n", filename);
 
 	fp = fopen(filename, "a+");
+	if (!fp) {
+		ret = -errno;
+		nvme_show_error("failed to open %s: %s", filename,
+				strerror(-ret));
+		return ret;
+	}
 	getvsctype(hdl);
 	ret = getlogpage_eventlog(hdl, fp);
 	if (ret == IG_UNSUPPORT)
@@ -316,6 +322,9 @@ static int innogrit_vsc_getcdump(int argc, char **argv, struct command *acmd,
 		return 0;
 	}
 
+	if (!fp)
+		goto open_err;
+
 	while (ipackindex < ipackcount) {
 		memset(data, 0, 4096);
 		shr_strscpy(data, "cdumpstart", sizeof(data));
@@ -388,6 +397,8 @@ static int innogrit_vsc_getcdump(int argc, char **argv, struct command *acmd,
 			if (fp != NULL)
 				fclose(fp);
 			fp = fopen(filename, "a+");
+			if (!fp)
+				goto open_err;
 		}
 
 	}
@@ -395,6 +406,11 @@ static int innogrit_vsc_getcdump(int argc, char **argv, struct command *acmd,
 	printf("\n");
 	if (fp != NULL)
 		fclose(fp);
+	return ret;
+
+open_err:
+	ret = -errno;
+	nvme_show_error("failed to open %s: %s", filename, strerror(-ret));
 	return ret;
 }
 
