@@ -48,6 +48,7 @@
 #endif
 
 #include <arpa/inet.h>
+#include <dirent.h>
 #include <dlfcn.h>
 #include <endian.h>
 #include <errno.h>
@@ -1748,6 +1749,54 @@ void *dlopen(const char *file, int mode)
 		orig_dlopen = (void *(*)(const char *, int))dlsym(RTLD_NEXT,
 								  "dlopen");
 	return orig_dlopen(file, mode);
+}
+
+/*
+ * With MOCK_DEV_DIR=<dir>, scandir() of /dev lists <dir> instead, so a
+ * test decides which device nodes the plugins that look for the
+ * namespaces in /dev find there.
+ */
+static const char *mock_dev_dir(const char *dir)
+{
+	const char *dev = getenv("MOCK_DEV_DIR");
+
+	if (dev && *dev && dir && !strcmp(dir, "/dev"))
+		return dev;
+	return dir;
+}
+
+typedef int (*orig_scandir_t)(const char *dir, struct dirent ***namelist,
+			      int (*filter)(const struct dirent *),
+			      int (*compar)(const struct dirent **,
+					    const struct dirent **));
+typedef int (*orig_scandir64_t)(const char *dir,
+				struct dirent64 ***namelist,
+				int (*filter)(const struct dirent64 *),
+				int (*compar)(const struct dirent64 **,
+					      const struct dirent64 **));
+
+int scandir(const char *dir, struct dirent ***namelist,
+	    int (*filter)(const struct dirent *),
+	    int (*compar)(const struct dirent **, const struct dirent **))
+{
+	static orig_scandir_t orig_scandir;
+
+	if (!orig_scandir)
+		orig_scandir = (orig_scandir_t)dlsym(RTLD_NEXT, "scandir");
+	return orig_scandir(mock_dev_dir(dir), namelist, filter, compar);
+}
+
+int scandir64(const char *dir, struct dirent64 ***namelist,
+	      int (*filter)(const struct dirent64 *),
+	      int (*compar)(const struct dirent64 **,
+			    const struct dirent64 **))
+{
+	static orig_scandir64_t orig_scandir64;
+
+	if (!orig_scandir64)
+		orig_scandir64 = (orig_scandir64_t)dlsym(RTLD_NEXT,
+							 "scandir64");
+	return orig_scandir64(mock_dev_dir(dir), namelist, filter, compar);
 }
 
 /*
