@@ -444,6 +444,10 @@ if python3.found()
         subdir('seagate')
     endif
 
+    if 'shannon' in selected_plugins
+        subdir('shannon')
+    endif
+
     if 'transcend' in selected_plugins
         subdir('transcend')
     endif
