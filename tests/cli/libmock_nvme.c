@@ -48,6 +48,7 @@
 #endif
 
 #include <arpa/inet.h>
+#include <dirent.h>
 #include <dlfcn.h>
 #include <endian.h>
 #include <errno.h>
@@ -686,6 +687,18 @@ static bool opcode_is_write(uint8_t opcode)
 	return opcode & 1;
 }
 
+/*
+ * A device can return data in the buffer of a bidirectional vendor
+ * command too, and some plugins read their answer from it. With
+ * MOCK_BIDIR_READ set, the answer to such a command is copied back
+ * to the caller as well.
+ */
+static bool opcode_reads_back(uint8_t opcode)
+{
+	return !opcode_is_write(opcode) ||
+		((opcode & 3) == 3 && getenv("MOCK_BIDIR_READ"));
+}
+
 #ifdef MOCK_FUZZ
 /*
  * The kernel rejects a transfer larger than the controller takes. And a
@@ -1112,7 +1125,7 @@ static int handle_passthru_ioctl(int instance, unsigned long request,
 	 * like the kernel, which transfers no data without a buffer, and
 	 * none back to the caller for a write
 	 */
-	if (resp_data && cmd->addr && !write) {
+	if (resp_data && cmd->addr && opcode_reads_back(cmd->opcode)) {
 		if (resp.data_len > cmd->data_len) {
 			mock_dbg("ioctl response data_len %u exceeds caller buffer %u, truncating\n",
 				 resp.data_len, cmd->data_len);
@@ -1748,6 +1761,54 @@ void *dlopen(const char *file, int mode)
 		orig_dlopen = (void *(*)(const char *, int))dlsym(RTLD_NEXT,
 								  "dlopen");
 	return orig_dlopen(file, mode);
+}
+
+/*
+ * With MOCK_DEV_DIR=<dir>, scandir() of /dev lists <dir> instead, so a
+ * test decides which device nodes the plugins that look for the
+ * namespaces in /dev find there.
+ */
+static const char *mock_dev_dir(const char *dir)
+{
+	const char *dev = getenv("MOCK_DEV_DIR");
+
+	if (dev && *dev && dir && !strcmp(dir, "/dev"))
+		return dev;
+	return dir;
+}
+
+typedef int (*orig_scandir_t)(const char *dir, struct dirent ***namelist,
+			      int (*filter)(const struct dirent *),
+			      int (*compar)(const struct dirent **,
+					    const struct dirent **));
+typedef int (*orig_scandir64_t)(const char *dir,
+				struct dirent64 ***namelist,
+				int (*filter)(const struct dirent64 *),
+				int (*compar)(const struct dirent64 **,
+					      const struct dirent64 **));
+
+int scandir(const char *dir, struct dirent ***namelist,
+	    int (*filter)(const struct dirent *),
+	    int (*compar)(const struct dirent **, const struct dirent **))
+{
+	static orig_scandir_t orig_scandir;
+
+	if (!orig_scandir)
+		orig_scandir = (orig_scandir_t)dlsym(RTLD_NEXT, "scandir");
+	return orig_scandir(mock_dev_dir(dir), namelist, filter, compar);
+}
+
+int scandir64(const char *dir, struct dirent64 ***namelist,
+	      int (*filter)(const struct dirent64 *),
+	      int (*compar)(const struct dirent64 **,
+			    const struct dirent64 **))
+{
+	static orig_scandir64_t orig_scandir64;
+
+	if (!orig_scandir64)
+		orig_scandir64 = (orig_scandir64_t)dlsym(RTLD_NEXT,
+							 "scandir64");
+	return orig_scandir64(mock_dev_dir(dir), namelist, filter, compar);
 }
 
 /*
