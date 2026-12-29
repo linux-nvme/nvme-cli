@@ -748,7 +748,7 @@ static void json_add_bucket(struct intel_lat_stats *stats,
 
 static void json_add_bucket_optane(struct json_object *bucket_list, __u32 id,
 				   __u32 lower_us, enum inf_bound_type start_type,
-				   __u32 upper_us, enum inf_bound_type end_type, __u32 val)
+				   __u32 upper_us, enum inf_bound_type end_type, __u64 val)
 {
 	char buffer[BUFSIZE];
 	struct json_object *bucket = json_create_object();
