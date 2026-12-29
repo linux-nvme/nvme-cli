@@ -476,6 +476,9 @@ static const struct {
 	  .opts = { {}, { "--no-uuid" } } },
 	/* without --output-file, migration-recv decodes what it reads */
 	{ { "lm", "migration-recv", "--sel=0" }, "--numd" },
+	{ { "shannon", "id-ctrl" } },
+	{ { "shannon", "get-additional-feature", "--data-len=4096" },
+	  "--feature-id", .opts = { {}, { "--raw-binary" } } },
 };
 
 #define NR_COMMANDS ARRAY_SIZE(commands)
