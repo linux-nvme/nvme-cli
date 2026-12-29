@@ -436,6 +436,10 @@ if python3.found()
         subdir('sandisk')
     endif
 
+    if 'scaleflux' in selected_plugins
+        subdir('scaleflux')
+    endif
+
     if 'samsung' in selected_plugins
         subdir('samsung')
     endif
