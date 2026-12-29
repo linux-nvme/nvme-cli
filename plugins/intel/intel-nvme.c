@@ -962,7 +962,8 @@ static void json_lat_stats(int write)
 			break;
 		default:
 			nvme_show_error("Unsupported minor revision (%u.%u)",
-				stats.maj, stats.min);
+				media_version[MEDIA_MAJOR_IDX],
+				media_version[MEDIA_MINOR_IDX]);
 			break;
 		}
 		break;
@@ -973,13 +974,15 @@ static void json_lat_stats(int write)
 			break;
 		default:
 			nvme_show_error("Unsupported minor revision (%u.%u)",
-				stats.maj, stats.min);
+				media_version[MEDIA_MAJOR_IDX],
+				media_version[MEDIA_MINOR_IDX]);
 			break;
 		}
 		break;
 	default:
 		nvme_show_error("Unsupported revision (%u.%u)",
-			stats.maj, stats.min);
+			media_version[MEDIA_MAJOR_IDX],
+			media_version[MEDIA_MINOR_IDX]);
 		break;
 	}
 	printf("\n");
@@ -1022,7 +1025,8 @@ static void show_lat_stats(int write)
 			break;
 		default:
 			nvme_show_error("Unsupported minor revision (%u.%u)",
-				stats.maj, stats.min);
+				media_version[MEDIA_MAJOR_IDX],
+				media_version[MEDIA_MINOR_IDX]);
 			break;
 		}
 		break;
@@ -1033,13 +1037,15 @@ static void show_lat_stats(int write)
 			break;
 		default:
 			nvme_show_error("Unsupported minor revision (%u.%u)",
-				stats.maj, stats.min);
+				media_version[MEDIA_MAJOR_IDX],
+				media_version[MEDIA_MINOR_IDX]);
 			break;
 		}
 		break;
 	default:
 		nvme_show_error("Unsupported revision (%u.%u)",
-				stats.maj, stats.min);
+				media_version[MEDIA_MAJOR_IDX],
+				media_version[MEDIA_MINOR_IDX]);
 		break;
 	}
 }
