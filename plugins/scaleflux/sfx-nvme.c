@@ -1518,7 +1518,11 @@ static int sfx_expand_cap(int argc, char **argv, struct command *acmd, struct pl
 			nvme_show_error("namespace_id or namespace device required");
 			return -EINVAL;
 		} else {
-			cfg.namespace_id = atoi(&libnvme_transport_handle_get_name(hdl)[strlen(libnvme_transport_handle_get_name(hdl)) - 1]);
+			err = libnvme_get_nsid(hdl, &cfg.namespace_id);
+			if (err) {
+				nvme_show_err(err, "get-namespace-id");
+				return err;
+			}
 		}
 	}
 
