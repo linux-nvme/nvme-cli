@@ -755,9 +755,12 @@ static int change_sanity_check(struct libnvme_transport_handle *hdl, __u64 trg_i
 	__u64 cur_in_4k = 0;
 	__u64 provisioned_cap_4k = 0;
 	int extend = 0;
+	int err;
 
-	if (nvme_query_cap(hdl, NVME_NSID_ALL, sizeof(freespace_ctx), &freespace_ctx))
-		return -1;
+	err = nvme_query_cap(hdl, NVME_NSID_ALL, sizeof(freespace_ctx),
+			     &freespace_ctx);
+	if (err)
+		return err;
 
 	/*
 	 * capacity illegal check
@@ -774,11 +777,11 @@ static int change_sanity_check(struct libnvme_transport_handle *hdl, __u64 trg_i
 		else
 			nvme_show_error(
 				"WARNING: The target capacity is larger than 4.0 x provisioned capacity!");
-		return -1;
+		return -EINVAL;
 	}
 	if (trg_in_4k > ((__u64)provisioned_cap_4k*4)) {
 		nvme_show_error("WARNING: the target capacity is too large");
-		return -1;
+		return -EINVAL;
 	}
 
 	/*
@@ -788,8 +791,9 @@ static int change_sanity_check(struct libnvme_transport_handle *hdl, __u64 trg_i
 	extend = (cur_in_4k <= trg_in_4k);
 	if (extend) {
 		if (sysinfo(&s_info) < 0) {
+			err = -errno;
 			nvme_show_error("change-cap query mem info fail");
-			return -1;
+			return err;
 		}
 		mem_need = (trg_in_4k - cur_in_4k) * 8;
 		if (s_info.freeram <= 10 || mem_need > s_info.freeram) {
@@ -797,7 +801,7 @@ static int change_sanity_check(struct libnvme_transport_handle *hdl, __u64 trg_i
 			    "WARNING: Free memory is not enough! Please drop cache or extend more memory and retry\n"
 			    "WARNING: Memory needed is %"PRIu64", free memory is %"PRIu64"\n",
 			    (uint64_t)mem_need, (uint64_t)s_info.freeram);
-			return -1;
+			return -ENOMEM;
 		}
 	}
 	*shrink = !extend;
@@ -872,7 +876,8 @@ static int change_cap(int argc, char **argv, struct command *acmd, struct plugin
 	printf("%dG %"PRIu64"B %"PRIu64" 4K\n",
 		cfg.capacity_in_gb, (uint64_t)cfg.cap_in_byte, (uint64_t)cap_in_4k);
 
-	if (change_sanity_check(hdl, cap_in_4k, &shrink)) {
+	err = change_sanity_check(hdl, cap_in_4k, &shrink);
+	if (err) {
 		nvme_show_error("ScaleFlux change-capacity: fail");
 		return err;
 	}
