@@ -1696,6 +1696,7 @@ static int set_lat_stats_thresholds(int argc, char **argv,
 						      ARRAY_SIZE(thresholds));
 		if (num == -1) {
 			nvme_show_error("ERROR: Bucket list is malformed");
+			err = -EINVAL;
 			goto close_dev;
 
 		}
@@ -1707,6 +1708,7 @@ static int set_lat_stats_thresholds(int argc, char **argv,
 			nvme_show_err(err, "Enable latency tracking");
 	} else {
 		nvme_show_error("Unsupported command");
+		err = -EOPNOTSUPP;
 	}
 
 close_dev:
