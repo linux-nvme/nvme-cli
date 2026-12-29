@@ -1443,7 +1443,7 @@ static void latency_stats_v2_0_print(struct latency_stats *log, int size)
 	printf("\n");
 }
 
-static void latency_stats_print(struct latency_stats *log, const char *devname)
+static int latency_stats_print(struct latency_stats *log, const char *devname)
 {
 	uint32_t minor_version = *(uint32_t *)&log->raw[0];
 	uint32_t major_version = *(uint32_t *)&log->raw[4];
@@ -1462,14 +1462,15 @@ static void latency_stats_print(struct latency_stats *log, const char *devname)
 		default:
 			nvme_show_error("Major Version %u, Minor Version %u: Not supported yet",
 				major_version, minor_version);
-			break;
+			return -EINVAL;
 		}
 		break;
 
 	default:
 		nvme_show_error("Major Version %u: Not supported yet", major_version);
-		break;
+		return -EINVAL;
 	}
+	return 0;
 }
 
 static int mb_get_latency_stats(int argc, char **argv, struct command *acmd, struct plugin *plugin)
@@ -1503,7 +1504,8 @@ static int mb_get_latency_stats(int argc, char **argv, struct command *acmd, str
 	err = nvme_get_log_simple(hdl, LID_LATENCY_STATISTICS, &log, sizeof(struct latency_stats));
 	if (!err) {
 		if (!cfg.raw_binary)
-			latency_stats_print(&log, libnvme_transport_handle_get_name(hdl));
+			err = latency_stats_print(&log,
+				libnvme_transport_handle_get_name(hdl));
 		else
 			d_raw((unsigned char *)&log, sizeof(struct latency_stats));
 	} else if (err > 0) {
@@ -1556,7 +1558,8 @@ static void high_latency_log_v1_print(struct high_latency_log *log, int size)
 	}
 }
 
-static void high_latency_log_print(struct high_latency_log *log, const char *devname)
+static int high_latency_log_print(struct high_latency_log *log,
+				  const char *devname)
 {
 	uint32_t version = *(uint32_t *)&log->raw[0];
 
@@ -1572,8 +1575,9 @@ static void high_latency_log_print(struct high_latency_log *log, const char *dev
 
 	default:
 		nvme_show_error("Version %u: Not supported yet", version);
-		break;
+		return -EINVAL;
 	}
+	return 0;
 }
 
 static int mb_get_high_latency_log(int argc, char **argv, struct command *acmd,
@@ -1608,7 +1612,8 @@ static int mb_get_high_latency_log(int argc, char **argv, struct command *acmd,
 				  &log, sizeof(struct high_latency_log));
 	if (!err) {
 		if (!cfg.raw_binary)
-			high_latency_log_print(&log, libnvme_transport_handle_get_name(hdl));
+			err = high_latency_log_print(&log,
+				libnvme_transport_handle_get_name(hdl));
 		else
 			d_raw((unsigned char *)&log, sizeof(struct high_latency_log));
 	} else if (err > 0) {
@@ -1794,8 +1799,8 @@ static void performance_stats_v2_print(struct performance_stats *log, int durati
 	}
 }
 
-static void performance_stats_print(struct performance_stats *log, const char *devname,
-				    int duration)
+static int performance_stats_print(struct performance_stats *log,
+				   const char *devname, int duration)
 {
 	uint8_t version = *(uint8_t *)&log->raw[0];
 
@@ -1813,8 +1818,9 @@ static void performance_stats_print(struct performance_stats *log, const char *d
 		break;
 	default:
 		nvme_show_error("Version %u: Not supported yet", version);
-		break;
+		return -EINVAL;
 	}
+	return 0;
 }
 
 static int mb_get_performance_stats(int argc, char **argv, struct command *acmd,
@@ -1867,7 +1873,9 @@ static int mb_get_performance_stats(int argc, char **argv, struct command *acmd,
 	err = nvme_get_log_simple(hdl, LID_PERFORMANCE_STATISTICS, log, xfer_size);
 	if (!err) {
 		if (!cfg.raw_binary)
-			performance_stats_print(log, libnvme_transport_handle_get_name(hdl), cfg.duration);
+			err = performance_stats_print(log,
+				libnvme_transport_handle_get_name(hdl),
+				cfg.duration);
 		else
 			d_raw((unsigned char *)log, log_size);
 	} else if (err > 0) {
