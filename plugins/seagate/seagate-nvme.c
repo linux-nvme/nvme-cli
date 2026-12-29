@@ -1570,6 +1570,7 @@ static int get_host_tele(int argc, char **argv, struct command *acmd, struct plu
 	cfg.log_id = (cfg.log_id << 8) | 0x07;
 	nvme_init_get_log(&cmd, cfg.namespace_id, cfg.log_id, NVME_CSI_NVM,
 			  (void *)(&tele_log), sizeof(tele_log));
+	cmd.cdw10 |= NVME_SET(cfg.log_id >> 8, LOG_CDW10_LSP);
 	err = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (!err) {
 		maxBlk = tele_log.tele_data_area3;
