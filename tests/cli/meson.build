@@ -456,6 +456,10 @@ if python3.found()
         subdir('transcend')
     endif
 
+    if 'toshiba' in selected_plugins
+        subdir('toshiba')
+    endif
+
     if 'solidigm' in selected_plugins
         subdir('solidigm')
     endif
