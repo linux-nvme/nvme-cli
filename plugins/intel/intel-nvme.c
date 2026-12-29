@@ -1599,13 +1599,15 @@ static int enable_lat_stats_tracking(int argc, char **argv,
 
 	enum Option option = None;
 
-	if (cfg.enable && cfg.disable)
-		nvme_show_error("Cannot enable and disable simultaneously.");
-	else if (cfg.enable || cfg.disable)
-		option = cfg.enable;
-
 	if (err)
 		return err;
+
+	if (cfg.enable && cfg.disable) {
+		nvme_show_error("Cannot enable and disable simultaneously.");
+		return -EINVAL;
+	}
+	if (cfg.enable || cfg.disable)
+		option = cfg.enable;
 
 	switch (option) {
 	case None:
