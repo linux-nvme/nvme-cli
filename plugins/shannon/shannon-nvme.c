@@ -16,6 +16,7 @@
 #include "nvme-cmds.h"
 #include "nvme-print.h"
 #include "plugin.h"
+#include "plugins/cmds-feat/feat-print.h"
 #include "plugins/cmds-id/id.h"
 
 enum {
@@ -236,8 +237,13 @@ static int get_additional_feature(int argc, char **argv, struct command *acmd, s
 
 	err = nvme_get_features(hdl, cfg.namespace_id, cfg.feature_id, cfg.sel,
 			cfg.cdw11, 0, buf, cfg.data_len, &result);
-	if (err > 0)
-		nvme_show_status(err);
+	if (err) {
+		nvme_show_err(err, "get-additional-feature");
+		return err;
+	}
+
+	nvme_show_feature(cfg.feature_id, cfg.sel, result, buf, cfg.data_len,
+			  cfg.raw_binary ? BINARY : NORMAL);
 
 	return err;
 }
