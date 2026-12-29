@@ -472,6 +472,10 @@ if python3.found()
         subdir('inspur')
     endif
 
+    if 'innogrit' in selected_plugins
+        subdir('innogrit')
+    endif
+
     if 'memblaze' in selected_plugins
         subdir('memblaze')
     endif
