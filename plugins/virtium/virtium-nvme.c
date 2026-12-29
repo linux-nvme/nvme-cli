@@ -1077,6 +1077,7 @@ static int vt_save_smart_to_vtview_log(int argc, char **argv,
 		ret = vt_add_entry_to_log(hdl, nvme_args.device, &cfg);
 		if (ret) {
 			nvme_show_error("Cannot update driver log");
+			err = ret;
 			break;
 		}
 
