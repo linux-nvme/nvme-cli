@@ -9,6 +9,8 @@
 
 #include <libnvme.h>
 
+#include <ccan/array_size/array_size.h>
+
 #include <shared/compiler-attributes-util.h>
 #include <shared/string-util.h>
 
@@ -266,6 +268,11 @@ static int innogrit_vsc_getcdump(int argc, char **argv, struct command *acmd,
 		if (cdumpinfo.sig == 0x5a5b5c5d) {
 			busevsc = true;
 			ipackcount = cdumpinfo.ipackcount;
+			if (ipackcount > ARRAY_SIZE(cdumpinfo.cdumppack)) {
+				nvme_show_error("invalid cdump pack count %u",
+						ipackcount);
+				return -EINVAL;
+			}
 			if (ipackcount == 0) {
 				itotal = 0;
 			} else {
