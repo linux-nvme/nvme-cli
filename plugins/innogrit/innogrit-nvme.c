@@ -44,12 +44,16 @@ static int getlogpage(struct libnvme_transport_handle *hdl, unsigned char ilogid
 		      __u64 *result)
 {
 	struct libnvme_passthru_cmd cmd;
+	int ret;
 
 	nvme_init_get_log(&cmd, NVME_NSID_ALL, ilogid, NVME_CSI_NVM,
 			  data, data_len);
 	cmd.cdw10 |= NVME_SET(ilsp, LOG_CDW10_LSP);
 
-	return libnvme_get_log(hdl, &cmd, true, NVME_LOG_PAGE_PDU_SIZE);
+	ret = libnvme_get_log(hdl, &cmd, true, NVME_LOG_PAGE_PDU_SIZE);
+	if (!ret && result)
+		*result = cmd.result;
+	return ret;
 }
 
 static int getvsctype(struct libnvme_transport_handle *hdl)
