@@ -899,6 +899,7 @@ int io_latency_histogram(char *file, char *buf, int print, int logid)
 	int i, index;
 	const char *unit[2];
 	unsigned int *revision = (unsigned int *)buf;
+	int err = 0;
 
 	if (!fdi)
 		nvme_show_error("Failed to create %s: %s", file, libnvme_strerror(saved_errno));
@@ -956,11 +957,12 @@ int io_latency_histogram(char *file, char *buf, int print, int logid)
 					 (unsigned int *)buf, print);
 	} else {
 		fPRINT_PARAM1("Unsupported io latency histogram revision\n");
+		err = -EINVAL;
 	}
 
 	if (fdi)
 		fclose(fdi);
-	return fdi ? 0 : -saved_errno;
+	return fdi ? err : -saved_errno;
 }
 
 static int mb_lat_stats_log_print(int argc, char **argv, struct command *acmd, struct plugin *plugin)
