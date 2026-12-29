@@ -724,16 +724,14 @@ static int mb_high_latency_log_print(int argc, char **argv, struct command *acmd
 	glp_high_latency_show_bar(fdi, DO_PRINT_FLAG);
 	err = nvme_get_log_simple(hdl, GLP_ID_VU_GET_HIGH_LATENCY_LOG, &buf, sizeof(buf));
 
-	while (1) {
+	while (!err) {
 		if (!glp_high_latency(fdi, buf, LOG_PAGE_SIZE, DO_PRINT_FLAG))
 			break;
 		err = nvme_get_log_simple(hdl, GLP_ID_VU_GET_HIGH_LATENCY_LOG,
 					  &buf, sizeof(buf));
-		if (err) {
-			nvme_show_status(err);
-			break;
-		}
 	}
+	if (err)
+		nvme_show_status(err);
 
 	if (fdi)
 		fclose(fdi);
