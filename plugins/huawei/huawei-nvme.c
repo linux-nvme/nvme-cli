@@ -268,7 +268,8 @@ static unsigned int huawei_get_ns_len(struct huawei_list_item *list_items, unsig
 	unsigned int min_len = default_len;
 
 	for (i = 0 ; i < len ; i++)
-		min_len = choose_len(min_len, strlen(list_items->ns_name), default_len);
+		min_len = choose_len(min_len, strlen(list_items[i].ns_name),
+				     default_len);
 
 	return min_len;
 }
@@ -280,7 +281,9 @@ static int huawei_get_array_len(struct huawei_list_item *list_items, unsigned in
 	int min_len = default_len;
 
 	for (i = 0 ; i < len ; i++)
-		min_len = choose_len(min_len, strlen(list_items->array_name), default_len);
+		min_len = choose_len(min_len,
+				     strlen(list_items[i].array_name),
+				     default_len);
 
 	return min_len;
 }
