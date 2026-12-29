@@ -42,6 +42,25 @@ class TestMemblazeLatLog(MockTestCase):
                       result.stderr)
         self.assertEqual(self.server.admin_cmds(OPC_SET_FEATURES), [])
 
+    def test_switch_other_than_0_or_1_is_refused(self):
+        """p1 is a single bit, 2 would set bit 16."""
+        result = self.run_lat_log('--param', '2,100')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('invalid on/off value 2', result.stderr)
+        self.assertEqual(self.server.admin_cmds(OPC_SET_FEATURES), [])
+
+    def test_threshold_checked_when_disabling(self):
+        """A threshold above 32767 would set bit 15, the enable bit."""
+        result = self.run_lat_log('--param', '0,40000')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('invalid high io latency threshold 40000',
+                      result.stderr)
+        self.assertEqual(self.server.admin_cmds(OPC_SET_FEATURES), [])
+
+    def test_disable_with_threshold(self):
+        self.assertOk(self.run_lat_log('--param', '0,100'))
+        self.assertEqual(self.sent_cdw11(), [100])
+
 
 if __name__ == '__main__':
     main()
