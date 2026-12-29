@@ -1584,8 +1584,12 @@ static int get_host_tele(int argc, char **argv, struct command *acmd, struct plu
 				   tele_log.tele_data_area1, tele_log.tele_data_area2, tele_log.tele_data_area3);
 
 			d((unsigned char *)(&tele_log), sizeof(tele_log), 16, 1);
-		} else
-			seaget_d_raw((unsigned char *)(&tele_log), sizeof(tele_log), dump_fd);
+		} else {
+			err = seaget_d_raw((unsigned char *)(&tele_log),
+					   sizeof(tele_log), dump_fd);
+			if (err)
+				return err;
+		}
 	} else {
 		nvme_show_err(err, "log page");
 	}
@@ -1624,8 +1628,14 @@ static int get_host_tele(int argc, char **argv, struct command *acmd, struct plu
 				printf("\nBlock # :%d to %d\n", blkCnt + 1, blkCnt + blksToGet);
 
 				d((unsigned char *)log, bytesToGet, 16, 1);
-			} else
-				seaget_d_raw((unsigned char *)log, bytesToGet, dump_fd);
+			} else {
+				err = seaget_d_raw((unsigned char *)log,
+						   bytesToGet, dump_fd);
+				if (err) {
+					free(log);
+					return err;
+				}
+			}
 		} else {
 			nvme_show_err(err, "log page");
 			free(log);
@@ -1693,8 +1703,12 @@ static int get_ctrl_tele(int argc, char **argv, struct command *acmd, struct plu
 				   tele_log.tele_data_area1, tele_log.tele_data_area2, tele_log.tele_data_area3);
 
 			d((unsigned char *)(&tele_log), sizeof(tele_log), 16, 1);
-		} else
-			seaget_d_raw((unsigned char *)(&tele_log), sizeof(tele_log), dump_fd);
+		} else {
+			err = seaget_d_raw((unsigned char *)(&tele_log),
+					   sizeof(tele_log), dump_fd);
+			if (err)
+				return err;
+		}
 	} else {
 		nvme_show_err(err, "log page");
 	}
@@ -1730,8 +1744,14 @@ static int get_ctrl_tele(int argc, char **argv, struct command *acmd, struct plu
 				printf("\nBlock # :%d to %d\n", blkCnt + 1, blkCnt + blksToGet);
 
 				d((unsigned char *)log, bytesToGet, 16, 1);
-			} else
-				seaget_d_raw((unsigned char *)log, bytesToGet, dump_fd);
+			} else {
+				err = seaget_d_raw((unsigned char *)log,
+						   bytesToGet, dump_fd);
+				if (err) {
+					free(log);
+					return err;
+				}
+			}
 		} else {
 			nvme_show_err(err, "log page");
 			free(log);
@@ -1747,11 +1767,25 @@ static int get_ctrl_tele(int argc, char **argv, struct command *acmd, struct plu
 	return err;
 }
 
-void
+int
 seaget_d_raw(unsigned char *buf, int len, int fd)
 {
-	if (write(fd, (void *)buf, len) <= 0)
-		printf("%s: Write Failed\n", __func__);
+	while (len > 0) {
+		ssize_t n = write(fd, buf, len);
+
+		if (n < 0 && errno == EINTR)
+			continue;
+		if (n <= 0) {
+			int err = n < 0 ? -errno : -EIO;
+
+			nvme_show_perror("write");
+			return err;
+		}
+		buf += n;
+		len -= n;
+	}
+
+	return 0;
 }
 
 
@@ -1811,7 +1845,10 @@ static int vs_internal_log(int argc, char **argv, struct command *acmd, struct p
 		maxBlk = tele_log.tele_data_area3;
 		offset += 512;
 
-		seaget_d_raw((unsigned char *)(&tele_log), sizeof(tele_log), dump_fd);
+		err = seaget_d_raw((unsigned char *)(&tele_log),
+				   sizeof(tele_log), dump_fd);
+		if (err)
+			goto out;
 	} else {
 		nvme_show_err(err, "log page");
 	}
@@ -1845,8 +1882,12 @@ static int vs_internal_log(int argc, char **argv, struct command *acmd, struct p
 		if (!err) {
 			offset += (__le64)bytesToGet;
 
-			seaget_d_raw((unsigned char *)log, bytesToGet, dump_fd);
-
+			err = seaget_d_raw((unsigned char *)log, bytesToGet,
+					   dump_fd);
+			if (err) {
+				free(log);
+				goto out;
+			}
 		} else {
 			nvme_show_err(err, "log page");
 			free(log);

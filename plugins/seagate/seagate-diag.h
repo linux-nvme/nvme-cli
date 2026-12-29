@@ -377,6 +377,6 @@ typedef enum
 
 #define TELEMETRY_BLOCKS_TO_READ       8
 
-void seaget_d_raw(unsigned char *buf, int len, int fd);
+int seaget_d_raw(unsigned char *buf, int len, int fd);
 
 #define DP_CLASS_ID_FULL 0
