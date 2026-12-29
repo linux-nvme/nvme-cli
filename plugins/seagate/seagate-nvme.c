@@ -1453,7 +1453,8 @@ static int clear_fw_activate_history(int argc, char **argv, struct command *acmd
 		err = nvme_set_features(hdl, 0, 0xC1, 0, 0x80000000, 0, 0, 0, 0, NULL,
 				0, &result);
 		if (err)
-			nvme_show_error("%s: couldn't clear PCIe correctable errors",
+			nvme_show_error(
+				"%s: couldn't clear FW activation history",
 				__func__);
 	}
 
