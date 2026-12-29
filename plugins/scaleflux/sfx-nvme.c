@@ -1289,6 +1289,7 @@ static int nvme_dump_evtlog(struct libnvme_transport_handle *hdl, __u32 namespac
 
 		if (fwrite(log, 1, len, fd) != len) {
 			nvme_show_error("Failed to write evtlog to file");
+			err = -EIO;
 			goto close_fd;
 		}
 
@@ -1317,6 +1318,7 @@ static int nvme_dump_evtlog(struct libnvme_transport_handle *hdl, __u32 namespac
 		}
 		if (fread(pevent_log_info, 1, log_len, fd) != log_len) {
 			nvme_show_error("Failed to read evtlog to buffer");
+			err = -EIO;
 			goto close_fd;
 		}
 
