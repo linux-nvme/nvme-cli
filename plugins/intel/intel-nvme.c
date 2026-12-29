@@ -637,7 +637,7 @@ static void show_lat_stats_bucket(struct intel_lat_stats *stats,
 	set_unit_string(buffer, upper_us, fu, end_type);
 	printf("%-*s", COL_WIDTH, buffer);
 
-	printf("%-*d\n", COL_WIDTH, stats->data[i]);
+	printf("%-*u\n", COL_WIDTH, stats->data[i]);
 }
 
 static void show_optane_lat_stats_bucket(struct optane_lat_stats *stats,
