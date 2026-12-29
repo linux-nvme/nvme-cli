@@ -855,7 +855,8 @@ static void vt_parse_detail_identify(const struct nvme_id_ctrl *ctrl)
 	shr_bin_to_hex(s, sizeof(s), &buf[312], 4,
 		       SHR_HEX_UPPER | SHR_HEX_REVERSE);
 	printf("        \"Value\":\"%sh\",\n", s);
-	printf("        \"Number of RPMB Units\":\"%u\",\n", (temp & 0x00000003));
+	printf("        \"Number of RPMB Units\":\"%u\",\n",
+	       temp & NVME_CTRL_RPMBS_NR_UNITS);
 	snprintf(s, sizeof(s),
 		 NVME_CTRL_RPMBS_AUTHM(temp) ? "Reserved" : "HMAC SHA-256");
 	printf("        \"Authentication Method\":\"%u: %s\",\n",
