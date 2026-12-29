@@ -691,7 +691,7 @@ static int sfx_get_bad_block(int argc, char **argv, struct command *acmd, struct
 	}
 
 	free(data_buf);
-	return 0;
+	return err;
 }
 
 static void show_cap_info(struct sfx_freespace_ctx *ctx)
