@@ -1628,6 +1628,8 @@ static int get_host_tele(int argc, char **argv, struct command *acmd, struct plu
 				seaget_d_raw((unsigned char *)log, bytesToGet, dump_fd);
 		} else {
 			nvme_show_err(err, "log page");
+			free(log);
+			return err;
 		}
 
 		blkCnt += blksToGet;
@@ -1732,6 +1734,8 @@ static int get_ctrl_tele(int argc, char **argv, struct command *acmd, struct plu
 				seaget_d_raw((unsigned char *)log, bytesToGet, dump_fd);
 		} else {
 			nvme_show_err(err, "log page");
+			free(log);
+			return err;
 		}
 
 		blkCnt += blksToGet;
@@ -1845,6 +1849,8 @@ static int vs_internal_log(int argc, char **argv, struct command *acmd, struct p
 
 		} else {
 			nvme_show_err(err, "log page");
+			free(log);
+			goto out;
 		}
 
 		blkCnt += blksToGet;
