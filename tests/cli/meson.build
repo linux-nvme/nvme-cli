@@ -479,4 +479,8 @@ if python3.found()
     if 'ymtc' in selected_plugins
         subdir('ymtc')
     endif
+
+    if 'ssstc' in selected_plugins
+        subdir('ssstc')
+    endif
 endif
