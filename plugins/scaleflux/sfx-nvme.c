@@ -545,6 +545,7 @@ static int get_lat_stats_log(int argc, char **argv, struct command *acmd, struct
 		} else {
 			nvme_show_error("ScaleFlux IO %s Command Latency Statistics Invalid Version Maj %d Min %d",
 				    cfg.write ? "Write" : "Read", stats.ver.maj, stats.ver.min);
+			err = -EINVAL;
 		}
 	} else if (err > 0) {
 		nvme_show_status(err);
