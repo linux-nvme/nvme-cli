@@ -596,7 +596,11 @@ static int mb_set_high_latency_log(int argc, char **argv, struct command *acmd,
 		nvme_show_error("setfeature: invalid formats %s", cfg.param);
 		return -EINVAL;
 	}
-	if ((param1 == 1) && (param2 < P2MIN || param2 > P2MAX)) {
+	if (param1 != 0 && param1 != 1) {
+		nvme_show_error("setfeature: invalid on/off value %d", param1);
+		return -EINVAL;
+	}
+	if ((param1 == 1 && param2 < P2MIN) || param2 > P2MAX) {
 		nvme_show_error("setfeature: invalid high io latency threshold %d", param2);
 		return -EINVAL;
 	}
