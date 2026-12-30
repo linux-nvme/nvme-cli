@@ -270,6 +270,30 @@ class LmMigrationSendTest(MockTestCase):
                       result.stderr)
         self.assertEqual(self.send_cmds(), [])
 
+    def test_set_controller_state_rejects_short_files(self):
+        path = os.path.join(self.tmp, 'short-state.bin')
+        for size in (0, 3, 15):
+            with self.subTest(size=size):
+                with open(path, 'wb') as f:
+                    f.write(bytes(range(size)))
+                result = self.nvme('lm', 'migration-send', self.ctrl,
+                                   '--sel=2', '--numd=4',
+                                   f'--input-file={path}')
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('failed to read controller state data',
+                              result.stderr)
+                self.assertIn('Input/output error', result.stderr)
+                self.assertEqual(self.send_cmds(), [])
+
+    def test_set_controller_state_reports_read_error(self):
+        result = self.nvme('lm', 'migration-send', self.ctrl,
+                           '--sel=2', '--numd=4',
+                           f'--input-file={self.tmp}')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('failed to read controller state data', result.stderr)
+        self.assertIn('Is a directory', result.stderr)
+        self.assertEqual(self.send_cmds(), [])
+
     def test_suspend_refuses_state_fields(self):
         result = self.nvme('lm', 'migration-send', self.ctrl, '--sel=0',
                            '--csvi=1')
