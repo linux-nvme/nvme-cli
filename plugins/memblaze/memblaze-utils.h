@@ -107,7 +107,7 @@ struct nvme_memblaze_smart_log_item {
 		} power;
 		struct thermal_throttle_mb {
 			__u8 on;
-			__u32 count;
+			__le32 count;
 		} thermal_throttle;
 		struct temperature_p {
 			__le16 max;
