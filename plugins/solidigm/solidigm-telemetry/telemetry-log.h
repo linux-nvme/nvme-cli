@@ -20,7 +20,8 @@
 #endif
 
 #define VA_ARGS(...), ##__VA_ARGS__
-#define SOLIDIGM_LOG_WARNING(format, ...) fprintf(stderr, format"\n" VA_ARGS(__VA_ARGS__))
+#define SLDM_WARN(format, ...) \
+	fprintf(stderr, "Warning: " format "\n" VA_ARGS(__VA_ARGS__))
 
 #define MEMBER_SIZE(type, member) sizeof(((type *)0)->member)
 

@@ -104,8 +104,7 @@ static bool telemetry_log_get_value(const struct telemetry_log *tl,
 
 warning:
 	if (!tl->has_tlv)
-		SOLIDIGM_LOG_WARNING("Warning: %s From JSON path '%s'",
-				     warning, json_path);
+		SLDM_WARN("%s From JSON path '%s'", warning, json_path);
 	return false;
 }
 
@@ -134,16 +133,15 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 	uint32_t array_size_dimension[MAX_ARRAY_RANK] = { 0 };
 
 	if (!json_object_object_get_ex(struct_def, "name", &obj)) {
-		SOLIDIGM_LOG_WARNING("Warning: Structure definition missing property 'name': %s",
-				     json_object_to_json_string(struct_def));
+		SLDM_WARN("Structure definition missing property 'name': %s",
+			  json_object_to_json_string(struct_def));
 		return  -1;
 	}
 
 	name = json_object_get_string(obj);
 	if (!name) {
-		SOLIDIGM_LOG_WARNING(
-			"Warning: Structure definition property 'name' is NULL: %s",
-				     json_object_to_json_string(struct_def));
+		SLDM_WARN("Structure definition property 'name' is NULL: %s",
+			  json_object_to_json_string(struct_def));
 		return  -1;
 	}
 
@@ -163,26 +161,24 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 	if (json_object_object_get_ex(struct_def, "type", &obj)) {
 		type = json_object_get_string(obj);
 		if (!type) {
-			SOLIDIGM_LOG_WARNING(
-				"Warning: Structure '%s' property 'type' is not a string.",
+			SLDM_WARN(
+				"Structure '%s' property 'type' is not a string.",
 				json_path);
 			return -1;
 		}
 	}
 
 	if (!json_object_object_get_ex(struct_def, "offsetBit", &obj)) {
-		SOLIDIGM_LOG_WARNING(
-			    "Warning: Structure '%s' missing property 'offsetBit'.",
-			    json_path);
+		SLDM_WARN("Structure '%s' missing property 'offsetBit'.",
+			  json_path);
 		return  -1;
 	}
 
 	offset_bit = json_object_get_uint64(obj);
 
 	if (!json_object_object_get_ex(struct_def, "sizeBit", &obj)) {
-		SOLIDIGM_LOG_WARNING(
-			    "Warning: Structure '%s' missing property 'sizeBit'.",
-			    json_path);
+		SLDM_WARN("Structure '%s' missing property 'sizeBit'.",
+			  json_path);
 		return  -1;
 	}
 
@@ -198,22 +194,20 @@ static int telemetry_structure_parse_with_path(const struct telemetry_log *tl,
 
 	if (!json_object_object_get_ex(struct_def, "arraySize",
 				       &obj_arraySizeArray)) {
-		SOLIDIGM_LOG_WARNING(
-			    "Warning: Structure '%s' missing property 'arraySize'.",
-			    json_path);
+		SLDM_WARN("Structure '%s' missing property 'arraySize'.",
+			  json_path);
 		return  -1;
 	}
 
 	array_rank = json_object_array_length(obj_arraySizeArray);
 	if (!array_rank) {
-		SOLIDIGM_LOG_WARNING(
-			    "Warning: '%s' arraySize does not support flexible arrays.",
-			    json_path);
+		SLDM_WARN("'%s' arraySize does not support flexible arrays.",
+			  json_path);
 		return -1;
 	}
 	if (array_rank > MAX_ARRAY_RANK) {
-		SOLIDIGM_LOG_WARNING(
-		    "Warning: Structure '%s' 'arraySize' exceeds maximum %d dimensions.",
+		SLDM_WARN(
+		    "Structure '%s' 'arraySize' exceeds maximum %d dimensions.",
 		    json_path, MAX_ARRAY_RANK);
 		return -1;
 	}
@@ -432,7 +426,7 @@ static int telemetry_log_data_area_get_offset(const struct telemetry_log *tl,
 	if (last < *offset)
 		return -1; /* DA is absent or empty, skip silently */
 	if ((*offset > tl->log_size) || (last > tl->log_size)) {
-		SOLIDIGM_LOG_WARNING("Warning: Data Area %d don't fit this Telemetry log.", da);
+		SLDM_WARN("Data Area %d don't fit this Telemetry log.", da);
 		return -1;
 	}
 
@@ -453,7 +447,7 @@ static int telemetry_log_nlog_parse(const struct telemetry_log *tl, struct json_
 			name = json_object_get_string(jobj);
 		if (json_object_object_get_ex(metadata, "mediaBankId", &jobj))
 			media_bank = json_object_get_int(jobj);
-		SOLIDIGM_LOG_WARNING("%s:%d do not fit this log dump.", name, media_bank);
+		SLDM_WARN("%s:%d do not fit this log dump.", name, media_bank);
 		return -1;
 	}
 	return solidigm_nlog_parse(((char *) tl->log) + nlog_file_offset,
@@ -523,16 +517,17 @@ static void telemetry_log_data_area_toc_parse(const struct telemetry_log *tl,
 
 		if ((char *)&toc->items[i] >
 			(((char *)toc) + da_size - sizeof(const struct toc_item))) {
-			SOLIDIGM_LOG_WARNING(
-			    "Warning: Data Area %d, Table of Contents item %d crossed Data Area size.",
+			SLDM_WARN(
+			    "Data Area %d, Table of Contents item %d crossed Data Area size.",
 			    da, i);
 			return;
 		}
 
 		obj_offset = toc->items[i].OffsetBytes;
 		if ((obj_offset + sizeof(const struct telemetry_object_header)) > da_size) {
-			SOLIDIGM_LOG_WARNING(
-			    "Warning: Data Area %d, item %d data, crossed Data Area size.", da, i);
+			SLDM_WARN(
+				"Data Area %d, item %d data, crossed Data Area size.",
+				da, i);
 			continue;
 		}
 
@@ -680,8 +675,7 @@ static void telemetry_log_data_area_parse(struct telemetry_log *tl,
 	if (telemetry_log_data_area_get_offset(tl, da, &da_offset, &da_size))
 		return;
 	if (da_size < 2) {
-		SOLIDIGM_LOG_WARNING(
-		    "Warning: Data Area %d is too small for its header.", da);
+		SLDM_WARN("Data Area %d is too small for its header.", da);
 		return;
 	}
 

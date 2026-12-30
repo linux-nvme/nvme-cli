@@ -133,8 +133,9 @@ int solidigm_nlog_parse(const char *buffer, uint64_t buff_size,	struct json_obje
 				       tail_mismatches[best_offset][i].prev,
 				       tail_mismatches[best_offset][i].miss);
 
-		SOLIDIGM_LOG_WARNING("Warning: obj:%d-%d with %d header sequence mismatches ( %s).",
-				      obj_id, media_bank, smaller_tail_count, str_mismatches);
+		SLDM_WARN("obj:%d-%d with %d header sequence mismatches ( %s).",
+			  obj_id, media_bank, smaller_tail_count,
+			  str_mismatches);
 	}
 	nlog_get_events(nlog, nlog_size, best_offset, formats, events, NULL);
 

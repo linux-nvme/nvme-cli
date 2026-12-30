@@ -293,7 +293,7 @@ bool solidigm_telemetry_log_header_parse(const struct telemetry_log *tl)
 	struct json_object *header;
 
 	if (tl->log_size < sizeof(const struct nvme_telemetry_log)) {
-		SOLIDIGM_LOG_WARNING("Telemetry log too short.");
+		SLDM_WARN("Telemetry log too short.");
 		return false;
 	}
 

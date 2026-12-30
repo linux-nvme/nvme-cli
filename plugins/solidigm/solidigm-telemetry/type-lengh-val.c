@@ -37,9 +37,7 @@ void sldm_tlv_parse(const struct telemetry_log *tl,
 		      "Self-describing telemetry object header must be 32 bytes");
 
 	if (da_size < obj_offset) {
-		SOLIDIGM_LOG_WARNING(
-			"Warning: Data Area %d is too small for its SD header.",
-			da);
+		SLDM_WARN("Data Area %d is too small for its SD header.", da);
 		return;
 	}
 
@@ -55,8 +53,8 @@ void sldm_tlv_parse(const struct telemetry_log *tl,
 		struct json_object *structure_definition = NULL;
 
 		if (remaining < sizeof(*header)) {
-			SOLIDIGM_LOG_WARNING(
-			    "Warning: Data Area %d, SD object %u header crossed Data Area size.",
+			SLDM_WARN(
+			    "Data Area %d, SD object %u header crossed Data Area size.",
 			    da, object_index);
 			return;
 		}
@@ -67,8 +65,8 @@ void sldm_tlv_parse(const struct telemetry_log *tl,
 			break;
 		object_size = le32_to_cpu(header->SizeBytes);
 		if (object_size > remaining - sizeof(*header)) {
-			SOLIDIGM_LOG_WARNING(
-			    "Warning: Data Area %d, SD object %u data (%u) crossed Data Area size.",
+			SLDM_WARN(
+			    "Data Area %d, SD object %u data (%u) crossed Data Area size.",
 			    da, object_index, (unsigned int)object_size);
 			return;
 		}
@@ -129,7 +127,7 @@ void sldm_tlv_parse(const struct telemetry_log *tl,
 						json_object_get_string(
 							struct_name_obj);
 
-				SOLIDIGM_LOG_WARNING(
+				SLDM_WARN(
 					"DA %d SD object %u(%s) def > %llu bits",
 					da, object_index, struct_name,
 					(unsigned long long)available_bits);
