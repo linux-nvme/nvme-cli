@@ -15,7 +15,7 @@
 #define SIZE_MB		            0x100000
 
 struct evlg_flush_hdr {
-	unsigned int signature;
+	__le32 signature;
 	unsigned int fw_ver[2];
 	unsigned int fw_type : 8;
 	unsigned int log_type : 8;
@@ -59,12 +59,12 @@ struct drvinfo_t {
 };
 
 struct cdump_pack {
-	unsigned int ilenth;
+	__le32 ilenth;
 	char fwver[8];
 };
 
 struct cdumpinfo {
-	unsigned int sig;
-	unsigned int ipackcount;
+	__le32 sig;
+	__le32 ipackcount;
 	struct cdump_pack cdumppack[32];
 };
