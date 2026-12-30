@@ -94,6 +94,8 @@ OPTIONS
 -f <file>::
 --input-file=<file>::
 	Controller State Data input file
+	The file must contain at least four times --numd bytes. An incomplete
+	or failed read returns an error without submitting Migration Send.
 
 include::global-options.txt[]
 
