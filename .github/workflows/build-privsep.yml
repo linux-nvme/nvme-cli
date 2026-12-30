@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:
-      image: ghcr.io/linux-nvme/fedora:latest
+      image: ghcr.io/linux-nvme/containers/nvme-cli-fedora:next
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       # The privsep tests skip as root, and the sandbox runs in process
