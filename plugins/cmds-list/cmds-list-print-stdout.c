@@ -1109,6 +1109,103 @@ static void stdout_subsystem_topology(struct libnvme_subsystem *s,
 	}
 }
 
+static void stdout_queue_io_cpu(char *buf, size_t len, int io_cpu)
+{
+	if (io_cpu < 0)
+		snprintf(buf, len, "unbound");
+	else
+		snprintf(buf, len, "%d", io_cpu);
+}
+
+static void stdout_subsystem_topology_queues(struct libnvme_subsystem *s)
+{
+	struct nvme_queue_attrs attrs;
+	struct libnvme_ctrl *c;
+	char io_cpu[16];
+	int qid;
+
+	libnvme_subsystem_for_each_ctrl(s, c) {
+		bool first = true;
+
+		for (qid = 1; qid <= nvme_ctrl_nr_io_queues(c); qid++) {
+			if (!nvme_ctrl_read_queue_attrs(c, qid, &attrs))
+				continue;
+
+			if (first) {
+				printf(" +- %s queues\n",
+				       libnvme_ctrl_get_name(c));
+				printf(" \\\n");
+				first = false;
+			}
+
+			stdout_queue_io_cpu(io_cpu, sizeof(io_cpu),
+					    attrs.io_cpu);
+			printf("  +- queue %d io_cpu=%s managed=%d\n",
+			       qid, io_cpu, attrs.managed);
+		}
+	}
+}
+
+static void stdout_tabular_subsystem_topology_queues(
+		struct libnvme_subsystem *s)
+{
+	struct shr_table_column columns[] = {
+		{"Controller", LEFT, AUTO_WIDTH},
+		{"Queue",      LEFT, AUTO_WIDTH},
+		{"IOCPU",      LEFT, AUTO_WIDTH},
+		{"Managed",    LEFT, AUTO_WIDTH},
+	};
+	struct nvme_queue_attrs attrs;
+	struct libnvme_ctrl *c;
+	struct shr_table *t;
+	bool empty = true;
+	char buf[16];
+	int qid, row;
+
+	t = shr_table_create();
+	if (!t) {
+		nvme_show_error("Failed to init subsys queues table");
+		return;
+	}
+
+	if (shr_table_add_columns(t, columns, ARRAY_SIZE(columns)) < 0) {
+		nvme_show_error("Failed to add subsys queues columns");
+		goto free_tbl;
+	}
+
+	libnvme_subsystem_for_each_ctrl(s, c) {
+		for (qid = 1; qid <= nvme_ctrl_nr_io_queues(c); qid++) {
+			if (!nvme_ctrl_read_queue_attrs(c, qid, &attrs))
+				continue;
+
+			row = shr_table_get_row_id(t);
+			if (row < 0) {
+				nvme_show_error(
+					"Failed to add subsys queues row");
+				goto free_tbl;
+			}
+
+			shr_table_set_value_str(t, 0, row,
+					libnvme_ctrl_get_name(c), CENTERED);
+			snprintf(buf, sizeof(buf), "%d", qid);
+			shr_table_set_value_str(t, 1, row, buf, CENTERED);
+			stdout_queue_io_cpu(buf, sizeof(buf), attrs.io_cpu);
+			shr_table_set_value_str(t, 2, row, buf, CENTERED);
+			shr_table_set_value_str(t, 3, row,
+					attrs.managed ? "1" : "0", CENTERED);
+			shr_table_add_row(t, row);
+			empty = false;
+		}
+	}
+
+	if (!empty) {
+		printf("\n");
+		shr_table_print(t);
+	}
+free_tbl:
+	shr_table_free(t);
+}
+
 static void stdout_topology_tabular(struct libnvme_global_ctx *ctx)
 {
 	struct libnvme_host *h;
@@ -1137,6 +1234,9 @@ static void stdout_topology_tabular(struct libnvme_global_ctx *ctx)
 				stdout_tabular_subsystem_topology_multipath(s);
 			else
 				stdout_tabular_subsystem_topology(s);
+
+			if (stdout_list_print_ops.flags & VERBOSE)
+				stdout_tabular_subsystem_topology_queues(s);
 		}
 	}
 }
@@ -1170,6 +1270,9 @@ static void stdout_simple_topology(struct libnvme_global_ctx *ctx,
 				stdout_subsystem_topology_multipath(s, ranking);
 			else
 				stdout_subsystem_topology(s, ranking);
+
+			if (stdout_list_print_ops.flags & VERBOSE)
+				stdout_subsystem_topology_queues(s);
 		}
 	}
 }
