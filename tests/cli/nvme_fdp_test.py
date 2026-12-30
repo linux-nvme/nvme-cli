@@ -146,5 +146,47 @@ class FdpUpdateTest(FdpTestCase):
                 self.assertEqual(self.server.io_cmds(OPC_IO_MGMT_RECV), [])
 
 
+class FdpSetEventsTest(FdpTestCase):
+
+    def test_event_list_and_feature_fields(self):
+        for events in ((1,), (1, 0x80, 0xff), tuple(range(255))):
+            with self.subTest(count=len(events)):
+                before = len(self.server.admin_cmds(0x09))
+                self.assertOk(self.nvme(
+                    'fdp', 'set-events', self.ctrl, '--namespace-id=7',
+                    '--placement-handle=4660', '--enable', '--save',
+                    '--event-types=' + ','.join(map(str, events))))
+                commands = self.server.admin_cmds(0x09)[before:]
+                self.assertEqual(len(commands), 1)
+                cmd, = commands
+                self.assertEqual((cmd.nsid, cmd.cdw10, cmd.cdw11, cmd.cdw12),
+                                 (7, 1 << 31 | 0x1e,
+                                  len(events) << 16 | 0x1234, 1))
+                self.assertEqual(cmd.data_len, len(events))
+                self.assertEqual(cmd.data, bytes(events))
+
+    def test_disable_infers_namespace(self):
+        self.assertOk(self.nvme('fdp', 'set-events', self.ns, '--event-types=1'))
+        cmd, = self.server.admin_cmds(0x09)
+        self.assertEqual((cmd.nsid, cmd.cdw10, cmd.cdw11, cmd.cdw12),
+                         (1, 0x1e, 1 << 16, 0))
+        self.assertEqual(cmd.data, b'\x01')
+
+    def test_invalid_event_types_do_not_send(self):
+        for events in ('', '256', '65535', 'invalid',
+                       ','.join(map(str, range(256)))):
+            with self.subTest(events=events):
+                result = self.nvme('fdp', 'set-events', self.ns,
+                                   '--event-types=' + events)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(self.server.admin_cmds(0x09), [])
+
+    def test_controller_failure_propagates(self):
+        self.server.features[0x1e] = Reply(status=2)
+        result = self.nvme('fdp', 'set-events', self.ns, '--event-types=1')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Invalid Field in Command', result.stderr)
+
+
 if __name__ == '__main__':
     main()

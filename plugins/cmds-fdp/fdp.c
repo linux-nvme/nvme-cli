@@ -491,14 +491,19 @@ static int fdp_set_events(int argc, char **argv, struct command *acmd, struct pl
 		}
 	}
 
-	for (unsigned int i = 0; i < nev; i++)
+	for (unsigned int i = 0; i < nev; i++) {
+		if (evts[i] > UINT8_MAX) {
+			nvme_show_error("event type out of range (max 255)");
+			return -EINVAL;
+		}
 		buf[i] = (__u8)evts[i];
+	}
 
 	err = nvme_set_features(hdl, cfg.nsid, NVME_FEAT_FID_FDP_EVENTS, cfg.sv,
 			NVME_SET(nev, FEAT_FDPE_NOET) |
 			NVME_SET(cfg.ph, FEAT_FDPE_PHNDL),
 			cfg.enable ? 0x1 : 0x0,
-			0, 0, 0, buf, sizeof(buf), NULL);
+			0, 0, 0, buf, nev, NULL);
 	if (err) {
 		nvme_show_status(err);
 		return err;;

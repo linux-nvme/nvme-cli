@@ -19,6 +19,8 @@ DESCRIPTION
 For the NVMe device given, enable or disable a list of event types from being
 generated for the Reclaim Unit Handle reference by the specified Placement
 Handle.
+Event types are 8-bit values (0 to 255). The command transfers one byte per
+event type; up to 255 event types may be specified.
 
 OPTIONS
 -------
