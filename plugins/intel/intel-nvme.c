@@ -1101,7 +1101,7 @@ static int get_lat_stats_log(int argc, char **argv, struct command *acmd, struct
 		return err;
 
 	if (media_version[0] == 1000) {
-		__u32 thresholds[OPTANE_V1000_BUCKET_LEN] = {0};
+		__le32 thresholds[OPTANE_V1000_BUCKET_LEN] = {0};
 		__u64 result;
 
 		err = nvme_get_features(hdl, 0, 0xf7,
@@ -1117,10 +1117,10 @@ static int get_lat_stats_log(int argc, char **argv, struct command *acmd, struct
 		/* Update bucket thresholds to be printed */
 		if (cfg.write) {
 			for (int i = 0; i < OPTANE_V1000_BUCKET_LEN; i++)
-				v1000_bucket.write[i] = thresholds[i];
+				v1000_bucket.write[i] = le32_to_cpu(thresholds[i]);
 		} else {
 			for (int i = 0; i < OPTANE_V1000_BUCKET_LEN; i++)
-				v1000_bucket.read[i] = thresholds[i];
+				v1000_bucket.read[i] = le32_to_cpu(thresholds[i]);
 
 		}
 
@@ -1129,9 +1129,15 @@ static int get_lat_stats_log(int argc, char **argv, struct command *acmd, struct
 		 */
 		memcpy(&v1000_stats, (struct optane_lat_stats *)data,
 		       sizeof(struct optane_lat_stats));
+		for (int i = 0; i < ARRAY_SIZE(v1000_stats.data); i++)
+			v1000_stats.data[i] =
+				le64_to_cpu((__le64)v1000_stats.data[i]);
 	} else {
 		memcpy(&stats, (struct intel_lat_stats *)data,
 		       sizeof(struct intel_lat_stats));
+		for (int i = 0; i < ARRAY_SIZE(stats.data); i++)
+			stats.data[i] =
+				le32_to_cpu((__le32)stats.data[i]);
 	}
 
 	if (flags & JSON || cfg.json)
@@ -1140,11 +1146,9 @@ static int get_lat_stats_log(int argc, char **argv, struct command *acmd, struct
 		show_lat_stats(cfg.write);
 	else {
 		if (media_version[0] == 1000)
-			d_raw((unsigned char *)&v1000_stats,
-			      sizeof(v1000_stats));
+			d_raw(data, sizeof(v1000_stats));
 		else
-			d_raw((unsigned char *)&stats,
-			      sizeof(stats));
+			d_raw(data, sizeof(stats));
 	}
 
 	return 0;
@@ -1690,8 +1694,12 @@ static int set_lat_stats_thresholds(int argc, char **argv,
 		goto close_dev;
 	}
 
+	for (int i = 0; i < MEDIA_MAX_LEN; i++)
+		media_version[i] = le16_to_cpu((__le16)media_version[i]);
+
 	if (media_version[0] == 1000) {
 		int thresholds[OPTANE_V1000_BUCKET_LEN] = {0};
+		__le32 buf[OPTANE_V1000_BUCKET_LEN];
 
 		num = shr_parse_csv_int(cfg.bucket_thresholds,
 						      thresholds,
@@ -1703,8 +1711,11 @@ static int set_lat_stats_thresholds(int argc, char **argv,
 
 		}
 
+		for (int i = 0; i < OPTANE_V1000_BUCKET_LEN; i++)
+			buf[i] = cpu_to_le32(thresholds[i]);
+
 		err = nvme_set_features(hdl, nsid, fid, sv, cfg.write ? 0x1 : 0x0, cdw12,
-				0, 0, 0, thresholds, sizeof(thresholds), &result);
+				0, 0, 0, buf, sizeof(buf), &result);
 
 		if (err)
 			nvme_show_err(err, "Enable latency tracking");
