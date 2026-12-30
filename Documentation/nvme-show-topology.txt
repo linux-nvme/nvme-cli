@@ -14,6 +14,13 @@ DESCRIPTION
 -----------
 Show the topology of all NVMe subsystems.
 
+With --verbose, the I/O queues of the NVMe/TCP controllers are shown as
+well, if the kernel has the per-queue sysfs attributes (Linux 7.5 or
+later). For each queue, 'io_cpu' is the CPU which runs the socket work of
+the queue, or 'unbound' ('-1' in the JSON output) if the work is not bound
+to a CPU. 'managed' is 1 if the driver selected the CPU, and 0 if it was
+set through sysfs.
+
 OPTIONS
 -------
 -r <order>::
@@ -26,7 +33,17 @@ include::global-options.txt[]
 
 EXAMPLES
 --------
-nvme show-topology
+* Show the topology:
++
+------------
+# nvme show-topology
+------------
++
+* Show the topology with the CPU of each NVMe/TCP I/O queue:
++
+------------
+# nvme show-topology --verbose
+------------
 
 NVME
 ----

@@ -5,8 +5,10 @@
 
 #include <libnvme.h>
 
+#include <shared/parse-util.h>
 #include <shared/string-util.h>
 
+#include "cleanup.h"
 #include "cmds-list-print.h"
 #include "nvme-print.h"
 
@@ -82,6 +84,35 @@ void nvme_generic_full_path(struct libnvme_ns *n, char *path, size_t len)
 	 * it simple and just don't show the path at all.
 	 */
 	snprintf(path, len, "%s", libnvme_ns_get_generic_name(n));
+}
+
+int nvme_ctrl_nr_io_queues(struct libnvme_ctrl *c)
+{
+	const char *queue_count;
+	int count;
+
+	libnvme_ctrl_get_queue_count(c, &queue_count, NULL);
+	if (shr_parse_int(queue_count, &count))
+		return 0;
+
+	/* queue_count includes the admin queue */
+	return count - 1;
+}
+
+bool nvme_ctrl_read_queue_attrs(struct libnvme_ctrl *c, int qid,
+				struct nvme_queue_attrs *attrs)
+{
+	__cleanup_free char *io_cpu = NULL;
+	__cleanup_free char *managed = NULL;
+	char attr[32];
+
+	snprintf(attr, sizeof(attr), "queues/%d/io_cpu", qid);
+	io_cpu = libnvme_get_ctrl_attr(c, attr);
+	snprintf(attr, sizeof(attr), "queues/%d/managed", qid);
+	managed = libnvme_get_ctrl_attr(c, attr);
+
+	return !shr_parse_int(io_cpu, &attrs->io_cpu) &&
+	       !shr_parse_bool(managed, &attrs->managed);
 }
 
 void nvme_show_list_item(struct libnvme_ns *n, struct shr_table *t)

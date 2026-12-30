@@ -50,6 +50,24 @@ static inline bool subsystem_iopolicy_filter(const char *name, void *arg)
 	return true;
 }
 
+struct nvme_queue_attrs {
+	int io_cpu;	/* -1: unbound */
+	bool managed;	/* the driver selected io_cpu */
+};
+
+/*
+ * The number of I/O queues of @c. The queue IDs are 1 to this number.
+ */
+int nvme_ctrl_nr_io_queues(struct libnvme_ctrl *c);
+
+/*
+ * Read the sysfs attributes of the I/O queue @qid. Returns false if the
+ * queue doesn't have them: only nvme-tcp does, since Linux 7.5, and only
+ * while the queue is connected.
+ */
+bool nvme_ctrl_read_queue_attrs(struct libnvme_ctrl *c, int qid,
+				struct nvme_queue_attrs *attrs);
+
 /*
  * The printers of the libnvme tree and of nvme top. They run in process:
  * they read sysfs while printing.

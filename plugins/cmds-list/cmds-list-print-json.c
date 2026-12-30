@@ -709,6 +709,58 @@ static void json_print_nvme_subsystem_topology(struct libnvme_subsystem *s,
 	}
 }
 
+static struct json_object *json_ctrl_queues(struct libnvme_ctrl *c)
+{
+	struct json_object *queues = NULL;
+	struct nvme_queue_attrs attrs;
+	int qid;
+
+	for (qid = 1; qid <= nvme_ctrl_nr_io_queues(c); qid++) {
+		struct json_object *queue;
+
+		if (!nvme_ctrl_read_queue_attrs(c, qid, &attrs))
+			continue;
+
+		queue = json_create_object();
+		obj_add_int(queue, "QID", qid);
+		obj_add_int(queue, "IOCPU", attrs.io_cpu);
+		obj_add_bool(queue, "Managed", attrs.managed);
+
+		if (!queues)
+			queues = json_create_array();
+		array_add_obj(queues, queue);
+	}
+
+	return queues;
+}
+
+/* Only the controllers with per-queue attributes are listed */
+static void json_subsystem_topology_queues(struct libnvme_subsystem *s,
+					   struct json_object *subsystem_attrs)
+{
+	struct json_object *ctrls = NULL;
+	struct libnvme_ctrl *c;
+
+	libnvme_subsystem_for_each_ctrl(s, c) {
+		struct json_object *queues = json_ctrl_queues(c);
+		struct json_object *ctrl_attrs;
+
+		if (!queues)
+			continue;
+
+		ctrl_attrs = json_create_object();
+		obj_add_str(ctrl_attrs, "Name", libnvme_ctrl_get_name(c));
+		obj_add_array(ctrl_attrs, "Queues", queues);
+
+		if (!ctrls)
+			ctrls = json_create_array();
+		array_add_obj(ctrls, ctrl_attrs);
+	}
+
+	if (ctrls)
+		obj_add_array(subsystem_attrs, "Controllers", ctrls);
+}
+
 static void json_simple_topology(struct libnvme_global_ctx *ctx)
 {
 	struct json_object *host_attrs, *subsystem_attrs;
@@ -764,6 +816,10 @@ static void json_simple_topology(struct libnvme_global_ctx *ctx)
 
 			obj_add_array(subsystem_attrs, "Namespaces",
 				      namespaces);
+
+			if (verbose_mode())
+				json_subsystem_topology_queues(s,
+							       subsystem_attrs);
 		}
 		obj_add_array(host_attrs, "Subsystems", subsystems);
 		array_add_obj(a, host_attrs);

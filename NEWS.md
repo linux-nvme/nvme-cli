@@ -19,6 +19,12 @@
   outstanding Asynchronous Event Request commands and the pending
   events. Before, it printed only the version.
 
+* `nvme show-topology --verbose` shows the `io_cpu` and `managed` sysfs
+  attributes of each I/O queue of an NVMe/TCP controller: the CPU which
+  runs the socket work of the queue, and whether the driver selected it.
+  The JSON output has them in a new `Controllers` array of the
+  subsystem. This needs Linux 7.5 or later.
+
 ### Documentation
 
 * The documentation of the GitHub wiki moved into the source tree, as
