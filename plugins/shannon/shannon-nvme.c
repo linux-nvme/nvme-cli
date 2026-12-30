@@ -51,7 +51,7 @@ struct nvme_shannon_smart_log_item {
 		} wear_level;
 		struct thermal_throttle {
 			__u8	st;
-			__u32	count;
+			__le32	count;
 		} thermal_throttle;
 	};
 	__u8			_resv;
@@ -98,7 +98,7 @@ static void show_shannon_smart_log(struct nvme_shannon_smart_log *smart,
 	printf("thermal_throttle_status         : %3d%%       CurTTSta: %u%%, TTCnt: %u\n",
 	       smart->items[THERMAL_THROTTLE].norm,
 	       smart->items[THERMAL_THROTTLE].thermal_throttle.st,
-	       smart->items[THERMAL_THROTTLE].thermal_throttle.count);
+	       le32_to_cpu(smart->items[THERMAL_THROTTLE].thermal_throttle.count));
 	printf("retry_buffer_overflow_count     : %3d%%       %"PRIu64"\n",
 	       smart->items[RETRY_BUFFER_OVERFLOW].norm,
 	       int48_to_long(smart->items[RETRY_BUFFER_OVERFLOW].item_val));
