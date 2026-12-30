@@ -411,7 +411,7 @@ static int fdp_update(int argc, char **argv, struct command *acmd, struct plugin
 	for (unsigned int i = 0; i < npids; i++)
 		buf[i] = cpu_to_le16(pids[i]);
 
-	nvme_init_fdp_reclaim_unit_handle_status(&cmd, cfg.nsid, buf, npids);
+	nvme_init_fdp_reclaim_unit_handle_update(&cmd, cfg.nsid, buf, npids);
 	err = libnvme_exec_io_passthru(hdl, &cmd);
 	if (err) {
 		nvme_show_status(err);

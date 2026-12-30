@@ -16,6 +16,8 @@ DESCRIPTION
 -----------
 For the NVMe device given, update the given Placement Identifiers to reference
 a different Reclaim Unit accessible by the specified namespace.
+The command submits an I/O Management Send with the Reclaim Unit Handle Update
+operation and a list of 16-bit Placement Identifiers.
 
 OPTIONS
 -------
