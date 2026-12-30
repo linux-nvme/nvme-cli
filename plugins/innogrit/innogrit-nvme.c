@@ -10,6 +10,7 @@
 #include <libnvme.h>
 
 #include <ccan/array_size/array_size.h>
+#include <ccan/endian/endian.h>
 
 #include <shared/compiler-attributes-util.h>
 #include <shared/string-util.h>
@@ -85,7 +86,7 @@ static int getvsc_eventlog(struct libnvme_transport_handle *hdl, FILE *fp)
 	unsigned int errcnt, rxlen, start_flag;
 	int ivsctype = getvsctype(hdl);
 	struct evlg_flush_hdr *pevlog;
-	unsigned long long end_flag;
+	__le64 end_flag;
 	char data[4096];
 	int ret = -1;
 
@@ -111,7 +112,7 @@ static int getvsc_eventlog(struct libnvme_transport_handle *hdl, FILE *fp)
 			return IG_ERROR;
 		}
 
-		if (pevlog->signature == EVLOG_SIG) {
+		if (le32_to_cpu(pevlog->signature) == EVLOG_SIG) {
 			errcnt = 0;
 		} else {
 			errcnt++;
@@ -122,8 +123,8 @@ static int getvsc_eventlog(struct libnvme_transport_handle *hdl, FILE *fp)
 		}
 
 		if (start_flag == 1) {
-			end_flag = *(unsigned long long *)&data[4096 - 32];
-			if (end_flag == 0xffffffff00000000)
+			memcpy(&end_flag, &data[4096 - 32], sizeof(end_flag));
+			if (le64_to_cpu(end_flag) == 0xffffffff00000000)
 				break;
 			fwrite(data, 1, 4096, fp);
 			rxlen += 4096;
@@ -235,6 +236,7 @@ static int innogrit_vsc_getcdump(int argc, char **argv, struct command *acmd,
 	struct libnvme_passthru_cmd cmd;
 	struct cdumpinfo cdumpinfo;
 	struct tm *logtime;
+	__le32 size;
 	FILE *fp = NULL;
 	char data[4096];
 	char fwvera[32];
@@ -271,9 +273,9 @@ static int innogrit_vsc_getcdump(int argc, char **argv, struct command *acmd,
 
 	if (ret == 0) {
 		memcpy(&cdumpinfo, &data[3072], sizeof(cdumpinfo));
-		if (cdumpinfo.sig == 0x5a5b5c5d) {
+		if (le32_to_cpu(cdumpinfo.sig) == 0x5a5b5c5d) {
 			busevsc = true;
-			ipackcount = cdumpinfo.ipackcount;
+			ipackcount = le32_to_cpu(cdumpinfo.ipackcount);
 			if (ipackcount > ARRAY_SIZE(cdumpinfo.cdumppack)) {
 				nvme_show_error("invalid cdump pack count %u",
 						ipackcount);
@@ -282,7 +284,7 @@ static int innogrit_vsc_getcdump(int argc, char **argv, struct command *acmd,
 			if (ipackcount == 0) {
 				itotal = 0;
 			} else {
-				itotal = cdumpinfo.cdumppack[ipackindex].ilenth;
+				itotal = le32_to_cpu(cdumpinfo.cdumppack[ipackindex].ilenth);
 				memset(fwvera, 0, sizeof(fwvera));
 				memcpy(fwvera, cdumpinfo.cdumppack[ipackindex].fwver, 8);
 				snprintf(fname, sizeof(fname),
@@ -305,7 +307,8 @@ static int innogrit_vsc_getcdump(int argc, char **argv, struct command *acmd,
 			return ret;
 
 		ipackcount = 1;
-		memcpy(&itotal, &data[4092], 4);
+		memcpy(&size, &data[4092], sizeof(size));
+		itotal = le32_to_cpu(size);
 		snprintf(fname, sizeof(fname),
 			 "cdump_%02d%02d-%02d%02d%02d.cdp", logtime->tm_mon+1,
 			 logtime->tm_mday, logtime->tm_hour, logtime->tm_min,
@@ -384,7 +387,7 @@ static int innogrit_vsc_getcdump(int argc, char **argv, struct command *acmd,
 				return ret;
 			}
 
-			itotal = cdumpinfo.cdumppack[ipackindex].ilenth;
+			itotal = le32_to_cpu(cdumpinfo.cdumppack[ipackindex].ilenth);
 			memset(fwvera, 0, sizeof(fwvera));
 			memcpy(fwvera, cdumpinfo.cdumppack[ipackindex].fwver, 8);
 			snprintf(fname, sizeof(fname),
