@@ -48,8 +48,8 @@ static bool config_get_by_version(const struct json_object *obj,
 		if (json_object_object_get_ex(major_obj, "49374", value))
 			return value != NULL;
 
-		SOLIDIGM_LOG_WARNING(
-			"Warning: Object %s version major %d found but minor %d not found\n",
+		SLDM_WARN(
+			"Object %s version major %d found but minor %d not found\n",
 			key, version_major, version_minor);
 	}
 

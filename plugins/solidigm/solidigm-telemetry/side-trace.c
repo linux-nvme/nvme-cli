@@ -131,9 +131,7 @@ static int parse_side_trace_entry(struct side_trace_parser_context *ctx,
 	uint32_t header_size = 0;  /* Initialize header size */
 
 	if (offset_bytes + SIDETRACE_BLOCK_SIZE > ctx->tl->log_size) {
-		SOLIDIGM_LOG_WARNING(
-			"Side trace entry %d exceeds log size",
-			entry_count);
+		SLDM_WARN("Side trace entry %d exceeds log size", entry_count);
 		return -1;
 	}
 
@@ -238,7 +236,7 @@ static int parse_side_trace_entry(struct side_trace_parser_context *ctx,
 							offset_bytes),
 						header_obj, NULL);
 		if (ret < 0)
-			SOLIDIGM_LOG_WARNING(
+			SLDM_WARN(
 				"Failed to parse side trace structure for entry %d",
 				entry_count);
 
@@ -315,8 +313,7 @@ int sldm_parse_side_trace(const struct telemetry_log *tl,
 		if (json_object_object_get_ex(metadata, "mediaBankId", &jobj))
 			media_bank = json_object_get_int(jobj);
 
-		SOLIDIGM_LOG_WARNING("%s:%d do not fit this log dump.",
-				     name, media_bank);
+		SLDM_WARN("%s:%d do not fit this log dump.", name, media_bank);
 		return -1;
 	}
 
@@ -336,9 +333,8 @@ int sldm_parse_side_trace(const struct telemetry_log *tl,
 
 		if (ret < 0) {
 			/* Error occurred */
-			SOLIDIGM_LOG_WARNING(
-				"Error parsing side trace entry %d",
-				entry_count);
+			SLDM_WARN("Error parsing side trace entry %d",
+				  entry_count);
 			break;
 		} else if (ret > 0) {
 			/* End of valid entries */

@@ -125,7 +125,7 @@ void solidigm_telemetry_log_cod_parse(struct telemetry_log *tl)
 		return;
 
 	if ((offset + sizeof(struct cod_header)) > tl->log_size) {
-		SOLIDIGM_LOG_WARNING("Warning: COD map header out of bounds.");
+		SLDM_WARN("COD map header out of bounds.");
 		return;
 	}
 
@@ -134,11 +134,11 @@ void solidigm_telemetry_log_cod_parse(struct telemetry_log *tl)
 	uint32_t signature = be32_to_cpu(data->header.Signature);
 
 	if (signature != OEMSIGNATURE) {
-		SOLIDIGM_LOG_WARNING("Warning: Unsupported COD data signature %x!", signature);
+		SLDM_WARN("Unsupported COD data signature %x!", signature);
 		return;
 	}
 	if ((offset + data->header.MapSizeInBytes) > tl->log_size) {
-		SOLIDIGM_LOG_WARNING("Warning: COD map data out of bounds.");
+		SLDM_WARN("COD map data out of bounds.");
 		return;
 	}
 
@@ -149,8 +149,8 @@ void solidigm_telemetry_log_cod_parse(struct telemetry_log *tl)
 	for (uint64_t i = 0; i < data->header.EntryCount; i++) {
 		if ((offset + sizeof(struct cod_header) + (i + 1) * sizeof(struct cod_item)) >
 		    tl->log_size) {
-			SOLIDIGM_LOG_WARNING("Warning: COD data out of bounds at item %"PRIu64"!",
-					     i);
+			SLDM_WARN("COD data out of bounds at item %"PRIu64"!",
+				  i);
 			return;
 		}
 		struct cod_item item = data->items[i];
@@ -197,7 +197,8 @@ void solidigm_telemetry_log_cod_parse(struct telemetry_log *tl)
 			break;
 		}
 		default:
-			SOLIDIGM_LOG_WARNING("Warning: Unknown COD field type (%d)", item.DataFieldMapUid);
+			SLDM_WARN("Unknown COD field type (%d)",
+				  item.DataFieldMapUid);
 			break;
 		}
 	}

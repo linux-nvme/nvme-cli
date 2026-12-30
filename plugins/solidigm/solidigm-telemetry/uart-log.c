@@ -25,13 +25,15 @@ static bool parse_uart_entry(struct telemetry_log *tl, uint64_t entry_offset_bit
 	/* Get structure definitions from configuration */
 	if (!sldm_config_get_struct_by_key_version(tl->configuration, "UartLogBufHeader",
 						   SKT_VER_MAJOR, SKT_VER_MINOR, &header_def)) {
-		SOLIDIGM_LOG_WARNING("UartLogBufHeader definition not found in configuration");
+		SLDM_WARN(
+			"UartLogBufHeader definition not found in configuration");
 		return false;
 	}
 
 	if (!sldm_config_get_struct_by_key_version(tl->configuration, "UartLogBufBody",
 						    SKT_VER_MAJOR, SKT_VER_MINOR, &body_def)) {
-		SOLIDIGM_LOG_WARNING("UartLogBufBody definition not found in configuration");
+		SLDM_WARN(
+			"UartLogBufBody definition not found in configuration");
 		return false;
 	}
 
@@ -44,7 +46,8 @@ static bool parse_uart_entry(struct telemetry_log *tl, uint64_t entry_offset_bit
 
 	/* Extract header size from header definition */
 	if (!json_object_object_get_ex(header_def, "sizeBit", &header_size_obj)) {
-		SOLIDIGM_LOG_WARNING("sizeBit field not found in UartLogBufHeader definition");
+		SLDM_WARN(
+			"sizeBit field not found in UartLogBufHeader definition");
 		json_object_put(entry_obj);
 		return false;
 	}
@@ -54,7 +57,7 @@ static bool parse_uart_entry(struct telemetry_log *tl, uint64_t entry_offset_bit
 	err = sldm_telemetry_structure_parse(tl, header_def, entry_offset_bit,
 					     entry_obj, NULL);
 	if (err) {
-		SOLIDIGM_LOG_WARNING("Failed to parse UART log header");
+		SLDM_WARN("Failed to parse UART log header");
 		json_object_put(entry_obj);
 		return false;
 	}
@@ -63,7 +66,7 @@ static bool parse_uart_entry(struct telemetry_log *tl, uint64_t entry_offset_bit
 	err = sldm_telemetry_structure_parse(tl, body_def, entry_offset_bit + header_size_bits,
 					     entry_obj, NULL);
 	if (err) {
-		SOLIDIGM_LOG_WARNING("Failed to parse UART log body");
+		SLDM_WARN("Failed to parse UART log body");
 		json_object_put(entry_obj);
 		return false;
 	}
@@ -84,7 +87,7 @@ int sldm_parse_cd_uart_log(struct telemetry_log *tl, uint32_t offset, uint32_t s
 
 	/* Validate offset and size */
 	if (offset >= tl->log_size || size == 0) {
-		SOLIDIGM_LOG_WARNING("Invalid UART log offset or size");
+		SLDM_WARN("Invalid UART log offset or size");
 		return -EINVAL;
 	}
 
@@ -94,14 +97,14 @@ int sldm_parse_cd_uart_log(struct telemetry_log *tl, uint32_t offset, uint32_t s
 	/* Each UART entry is 192 bytes (1536 bits) */
 	num_entries = size / 192;
 	if (num_entries == 0) {
-		SOLIDIGM_LOG_WARNING("No valid UART log entries found");
+		SLDM_WARN("No valid UART log entries found");
 		return -EINVAL;
 	}
 
 	/* Create JSON array for UART log entries */
 	uart_array = json_create_array();
 	if (!uart_array) {
-		SOLIDIGM_LOG_WARNING("Out of memory");
+		SLDM_WARN("Out of memory");
 		return -ENOMEM;
 	}
 

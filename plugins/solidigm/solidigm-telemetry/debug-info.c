@@ -52,12 +52,12 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 	const char *header_key;
 
 	if (!tl || !tl->configuration || !output) {
-		SOLIDIGM_LOG_WARNING("Invalid parameters for debug info parsing");
+		SLDM_WARN("Invalid parameters for debug info parsing");
 		return -1;
 	}
 
 	if (offset + size > tl->log_size) {
-		SOLIDIGM_LOG_WARNING("Debug info data exceeds log size");
+		SLDM_WARN("Debug info data exceeds log size");
 		return -1;
 	}
 
@@ -70,7 +70,7 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 			tl->configuration, "DebugInfoMainHeader_t",
 			SKT_VER_MAJOR, SKT_VER_MINOR,
 			&debug_info_blk_header_def)) {
-		SOLIDIGM_LOG_WARNING("DebugInfoBlkHeader_t structure not found in config");
+		SLDM_WARN("DebugInfoBlkHeader_t structure not found in config");
 		return -1;
 	}
 
@@ -88,7 +88,7 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 		header_key = "DebugInfoSectionHeader_t";
 		section_format = true;
 	} else {
-		SOLIDIGM_LOG_WARNING("DebugInfoHeader_t structure not found in config");
+		SLDM_WARN("DebugInfoHeader_t structure not found in config");
 		return -1;
 	}
 
@@ -96,7 +96,7 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 						    "DebugInfoSegHeader_t",
 						    SKT_VER_MAJOR, SKT_VER_MINOR,
 						    &debug_info_seg_header_def)) {
-		SOLIDIGM_LOG_WARNING("DebugInfoSegHeader_t structure not found in config");
+		SLDM_WARN("DebugInfoSegHeader_t structure not found in config");
 		return -1;
 	}
 
@@ -115,7 +115,7 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 	err = sldm_telemetry_structure_parse(tl, debug_info_blk_header_def,
 					     current_offset_bit, output, NULL);
 	if (err)
-		SOLIDIGM_LOG_WARNING("Failed to parse DebugInfoBlkHeader_t");
+		SLDM_WARN("Failed to parse DebugInfoBlkHeader_t");
 
 	/* Get the size of the block header to move to the next structure */
 	struct json_object *blk_header_size_obj = NULL;
@@ -123,7 +123,7 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 
 	if (!json_object_object_get_ex(debug_info_blk_header_def, "sizeBit",
 				       &blk_header_size_obj)) {
-		SOLIDIGM_LOG_WARNING("Cannot determine DebugInfoBlkHeader_t size");
+		SLDM_WARN("Cannot determine DebugInfoBlkHeader_t size");
 		return -1;
 	}
 	blk_header_size_bits = json_object_get_int(blk_header_size_obj);
@@ -153,8 +153,9 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 						     current_offset_bit,
 						     core_debug_info, NULL);
 		if (err) {
-			SOLIDIGM_LOG_WARNING("Failed to parse DebugInfoHeader_t for core %d",
-					     counter);
+			SLDM_WARN(
+				"Failed to parse DebugInfoHeader_t for core %d",
+				counter);
 			json_free_object(core_debug_info);
 			break;
 		}
@@ -216,8 +217,7 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 			header_size_bits = json_object_get_int(header_size_obj);
 
 		if (!header_size_bits) {
-			SOLIDIGM_LOG_WARNING(
-				"Cannot determine per-core header size");
+			SLDM_WARN("Cannot determine per-core header size");
 			break;
 		}
 
@@ -277,7 +277,7 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 							     current_offset_bit,
 							     segment_info, NULL);
 			if (err) {
-				SOLIDIGM_LOG_WARNING(
+				SLDM_WARN(
 					"Failed to parse DebugInfoSegHeader_t for core %d, seg %d",
 					core_id, seg);
 				json_free_object(segment_info);
@@ -303,7 +303,8 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 				current_offset_bit += seg_header_size_bits;
 				current_offset_byte = (uint32_t)(current_offset_bit / 8);
 			} else {
-				SOLIDIGM_LOG_WARNING("Cannot determine DebugInfoHeader_t size");
+				SLDM_WARN(
+					"Cannot determine DebugInfoHeader_t size");
 				json_free_object(segment_info);
 				break;
 			}
@@ -326,7 +327,8 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 								&size_obj)) {
 				debug_info_seg_size = json_object_get_int(size_obj);
 			} else {
-				SOLIDIGM_LOG_WARNING("Cannot determine DebugInfoSegHeader_t size");
+				SLDM_WARN(
+					"Cannot determine DebugInfoSegHeader_t size");
 				json_free_object(segment_info);
 				break;
 			}
@@ -389,12 +391,12 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 						tags_size_bit =
 							get_size_bit(tags);
 					} else {
-						SOLIDIGM_LOG_WARNING(
+						SLDM_WARN(
 							"Failed to parse DebugInfoSegmentTags_t");
 							json_free_object(tags);
 					}
 				} else {
-					SOLIDIGM_LOG_WARNING(
+					SLDM_WARN(
 						"Failed to get DebugInfoSegmentTags_t definition");
 						json_free_object(tags);
 				}
@@ -420,7 +422,8 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 						       &id_obj)) {
 				debug_info_seg_id = json_object_get_int(id_obj);
 			} else {
-				SOLIDIGM_LOG_WARNING("Cannot determine DebugInfoSegHeader_t id");
+				SLDM_WARN(
+					"Cannot determine DebugInfoSegHeader_t id");
 				json_free_object(segment_info);
 				break;
 			}
@@ -428,7 +431,7 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 			case DEBUG_INFO_ID_UART_LOG:
 				debug_info_uart_log = json_create_object();
 				if (!debug_info_uart_log) {
-					SOLIDIGM_LOG_WARNING(
+					SLDM_WARN(
 						"Failed to create JSON object for UART log");
 					json_free_object(segment_info);
 					break;
@@ -452,7 +455,7 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 
 				tracker_info = json_create_object();
 				if (!tracker_info) {
-					SOLIDIGM_LOG_WARNING(
+					SLDM_WARN(
 						"Failed to create JSON object for tracker info");
 					json_free_object(segment_info);
 					break;
@@ -480,8 +483,8 @@ int sldm_debug_info_parse(struct telemetry_log *tl, uint32_t offset, uint32_t si
 
 		counter++;
 		if (counter >= MAX_DEBUG_INFO_CORES) {
-			SOLIDIGM_LOG_WARNING("Attempted to parse debug info for %d cores.",
-					     counter);
+			SLDM_WARN("Attempted to parse debug info for %d cores.",
+				  counter);
 			break;
 		}
 	}

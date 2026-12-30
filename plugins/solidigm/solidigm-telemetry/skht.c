@@ -85,8 +85,7 @@ void sldm_telemetry_skhT_parse(struct telemetry_log *tl)
 
 	// Basic validation
 	if (tl->log_size < header_offset) {
-		SOLIDIGM_LOG_WARNING(
-			"Warning: skhT header offset is beyond telemetry log size.");
+		SLDM_WARN("skhT header offset is beyond telemetry log size.");
 		return;
 	}
 
@@ -96,8 +95,8 @@ void sldm_telemetry_skhT_parse(struct telemetry_log *tl)
 							   SKT_VER_MINOR, &hynix_header_def);
 
 	if (!has_struct || !hynix_header_def) {
-		SOLIDIGM_LOG_WARNING(
-			"Warning: HynixHeader structure definition not found in configuration");
+		SLDM_WARN(
+			"HynixHeader structure definition not found in configuration");
 		return;
 	}
 
@@ -105,7 +104,7 @@ void sldm_telemetry_skhT_parse(struct telemetry_log *tl)
 	if (sldm_telemetry_structure_parse(tl, hynix_header_def,
 				header_offset * NUM_BITS_IN_BYTE,
 					tl->root, NULL) != 0) {
-		SOLIDIGM_LOG_WARNING("Failed to parse HynixHeader structure");
+		SLDM_WARN("Failed to parse HynixHeader structure");
 		return;
 	}
 
@@ -115,8 +114,8 @@ void sldm_telemetry_skhT_parse(struct telemetry_log *tl)
 							       SKT_VER_MINOR, &build_info_def);
 
 	if (!has_build_info || !build_info_def) {
-		SOLIDIGM_LOG_WARNING(
-			"Warning: BuildInfo structure definition not found in configuration");
+		SLDM_WARN(
+			"BuildInfo structure definition not found in configuration");
 		return;
 	}
 
@@ -126,8 +125,8 @@ void sldm_telemetry_skhT_parse(struct telemetry_log *tl)
 		// Convert bits to bytes and add to offset
 		build_info_offset += (hynix_header_size_bits / NUM_BITS_IN_BYTE);
 	} else {
-		SOLIDIGM_LOG_WARNING(
-			"Warning: sizeBit not found in HynixHeader structure definition");
+		SLDM_WARN(
+			"sizeBit not found in HynixHeader structure definition");
 		return;
 	}
 
@@ -135,7 +134,7 @@ void sldm_telemetry_skhT_parse(struct telemetry_log *tl)
 	if (sldm_telemetry_structure_parse(tl, build_info_def,
 				build_info_offset * NUM_BITS_IN_BYTE,
 					tl->root, NULL) != 0) {
-		SOLIDIGM_LOG_WARNING("Failed to parse BuildInfo structure");
+		SLDM_WARN("Failed to parse BuildInfo structure");
 		return;
 	}
 }
@@ -153,7 +152,7 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 
 	// Basic validation
 	if (tl->log_size < da3_offset) {
-		SOLIDIGM_LOG_WARNING("Warning: Data Area 3 offset is beyond telemetry log size.");
+		SLDM_WARN("Data Area 3 offset is beyond telemetry log size.");
 		return;
 	}
 
@@ -161,8 +160,8 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 	if (!sldm_config_get_struct_by_key_version(tl->configuration,
 						   "SegmentHeader", SKT_VER_MAJOR, SKT_VER_MINOR,
 						   &segment_header_definition)) {
-		SOLIDIGM_LOG_WARNING(
-			"Warning: SegmentHeader structure definition not found in configuration.");
+		SLDM_WARN(
+			"SegmentHeader structure definition not found in configuration.");
 		return;
 	}
 
@@ -171,14 +170,14 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 					   da3_offset * NUM_BITS_IN_BYTE,
 					   tl->root, NULL) != 0 ||
 		!json_object_object_get_ex(tl->root, "SegmentHeader", &segment_header_obj)) {
-		SOLIDIGM_LOG_WARNING("Warning: Dynamic parsing of SegmentHeader failed");
+		SLDM_WARN("Dynamic parsing of SegmentHeader failed");
 		return;
 	}
 
 	// Get the number of segments from the parsed JSON object
 	if (!json_object_object_get_ex(segment_header_obj, "nNumSegment", &num_segments_obj)) {
-		SOLIDIGM_LOG_WARNING(
-			"Warning: nNumSegment field not found in parsed SegmentHeader");
+		SLDM_WARN(
+			"nNumSegment field not found in parsed SegmentHeader");
 		return;
 	}
 
@@ -186,8 +185,8 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 
 	// Get the descriptors array from the parsed JSON object
 	if (!json_object_object_get_ex(segment_header_obj, "Descriptors", &descriptors_obj)) {
-		SOLIDIGM_LOG_WARNING(
-			"Warning: Descriptors array not found in parsed SegmentHeader");
+		SLDM_WARN(
+			"Descriptors array not found in parsed SegmentHeader");
 		return;
 	}
 
@@ -205,22 +204,22 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 		// Get segment info from the parsed JSON structure
 		descriptor_obj = json_object_array_get_idx(descriptors_obj, i);
 		if (json_object_array_length(descriptors_obj) <= i || !descriptor_obj) {
-			SOLIDIGM_LOG_WARNING(
-				"Warning: Segment %d not found in descriptors array", i);
+			SLDM_WARN("Segment %d not found in descriptors array",
+				  i);
 			continue;
 		}
 
 		if (json_object_object_get_ex(descriptor_obj, "nOffset", &offset_obj))
 			offset = json_object_get_uint64(offset_obj);
 		else {
-			SOLIDIGM_LOG_WARNING("Warning: nOffset not found for segment %d", i);
+			SLDM_WARN("nOffset not found for segment %d", i);
 			continue;
 		}
 
 		if (json_object_object_get_ex(descriptor_obj, "nSize", &size_obj))
 			size = json_object_get_int(size_obj);
 		else {
-			SOLIDIGM_LOG_WARNING("Warning: nSize not found for segment %d", i);
+			SLDM_WARN("nSize not found for segment %d", i);
 			continue;
 		}
 
@@ -242,8 +241,7 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 							description_str));
 			}
 		} else {
-			SOLIDIGM_LOG_WARNING(
-				"nDescription not found for segment %d", i);
+			SLDM_WARN("nDescription not found for segment %d", i);
 			continue;
 		}
 
@@ -254,7 +252,7 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 				json_byte_array_to_string(type_name_obj);
 
 			if (!type_name_alloc) {
-				SOLIDIGM_LOG_WARNING(
+				SLDM_WARN(
 					"Cannot allocate type name for segment %u",
 					i);
 				free(description_str);
@@ -271,9 +269,7 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 			type_name = json_object_get_string(type_name_obj);
 
 		if (description_str == 0) {
-			SOLIDIGM_LOG_WARNING(
-				"Warning: nDescription is NULL for segment %d",
-				i);
+			SLDM_WARN("nDescription is NULL for segment %d", i);
 			continue;
 		}
 
@@ -322,14 +318,14 @@ void sldm_telemetry_sktT_segment_parse(struct telemetry_log *tl,
 					if (sldm_telemetry_structure_parse(
 						    &segment_tl, definition,
 						    0, parsed, NULL)) {
-						SOLIDIGM_LOG_WARNING(
+						SLDM_WARN(
 							"Failed to parse segment %s type %s",
 							description_str,
 							type_name);
 						json_object_put(parsed);
 					} else if (!strcmp(description_str,
 							   "SegmentHeader")) {
-						SOLIDIGM_LOG_WARNING(
+						SLDM_WARN(
 							"Segment description conflicts with SegmentHeader");
 						json_object_put(parsed);
 					} else {
