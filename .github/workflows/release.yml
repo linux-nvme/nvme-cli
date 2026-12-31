@@ -49,11 +49,37 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # Only build in an image which linux-nvme/containers built from its main
+  # branch. The build uses the digest, so it gets the image checked here.
+  verify-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      image: ${{ steps.verify.outputs.image }}
+    steps:
+      - name: Verify the attestation of the image
+        id: verify
+        run: |
+          set -euo pipefail
+          digest="$(gh attestation verify "oci://${IMAGE}:latest" \
+            --repo linux-nvme/containers \
+            --signer-workflow linux-nvme/ci-containers/.github/workflows/images.yml \
+            --source-ref refs/heads/main \
+            --deny-self-hosted-runners \
+            --format json \
+            --jq '[.[].verificationResult.statement.subject[].digest.sha256] | unique | join(" ")')"
+          [[ "${digest}" =~ ^[0-9a-f]{64}$ ]]
+          echo "image=${IMAGE}@sha256:${digest}" | tee -a "$GITHUB_OUTPUT"
+        env:
+          IMAGE: ghcr.io/linux-nvme/containers/nvme-cli-debian
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   build-linux-static:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    needs: verify-image
     container:
-      image: ghcr.io/linux-nvme/containers/nvme-cli-debian:latest
+      image: ${{ needs.verify-image.outputs.image }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
