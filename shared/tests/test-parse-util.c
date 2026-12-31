@@ -7,6 +7,7 @@
  */
 
 #include <errno.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -447,6 +448,24 @@ static bool test_s64(void)
 	return pass;
 }
 
+static bool test_int(void)
+{
+	bool pass = true;
+	int val = 0;
+
+	printf("test_int:\n");
+
+	pass &= check_int_ret("INT_MIN parses",
+			      shr_parse_int("-2147483648", &val), 0);
+	pass &= check_int_ret("val", val, INT_MIN);
+	pass &= check_int_ret("INT_MAX + 1 fails",
+			      shr_parse_int("2147483648", &val), -ERANGE);
+	pass &= check_int_ret("trailing garbage fails",
+			      shr_parse_int("3abc", &val), -EINVAL);
+
+	return pass;
+}
+
 static bool check_double(const char *value, int want_ret, double want)
 {
 	double out = 0;
@@ -536,6 +555,7 @@ int main(void)
 	pass &= test_csv_u128();
 	pass &= test_u64();
 	pass &= test_s64();
+	pass &= test_int();
 	pass &= test_double();
 	pass &= test_csv_strict();
 

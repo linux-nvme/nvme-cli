@@ -104,6 +104,19 @@ int shr_parse_s64(const char *s, int64_t min, int64_t max, int64_t *out)
 	return 0;
 }
 
+int shr_parse_int(const char *s, int *out)
+{
+	int64_t v;
+	int ret;
+
+	ret = shr_parse_s64(s, INT_MIN, INT_MAX, &v);
+	if (ret)
+		return ret;
+
+	*out = v;
+	return 0;
+}
+
 int shr_parse_double(const char *s, double *out)
 {
 	char *old, *end;
