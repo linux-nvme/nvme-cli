@@ -155,7 +155,7 @@ jobs:
           fi
           # The CI image has the jinja2 of the page templates.
           docker run --rm -v "${PWD}:/w" -w /w \
-              ghcr.io/linux-nvme/debian:latest \
+              ghcr.io/linux-nvme/containers/nvme-cli-debian:latest \
               "${nightly}" site -o site \
                   --history "${PAGE_URL}history.json" \
                   "${records[@]}" \
