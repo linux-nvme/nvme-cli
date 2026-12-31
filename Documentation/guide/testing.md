@@ -13,7 +13,7 @@ reproduce GitHub Actions builds for debugging and development. These containers
 mirror the environments used in the official CI workflows.
 
 CI Containers Repository:
-[linux-nvme/ci-containers](https://github.com/linux-nvme/ci-containers)
+[linux-nvme/containers](https://github.com/linux-nvme/containers)
 
 CI Build Workflow Reference:
 [build.yml](https://github.com/linux-nvme/nvme-cli/blob/master/.github/workflows/build.yml)
@@ -25,13 +25,13 @@ All CI containers are published as OCI/Docker images.
 Example: Debian latest CI image:
 
 ```bash
-docker pull ghcr.io/linux-nvme/debian:latest
+docker pull ghcr.io/linux-nvme/containers/nvme-cli-debian:latest
 ```
 
 Or with Podman:
 
 ```bash
-podman pull ghcr.io/linux-nvme/debian:latest
+podman pull ghcr.io/linux-nvme/containers/nvme-cli-debian:latest
 ```
 
 ### 2. Start the Container and Log In
@@ -41,7 +41,7 @@ Start an interactive shell inside the container:
 ```bash
 docker run --rm -it \
   --name nvme-cli-debug \
-  ghcr.io/linux-nvme/debian:latest \
+  ghcr.io/linux-nvme/containers/nvme-cli-debian:latest \
   bash
 ```
 
@@ -50,7 +50,7 @@ Or with Podman:
 ```bash
 podman run --rm -it \
   --name nvme-cli-debug \
-  ghcr.io/linux-nvme/debian:latest \
+  ghcr.io/linux-nvme/containers/nvme-cli-debian:latest \
   bash
 ```
 
@@ -96,13 +96,13 @@ The CI supports cross compilation using a dedicated cross-build container.
 #### 5.1 Pull the Cross-Build Container
 
 ```bash
-docker pull ghcr.io/linux-nvme/ubuntu-cross-s390x:latest
+docker pull ghcr.io/linux-nvme/containers/nvme-cli-ubuntu-cross-s390x:latest
 ```
 
 Or with Podman:
 
 ```bash
-podman pull ghcr.io/linux-nvme/ubuntu-cross-s390x:latest
+podman pull ghcr.io/linux-nvme/containers/nvme-cli-ubuntu-cross-s390x:latest
 ```
 
 #### 5.2 Start the Cross-Build Container
@@ -110,7 +110,7 @@ podman pull ghcr.io/linux-nvme/ubuntu-cross-s390x:latest
 ```bash
 docker run --rm -it \
   --name nvme-cli-cross \
-  ghcr.io/linux-nvme/ubuntu-cross-s390x:latest \
+  ghcr.io/linux-nvme/containers/nvme-cli-ubuntu-cross-s390x:latest \
   bash
 ```
 
@@ -119,7 +119,7 @@ Or with Podman:
 ```bash
 podman run --rm -it \
   --name nvme-cli-cross \
-  ghcr.io/linux-nvme/ubuntu-cross-s390x:latest \
+  ghcr.io/linux-nvme/containers/nvme-cli-ubuntu-cross-s390x:latest \
   bash
 ```
 
