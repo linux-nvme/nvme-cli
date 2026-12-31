@@ -235,7 +235,7 @@ jobs:
             -e BDEV0 \
             -v "${PWD}/test.sh":"/test.sh" \
             -v "${PWD}/nvme-cli":"/nvme-cli":z \
-            ghcr.io/linux-nvme/debian:latest /test.sh
+            ghcr.io/linux-nvme/containers/nvme-cli-debian:latest /test.sh
             podman_exit=$?
 
             # Copy the results into the expected upload directory
@@ -337,7 +337,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
-      image: ghcr.io/linux-nvme/debian:latest
+      image: ghcr.io/linux-nvme/containers/nvme-cli-debian:latest
     env:
       FUZZ_SECONDS: 0
     steps:
