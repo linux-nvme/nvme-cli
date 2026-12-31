@@ -44,6 +44,17 @@ binaries are available on the
 - Since v3.2: each release has a static Linux binary and a Windows binary
   attached.
 
+The binaries of releases after v3.3 have a signed attestation of the commit
+and the workflow they were built from. Check it with the
+[GitHub CLI](https://cli.github.com), here for v3.4:
+
+```shell
+$ gh attestation verify nvme-cli-v3.4-x86_64 \
+    --repo linux-nvme/nvme-cli \
+    --signer-workflow linux-nvme/nvme-cli/.github/workflows/release.yml \
+    --source-ref refs/tags/v3.4
+```
+
 ## nvme-cli dependencies (3.x and later)
 
 Starting with nvme-cli 3.x, the libnvme library is fully integrated into the
