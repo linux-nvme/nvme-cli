@@ -1193,6 +1193,7 @@ static int get_vendor_dump(struct libnvme_transport_handle *hdl,
 	/* 64-bit, so that it cannot wrap past a size near 2^32 */
 	__u64 offset = 0;
 	__u32 total_dump_size = 0;
+	__u64 total_loop_cnt;
 	struct timeval begin;
 	__u8 *data = libnvme_alloc(UNIT_DATA_SIZE_32KB);
 
@@ -1225,6 +1226,9 @@ static int get_vendor_dump(struct libnvme_transport_handle *hdl,
 		goto close_output;
 	}
 
+	/* the last read may cover fewer than 4 units */
+	total_loop_cnt = ((__u64)total_dump_size + 3) / 4;
+
 	for (offset = 1; offset <= total_dump_size; offset += 4) {
 		memset(data, 0, UNIT_DATA_SIZE_32KB);
 		err = get_vendor_dump_data(hdl, op_code, op_type, data, offset);
@@ -1236,7 +1240,7 @@ static int get_vendor_dump(struct libnvme_transport_handle *hdl,
 			goto close_output;
 		}
 
-		measure_loop_time(&begin, offset / 4, total_dump_size / 4);
+		measure_loop_time(&begin, offset / 4, total_loop_cnt);
 		if (!g_hide_progress)
 			shr_spinner(feature_name,
 					offset / (float)total_dump_size, stdout);
