@@ -50,6 +50,9 @@ int shr_parse_u64(const char *s, uint64_t max, uint64_t *out);
  */
 int shr_parse_s64(const char *s, int64_t min, int64_t max, int64_t *out);
 
+/* The same for an int. */
+int shr_parse_int(const char *s, int *out);
+
 /*
  * Parse the whole string @s as a finite floating point number with a '.'
  * as decimal point, whatever the locale: no whitespace, no nan or inf and
