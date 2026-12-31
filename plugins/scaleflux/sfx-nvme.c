@@ -1552,9 +1552,8 @@ static int sfx_status(int argc, char **argv, struct command *acmd, struct plugin
 	__u32 nsid;
 	unsigned int pcie_correctable, pcie_fatal, pcie_nonfatal;
 	unsigned long long capacity = 0;
-	bool capacity_valid = false;
 	bool pcie_cor_valid, pcie_fatal_valid, pcie_nonfatal_valid;
-	int err, fd, len, sector_size;
+	int err, fd, len, sector_size = 0;
 	char pci_vid[7], pci_did[7], pci_ssvid[7], link_speed[20], link_width[5], link_string[40];
 	char path[512], numa_node[5], vendor[10], form_factor[15], temperature[10], io_speed[15];
 	char chr_dev[32], serial_number[21], model_number[41];
@@ -1593,14 +1592,13 @@ static int sfx_status(int argc, char **argv, struct command *acmd, struct plugin
 			sector_size =
 				nvme_lbaf_data_size(id_ns.lbaf[lbaf_index].ds);
 			capacity = le64_to_cpu(id_ns.nsze) * sector_size;
-			capacity_valid = sector_size != 0;
 		}
 	}
 
-	if (capacity_valid && sector_size == 512)
-		capacity = IDEMA_CAP2GB(capacity/sector_size);
-	else if (capacity_valid &&  sector_size == 4096)
-		capacity = IDEMA_CAP2GB_LDS(capacity/sector_size);
+	if (sector_size == 512)
+		capacity = IDEMA_CAP2GB(capacity / sector_size);
+	else if (sector_size == 4096)
+		capacity = IDEMA_CAP2GB_LDS(capacity / sector_size);
 	else
 		capacity = capacity / (1000 * 1000 * 1000); //B --> GB
 
@@ -1956,7 +1954,7 @@ static int sfx_status(int argc, char **argv, struct command *acmd, struct plugin
 			json_object_add_value_int(dev_stats, "Current Formatted Capacity [GB]", sfx_smart.cur_formatted_capability);
 			json_object_add_value_int(dev_stats, "Max Formatted Capacity [GB]", sfx_smart.max_formatted_capability);
 			json_object_add_value_int(dev_stats, "Extendible Capacity LBA count", sfx_smart.extendible_cap_lbacount);
-		} else if (capacity_valid)
+		} else if (sector_size)
 			json_object_add_value_int(dev_stats, "Formatted  Capacity [GB]",	capacity);
 
 		json_object_add_value_int(dev_stats, "Provisioned Capacity [GB]",	IDEMA_CAP2GB(sfx_smart.total_physical_capability));
@@ -2032,7 +2030,7 @@ static int sfx_status(int argc, char **argv, struct command *acmd, struct plugin
 			       (uint64_t)sfx_smart.max_formatted_capability);
 			printf("%-35s%"PRIu64"\n", "Extendible Capacity LBA count:",
 			       (uint64_t)sfx_smart.extendible_cap_lbacount);
-		} else if (capacity_valid) {
+		} else if (sector_size) {
 			printf("%-35s%"PRIu64" GB\n", "Formatted  Capacity:", (uint64_t)capacity);
 		}
 		printf("%-35s%"PRIu64" GB\n", "Provisioned Capacity:",
