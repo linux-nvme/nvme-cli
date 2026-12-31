@@ -347,6 +347,19 @@ class SamsungCLITest(MockTestCase):
         self.assertIn('Avg time per loop', result.stdout,
                       '--hide-progress suppressed the --verbose timing table')
 
+    def test_timing_table_counts_a_partial_last_read(self):
+        # The size is in 8K units and each read covers 4 of them. Only the
+        # three 0xF8 dumps get a size, see
+        # test_vendor_dump_size_uses_all_32_bits.
+        for units, loops in ((1, 1), (4, 1), (5, 2), (41, 11)):
+            with self.subTest(units=units):
+                self.server.vendor_units = units
+                result = self.run_cmd('-t', 'vendor', '-O', './dumps/',
+                                      '--hide-progress', '--verbose')
+                self.assertOk(result)
+                self.assertEqual(
+                    result.stdout.count(f'Total loops: {loops} loops'), 3)
+
     # ---------------------------------------------------------------- #
     # Serial number handling: the drive supplies it and it lands in     #
     # the dump file names, so it must not steer the output path.        #
