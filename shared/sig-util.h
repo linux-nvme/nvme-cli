@@ -36,3 +36,6 @@ int shr_install_crash_handler(const char *program, const char *version);
  * Return: the command which was set before.
  */
 const char *shr_crash_set_command(const char *command);
+
+/* Print a crash report to @fd instead of stderr. */
+void shr_crash_set_fd(int fd);

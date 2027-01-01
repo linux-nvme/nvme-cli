@@ -31,6 +31,7 @@
 
 #include <shared/fs-util.h>
 #include <shared/io-util.h>
+#include <shared/sig-util.h>
 #include <shared/string-util.h>
 
 #include "command-metadata.h"
@@ -75,8 +76,35 @@ static int command_metadata_capture_error;
  * capture_saved_stderr_fd holds a dup of stderr from before the NUL redirect,
  * so crash messages still reach the user.
  */
-static const char *capture_current_command;
 static int capture_saved_stderr_fd = -1;
+
+#if NVME_HAVE_BACKTRACE
+static const char *set_current_command(const char *name)
+{
+	return shr_crash_set_command(name);
+}
+
+static void install_crash_handlers(void)
+{
+	if (capture_saved_stderr_fd >= 0)
+		shr_crash_set_fd(capture_saved_stderr_fd);
+}
+
+static void remove_crash_handlers(void)
+{
+	shr_crash_set_fd(STDERR_FILENO);
+}
+#else
+static const char *capture_current_command;
+
+static const char *set_current_command(const char *name)
+{
+	const char *prev = capture_current_command;
+
+	capture_current_command = name;
+
+	return prev;
+}
 
 /* strlen() is not async-signal-safe; measure inline for the crash handler. */
 static void write_str(int fd, const char *s)
@@ -193,6 +221,7 @@ static void remove_crash_handlers(void)
 	capture_prev_filter = NULL;
 #endif
 }
+#endif
 
 /* ------------------------------------------------------------------ */
 /* Pass 1: capture                                                    */
@@ -414,6 +443,7 @@ static int capture_command(struct command_metadata_command *mc, struct command *
 	 * ever opened, so it need not (and must not) name a real device.
 	 */
 	char *argv[] = { cmd->name, (char *)"metadata-dump-dummy-device", NULL };
+	const char *prev;
 
 	mc->name = cmd->name;
 	mc->alias = cmd->alias;
@@ -434,10 +464,10 @@ static int capture_command(struct command_metadata_command *mc, struct command *
 
 	command_metadata_capture_error = 0;
 	command_metadata_cur_command = mc;
-	capture_current_command = cmd->name;
+	prev = set_current_command(cmd->name);
 	command_prepare(cmd);
 	cmd->fn(2, argv, cmd, plugin);
-	capture_current_command = NULL;
+	set_current_command(prev);
 	command_metadata_cur_command = NULL;
 
 	/*

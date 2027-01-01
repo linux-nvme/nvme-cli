@@ -93,6 +93,7 @@ static char crash_stack[64 * 1024] __shr_align(16);
 
 static atomic_flag crash_in_progress = ATOMIC_FLAG_INIT;
 static atomic_int crash_signum;
+static atomic_int crash_fd = STDERR_FILENO;
 
 static char crash_program[128];
 static char crash_system[256];
@@ -189,7 +190,7 @@ static void crash_add_signal(struct crash_msg *msg, const siginfo_t *info)
 
 static bool crash_write(const struct crash_msg *msg)
 {
-	return write(STDERR_FILENO, msg->buf, msg->len) >= 0;
+	return write(crash_fd, msg->buf, msg->len) >= 0;
 }
 
 static void crash_print_trace(const siginfo_t *info)
@@ -214,7 +215,7 @@ static void crash_print_trace(const siginfo_t *info)
 		return;
 
 	backtrace_symbols_fd(frames, backtrace(frames, ARRAY_SIZE(frames)),
-			     STDERR_FILENO);
+			     crash_fd);
 
 	crash_add(&tail, "Please report this at " CRASH_REPORT_URL "\n");
 	crash_write(&tail);
@@ -256,6 +257,11 @@ static bool crash_setup_stack(void)
 const char *shr_crash_set_command(const char *command)
 {
 	return atomic_exchange(&crash_command, command);
+}
+
+void shr_crash_set_fd(int fd)
+{
+	crash_fd = fd;
 }
 
 int shr_install_crash_handler(const char *program, const char *version)
@@ -305,6 +311,10 @@ int shr_install_crash_handler(const char *program, const char *version)
 const char *shr_crash_set_command(const char *command)
 {
 	return NULL;
+}
+
+void shr_crash_set_fd(int fd)
+{
 }
 
 int shr_install_crash_handler(const char *program, const char *version)
