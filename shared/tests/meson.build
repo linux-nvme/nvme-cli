@@ -312,6 +312,21 @@ test_sig_util = executable(
 
 test('shared - sig-util', test_sig_util, suite: 'unit')
 
+if not is_cross
+    test_crash_handler = executable(
+        'test-crash-handler',
+        ['test-crash-handler.c'],
+        dependencies: [
+            config_dep,
+            shared_dep,
+        ],
+        export_dynamic: host_system != 'windows',
+        c_args: is_static ? ['-DSIG_UTIL_TEST_STATIC'] : [],
+    )
+
+    test('shared - crash-handler', test_crash_handler, suite: 'unit')
+endif
+
 if host_system != 'windows'
     test_sandbox_util = executable(
         'test-sandbox-util',

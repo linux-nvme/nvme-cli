@@ -47,6 +47,7 @@ nvme_discoverd = executable(
         libsystemd_dep,
         shared_dep,
     ],
+    export_dynamic: have_backtrace,
     install: true,
     install_dir: sbindir,
     install_tag: 'nvme-discoverd',

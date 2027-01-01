@@ -60,6 +60,12 @@
  */
 #define __shr_destructor __attribute__((destructor))
 
+/* __shr_align(x) - align a variable to x bytes. */
+#define __shr_align(x) __attribute__((aligned(x)))
+
+/* __shr_noinline - keep a function as a frame of its own. */
+#define __shr_noinline __attribute__((noinline))
+
 /*
  * __packed - mark a struct/union as having no padding between members.
  *

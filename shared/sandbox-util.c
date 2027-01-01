@@ -134,7 +134,7 @@ static int keep_fds(int fd)
 
 #ifdef SANDBOX_AUDIT_ARCH
 struct filter {
-	struct sock_filter insn[64];
+	struct sock_filter insn[80];
 	unsigned int len;
 };
 
@@ -236,6 +236,12 @@ static int sandbox_enter(void)
 #endif
 	allow(&f, __NR_sched_yield);
 	allow(&f, __NR_rt_sigprocmask);
+	/* The crash handler uses sigaction() and alarm(). */
+	allow(&f, __NR_rt_sigaction);
+#ifdef __NR_alarm
+	allow(&f, __NR_alarm);
+#endif
+	allow(&f, __NR_setitimer);
 	allow(&f, __NR_rt_sigreturn);
 	allow(&f, __NR_getpid);
 	allow(&f, __NR_gettid);
