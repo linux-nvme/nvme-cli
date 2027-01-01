@@ -9,6 +9,7 @@
 
 #include <ccan/str/str.h>
 
+#include <shared/sig-util.h>
 #include <shared/string-util.h>
 #include <shared/wrap-util.h>
 
@@ -556,6 +557,7 @@ static int run_command(int argc, char **argv, struct plugin *plugin,
 		       struct command *cmd)
 {
 	char use[0x100], path[0x80];
+	const char *crash_command;
 	int err;
 
 	err = nvme_privsep_check(cmd);
@@ -569,6 +571,7 @@ static int run_command(int argc, char **argv, struct plugin *plugin,
 		snprintf(path, sizeof(path), "%s", cmd->name);
 	argconfig_append_usage(use);
 	argconfig_set_command(plugin->parent->name, path);
+	crash_command = shr_crash_set_command(path);
 	command_prepare(cmd);
 
 	err = cmd->fn(argc, argv, cmd, plugin);
@@ -576,6 +579,7 @@ static int run_command(int argc, char **argv, struct plugin *plugin,
 	/* use and path go out of scope */
 	argconfig_append_usage("");
 	argconfig_set_command(NULL, NULL);
+	shr_crash_set_command(crash_command);
 
 	return err;
 }

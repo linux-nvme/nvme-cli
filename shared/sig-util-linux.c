@@ -12,6 +12,9 @@
 #if NVME_HAVE_BACKTRACE
 #include <execinfo.h>
 #include <stdatomic.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <sys/utsname.h>
 #include <unistd.h>
 #endif
 
@@ -67,22 +70,22 @@ int shr_install_sigwinch_handler(void)
 #define CRASH_MAX_FRAMES 64
 #define CRASH_TIMEOUT_SEC 5
 
-struct crash_signal {
+#define CRASH_REPORT_URL "https://github.com/linux-nvme/nvme-cli/issues"
+
+static const struct {
 	int signum;
-	const char *msg;
-	size_t len;
+	const char *name;
+} crash_signals[] = {
+	{ SIGSEGV, "SIGSEGV" },
+	{ SIGABRT, "SIGABRT" },
+	{ SIGBUS, "SIGBUS" },
+	{ SIGFPE, "SIGFPE" },
+	{ SIGILL, "SIGILL" },
 };
 
-#define CRASH_MSG(name) "\n*** fatal signal " name ", stack trace:\n"
-#define CRASH_SIGNAL(sig) \
-	{ sig, CRASH_MSG(#sig), sizeof(CRASH_MSG(#sig)) - 1 }
-
-static const struct crash_signal crash_signals[] = {
-	CRASH_SIGNAL(SIGSEGV),
-	CRASH_SIGNAL(SIGABRT),
-	CRASH_SIGNAL(SIGBUS),
-	CRASH_SIGNAL(SIGFPE),
-	CRASH_SIGNAL(SIGILL),
+struct crash_msg {
+	char buf[1024];
+	size_t len;
 };
 
 /* For a stack overflow. SIGSTKSZ is not a constant in glibc. */
@@ -90,6 +93,10 @@ static char crash_stack[64 * 1024] __shr_align(16);
 
 static atomic_flag crash_in_progress = ATOMIC_FLAG_INIT;
 static atomic_int crash_signum;
+
+static char crash_program[128];
+static char crash_system[256];
+static const char *_Atomic crash_command;
 
 /* SA_RESETHAND restored the default action. */
 static void crash_raise(int signum)
@@ -129,21 +136,26 @@ static void crash_start_timeout(int signum)
 	alarm(CRASH_TIMEOUT_SEC);
 }
 
-static void crash_print_trace(int signum)
+/* stdio is not async-signal-safe */
+static void crash_add(struct crash_msg *msg, const char *s)
 {
-	void *frames[CRASH_MAX_FRAMES];
-	size_t i;
+	while (*s && msg->len < sizeof(msg->buf))
+		msg->buf[msg->len++] = *s++;
+}
 
-	for (i = 0; i < ARRAY_SIZE(crash_signals); i++) {
-		if (crash_signals[i].signum != signum)
-			continue;
-		if (write(STDERR_FILENO, crash_signals[i].msg,
-			  crash_signals[i].len) < 0)
-			return;
-	}
+static void crash_add_num(struct crash_msg *msg, uintptr_t n,
+			  unsigned int base)
+{
+	char digits[3 * sizeof(n) + 1];
+	size_t i = sizeof(digits) - 1;
 
-	backtrace_symbols_fd(frames, backtrace(frames, ARRAY_SIZE(frames)),
-			     STDERR_FILENO);
+	digits[i] = '\0';
+	do {
+		digits[--i] = "0123456789abcdef"[n % base];
+		n /= base;
+	} while (n);
+
+	crash_add(msg, digits + i);
 }
 
 /*
@@ -156,6 +168,58 @@ static bool crash_is_fault(const siginfo_t *info)
 	return info->si_code > 0 && info->si_code < 0x80;
 }
 
+static void crash_add_signal(struct crash_msg *msg, const siginfo_t *info)
+{
+	int code = info->si_code;
+	size_t i;
+
+	for (i = 0; i < ARRAY_SIZE(crash_signals); i++) {
+		if (crash_signals[i].signum == info->si_signo)
+			crash_add(msg, crash_signals[i].name);
+	}
+
+	crash_add(msg, code < 0 ? ", code -" : ", code ");
+	crash_add_num(msg, code < 0 ? -code : code, 10);
+
+	if (crash_is_fault(info)) {
+		crash_add(msg, ", address 0x");
+		crash_add_num(msg, (uintptr_t)info->si_addr, 16);
+	}
+}
+
+static bool crash_write(const struct crash_msg *msg)
+{
+	return write(STDERR_FILENO, msg->buf, msg->len) >= 0;
+}
+
+static void crash_print_trace(const siginfo_t *info)
+{
+	const char *command = crash_command;
+	struct crash_msg head = { .len = 0 };
+	struct crash_msg tail = { .len = 0 };
+	void *frames[CRASH_MAX_FRAMES];
+
+	crash_add(&head, "\n*** ");
+	crash_add(&head, crash_program);
+	crash_add(&head, " crashed: ");
+	crash_add_signal(&head, info);
+	if (command) {
+		crash_add(&head, "\ncommand: ");
+		crash_add(&head, command);
+	}
+	crash_add(&head, "\nsystem: ");
+	crash_add(&head, crash_system);
+	crash_add(&head, "\nstack trace:\n");
+	if (!crash_write(&head))
+		return;
+
+	backtrace_symbols_fd(frames, backtrace(frames, ARRAY_SIZE(frames)),
+			     STDERR_FILENO);
+
+	crash_add(&tail, "Please report this at " CRASH_REPORT_URL "\n");
+	crash_write(&tail);
+}
+
 static void shr_crash_handler(int signum, siginfo_t *info, void *context)
 {
 	/* A blocked SIGPIPE would be pending when the handler returns. */
@@ -163,7 +227,7 @@ static void shr_crash_handler(int signum, siginfo_t *info, void *context)
 
 	if (!atomic_flag_test_and_set(&crash_in_progress)) {
 		crash_start_timeout(signum);
-		crash_print_trace(signum);
+		crash_print_trace(info);
 	}
 
 	/* The fault happens again, so a core dump has its address. */
@@ -189,16 +253,28 @@ static bool crash_setup_stack(void)
 	return !sigaltstack(&stack, NULL);
 }
 
-int shr_install_crash_handler(void)
+const char *shr_crash_set_command(const char *command)
+{
+	return atomic_exchange(&crash_command, command);
+}
+
+int shr_install_crash_handler(const char *program, const char *version)
 {
 	struct sigaction act = {
 		.sa_sigaction = shr_crash_handler,
 		.sa_flags = SA_RESETHAND | SA_SIGINFO,
 	};
 	struct sigaction old;
+	struct utsname uts;
 	void *frame;
 	int err = 0;
 	size_t i;
+
+	snprintf(crash_program, sizeof(crash_program), "%s %s", program,
+		 version);
+	if (!uname(&uts))
+		snprintf(crash_system, sizeof(crash_system), "%s %s %s",
+			 uts.sysname, uts.release, uts.machine);
 
 	/* The first call allocates memory, do not leave it to the handler. */
 	backtrace(&frame, 1);
@@ -226,7 +302,12 @@ int shr_install_crash_handler(void)
 	return err;
 }
 #else
-int shr_install_crash_handler(void)
+const char *shr_crash_set_command(const char *command)
+{
+	return NULL;
+}
+
+int shr_install_crash_handler(const char *program, const char *version)
 {
 	return -ENOTSUP;
 }
