@@ -46,6 +46,7 @@
 #include "dlp.h"
 #include "events.h"
 #include "fc.h"
+#include "git-version.h"
 #include "mdns.h"
 #include "state.h"
 #include "sysfs.h"
@@ -2067,7 +2068,7 @@ int main(int argc, char **argv)
 	bool debug = false;
 	int r, c;
 
-	shr_install_crash_handler();
+	shr_install_crash_handler("nvme-discoverd", git_version());
 
 	while ((c = getopt_long(argc, argv, "c:dh", long_opts, NULL)) != -1) {
 		switch (c) {

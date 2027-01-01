@@ -21,6 +21,7 @@ nvme_keysd = executable(
     keysd_sources,
     include_directories: keysd_inc,
     dependencies: [
+        config_dep,
         ccan_dep,
         daemon_util_dep,
         keyutils_dep,
@@ -47,6 +48,7 @@ if want_kmip
         ),
         include_directories: keysd_inc,
         dependencies: [
+            config_dep,
             ccan_dep,
             daemon_util_dep,
             libnvme_dep,

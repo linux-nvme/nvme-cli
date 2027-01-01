@@ -46,6 +46,7 @@
 
 #include "argconfig.h"
 #include "cleanup.h"
+#include "git-version.h"
 #include "global-config.h"
 #include "global-ctx.h"
 #include "nvme-print.h"
@@ -172,7 +173,7 @@ int nvme_main(int argc, char **argv)
 		return 1;
 	}
 
-	shr_install_crash_handler();
+	shr_install_crash_handler("nvme", git_version());
 
 #ifdef _WIN32
 	/*

@@ -41,6 +41,7 @@ nvme_discoverd = executable(
         '-DNVME_PATH="@0@"'.format(nvme_bin_path),
     ],
     dependencies: [
+        config_dep,
         ccan_dep,
         daemon_util_dep,
         libnvme_dep,

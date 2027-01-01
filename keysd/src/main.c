@@ -23,6 +23,7 @@
 #include <shared/sig-util.h>
 
 #include "config.h"
+#include "git-version.h"
 #include "import.h"
 #include "kmip-client.h"
 #include "kmip-varlink.h"
@@ -147,7 +148,7 @@ int main(int argc, char **argv)
 	size_t nr_jobs;
 	int r = 0, c;
 
-	shr_install_crash_handler();
+	shr_install_crash_handler("nvme-keysd", git_version());
 
 	while ((c = getopt_long(argc, argv, "c:dh", long_opts,
 				NULL)) != -1) {

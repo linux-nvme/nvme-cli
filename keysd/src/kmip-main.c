@@ -34,6 +34,7 @@
 #include <shared/string-util.h>
 
 #include "config.h"
+#include "git-version.h"
 #include "kmip-psk.h"
 #include "kmip-varlink.h"
 
@@ -317,7 +318,7 @@ int main(int argc, char **argv)
 	bool debug = false;
 	int r, c;
 
-	shr_install_crash_handler();
+	shr_install_crash_handler("nvme-keysd-kmip", git_version());
 
 	while ((c = getopt_long(argc, argv, "c:dh", long_opts, NULL)) != -1) {
 		switch (c) {

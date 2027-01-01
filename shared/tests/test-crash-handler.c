@@ -9,6 +9,7 @@
 #include <fcntl.h>
 #include <signal.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,10 +28,13 @@ static bool check_bool(const char *name, bool got)
 }
 
 #if !defined(_WIN32) && NVME_HAVE_BACKTRACE
+/* Aligned to a page, s390x reports only the page */
+uintptr_t crash_address = 0x1000;
+
 /* Not static, backtrace_symbols_fd() prints only the names of exported ones. */
 __shr_noinline void crash_now(void)
 {
-	raise(SIGSEGV);
+	*(int *)crash_address = 1;
 	_exit(1);
 }
 
@@ -92,12 +96,13 @@ static void child_crash(void)
 	    old.sa_handler != SIG_DFL)
 		_exit(77);
 
-	if (shr_install_crash_handler() != 0)
+	if (shr_install_crash_handler("prog", "1.2") != 0)
 		_exit(2);
 
-	if (shr_install_crash_handler() != 0)
+	if (shr_install_crash_handler("prog", "1.2") != 0)
 		_exit(3);
 
+	shr_crash_set_command("plugin cmd");
 	crash_now();
 }
 
@@ -105,7 +110,7 @@ static void child_foreign_handler(void)
 {
 	signal(SIGSEGV, foreign_handler);
 
-	if (shr_install_crash_handler() != 0)
+	if (shr_install_crash_handler("prog", "1.2") != 0)
 		_exit(2);
 
 	raise(SIGSEGV);
@@ -117,7 +122,7 @@ static void child_other_signal(void)
 	signal(SIGABRT, SIG_DFL);
 	signal(SIGSEGV, foreign_handler);
 
-	if (shr_install_crash_handler() != 0)
+	if (shr_install_crash_handler("prog", "1.2") != 0)
 		_exit(2);
 
 	abort();
@@ -129,7 +134,7 @@ static void child_closed_pipe(void)
 
 	signal(SIGSEGV, SIG_DFL);
 
-	if (shr_install_crash_handler() != 0 || pipe(pipefd) == -1)
+	if (shr_install_crash_handler("prog", "1.2") != 0 || pipe(pipefd) == -1)
 		_exit(2);
 
 	dup2(pipefd[1], STDERR_FILENO);
@@ -146,7 +151,7 @@ static void child_full_pipe(void)
 
 	signal(SIGABRT, SIG_DFL);
 
-	if (shr_install_crash_handler() != 0 || pipe(pipefd) == -1)
+	if (shr_install_crash_handler("prog", "1.2") != 0 || pipe(pipefd) == -1)
 		_exit(2);
 
 	fcntl(pipefd[1], F_SETFL, O_NONBLOCK);
@@ -186,8 +191,12 @@ static bool test_crash(void)
 
 	pass &= check_bool("child dies from SIGSEGV",
 			   died_from(status, SIGSEGV));
-	pass &= check_bool("trace names the signal",
-			   strstr(out, "fatal signal SIGSEGV") != NULL);
+	pass &= check_bool("report names the program and the signal",
+			   strstr(out, "prog 1.2 crashed: SIGSEGV") != NULL);
+	pass &= check_bool("report has the fault address",
+			   strstr(out, ", address 0x1000\n") != NULL);
+	pass &= check_bool("report names the command",
+			   strstr(out, "command: plugin cmd\n") != NULL);
 #ifndef SIG_UTIL_TEST_STATIC
 	pass &= check_bool("trace names the crashing function",
 			   strstr(out, "crash_now") != NULL);
@@ -214,7 +223,10 @@ static bool test_existing_handler(void)
 	pass &= check_bool("child dies from SIGABRT",
 			   died_from(status, SIGABRT));
 	pass &= check_bool("trace names the other signal",
-			   strstr(out, "fatal signal SIGABRT") != NULL);
+			   strstr(out, "crashed: SIGABRT") != NULL);
+	pass &= check_bool("no command and no fault address",
+			   strstr(out, "command:") == NULL &&
+			   strstr(out, ", address 0x") == NULL);
 
 	return pass;
 }
@@ -258,7 +270,7 @@ static bool test_crash_handler(void)
 	printf("test_crash_handler:\n");
 
 	return check_bool("handler reports unsupported",
-			  shr_install_crash_handler() == -ENOTSUP);
+			  shr_install_crash_handler("prog", "1.2") == -ENOTSUP);
 }
 #endif
 
