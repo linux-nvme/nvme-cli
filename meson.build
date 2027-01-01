@@ -207,6 +207,12 @@ else
     )
 endif
 
+build_origin = get_option('vendor')
+if build_origin == ''
+    build_origin = git_describe.length() > 0 ? 'git checkout' : 'release tarball'
+endif
+conf.set_quoted('NVME_BUILD_ORIGIN', build_origin)
+
 conf.set('SYSCONFDIR', '"@0@"'.format(sysconfdir))
 conf.set('VENDOR_USR_DIR', '"@0@"'.format(vendorusrdir))
 conf.set('RUNDIR', '"@0@"'.format(rundir))
@@ -1167,6 +1173,7 @@ c_args = get_option('c_args')
 c_link_args = get_option('c_link_args')
 conf_dict = {
     'git version':      git_describe.length() > 0 ? 'git describe at build time' : git_version,
+    'build origin':     build_origin,
     'CFLAGS':           c_args.length() > 0 ? ' '.join(c_args) : '(none)',
     'LDFLAGS':          c_link_args.length() > 0 ? ' '.join(c_link_args) : '(none)',
 }
