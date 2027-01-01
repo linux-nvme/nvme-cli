@@ -425,6 +425,16 @@ nvme-cli is available on many popular distributions (Alpine, Arch, Debian, Fedor
 FreeBSD, Gentoo, Ubuntu, Nix(OS), openSUSE, ...) and the usual package name is
 nvme-cli.
 
+### Vendor
+
+Set the `vendor` option to the name of the distribution and the version of
+the package. nvme and the daemons print it after a crash, so that a bug
+report shows which build it is about:
+
+```shell
+$ meson setup .build -Dvendor="Example Linux 3.4-1"
+```
+
 ### Install tags
 
 Every installed file has a meson install tag. A distribution can build

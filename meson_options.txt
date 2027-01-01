@@ -222,6 +222,11 @@ option(
   description : 'override the git version string'
 )
 option(
+  'vendor',
+  type : 'string',
+  description : 'who builds the package, e.g. a distribution; printed after a crash'
+)
+option(
   'examples',
   type : 'boolean',
   value : true,

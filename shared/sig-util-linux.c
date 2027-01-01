@@ -97,6 +97,7 @@ static atomic_int crash_fd = STDERR_FILENO;
 
 static char crash_program[128];
 static char crash_system[256];
+static char crash_distro[128];
 static const char *_Atomic crash_command;
 
 /* SA_RESETHAND restored the default action. */
@@ -208,8 +209,9 @@ static void crash_print_trace(const siginfo_t *info)
 		crash_add(&head, "\ncommand: ");
 		crash_add(&head, command);
 	}
-	crash_add(&head, "\nsystem: ");
+	crash_add(&head, "\nbuild: " NVME_BUILD_ORIGIN "\nsystem: ");
 	crash_add(&head, crash_system);
+	crash_add(&head, crash_distro);
 	crash_add(&head, "\nstack trace:\n");
 	if (!crash_write(&head))
 		return;
@@ -254,6 +256,26 @@ static bool crash_setup_stack(void)
 	return !sigaltstack(&stack, NULL);
 }
 
+static void crash_read_distro(void)
+{
+	char line[256], name[sizeof(crash_distro) - 2];
+	FILE *f;
+
+	f = fopen("/etc/os-release", "re");
+	if (!f)
+		return;
+
+	while (fgets(line, sizeof(line), f)) {
+		if (sscanf(line, "PRETTY_NAME=%*[\"']%125[^\"'\n]", name) < 1 &&
+		    sscanf(line, "PRETTY_NAME=%125[^\"'\n]", name) < 1)
+			continue;
+		snprintf(crash_distro, sizeof(crash_distro), ", %s", name);
+		break;
+	}
+
+	fclose(f);
+}
+
 const char *shr_crash_set_command(const char *command)
 {
 	return atomic_exchange(&crash_command, command);
@@ -281,6 +303,8 @@ int shr_install_crash_handler(const char *program, const char *version)
 	if (!uname(&uts))
 		snprintf(crash_system, sizeof(crash_system), "%s %s %s",
 			 uts.sysname, uts.release, uts.machine);
+
+	crash_read_distro();
 
 	/* The first call allocates memory, do not leave it to the handler. */
 	backtrace(&frame, 1);

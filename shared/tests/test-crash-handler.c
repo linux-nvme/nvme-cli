@@ -195,6 +195,8 @@ static bool test_crash(void)
 			   strstr(out, "prog 1.2 crashed: SIGSEGV") != NULL);
 	pass &= check_bool("report has the fault address",
 			   strstr(out, ", address 0x1000\n") != NULL);
+	pass &= check_bool("report has the origin of the build",
+			   strstr(out, "build: " NVME_BUILD_ORIGIN) != NULL);
 	pass &= check_bool("report names the command",
 			   strstr(out, "command: plugin cmd\n") != NULL);
 #ifndef SIG_UTIL_TEST_STATIC
