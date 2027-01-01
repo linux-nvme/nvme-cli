@@ -172,6 +172,8 @@ int nvme_main(int argc, char **argv)
 		return 1;
 	}
 
+	shr_install_crash_handler();
+
 #ifdef _WIN32
 	/*
 	 * Set stdout and stderr to binary mode to prevent Windows text-mode
