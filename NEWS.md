@@ -25,6 +25,14 @@
   The JSON output has them in a new `Controllers` array of the
   subsystem. This needs Linux 7.5 or later.
 
+* `nvme`, `nvme-discoverd`, `nvme-keysd` and `nvme-keysd-kmip` print a
+  stack trace to stderr when they crash. Please add it to bug reports.
+  This needs `backtrace()` of the C library, which musl and Windows do
+  not have.
+
+* The new build option `vendor` names the distribution or vendor which
+  builds the package. It is printed after a crash.
+
 ### Documentation
 
 * The documentation of the GitHub wiki moved into the source tree, as
