@@ -314,6 +314,9 @@ __shr_public int libnvme_init_ctrl(
 		return -ENVME_CONNECT_LOOKUP_SUBSYS_NAME;
 	}
 
+	/* Until @c is linked, a refresh could free @s. */
+	libnvme_topology_guard(h->ctx);
+
 	ret = libnvme_get_subsystem(h->ctx, h, subsys_name, c->subsysnqn, &s);
 	if (ret) {
 		libnvme_msg(h->ctx, LIBNVME_LOG_ERR,
