@@ -416,6 +416,95 @@ static bool stdout_simple_ns(const char *name, void *arg)
 	return true;
 }
 
+static void stdout_simple_ctrl(struct libnvme_ctrl *c, struct shr_table *t)
+{
+	const char *serial, *model, *firmware;
+	char devname[128] = { 0 };
+	int row;
+
+	libnvme_ctrl_get_serial(c, &serial, "");
+	libnvme_ctrl_get_model(c, &model, "");
+	libnvme_ctrl_get_firmware(c, &firmware, "");
+
+	snprintf(devname, sizeof(devname), "/dev/%s",
+		 libnvme_ctrl_get_name(c));
+
+	row = shr_table_get_row_id(t);
+	if (row < 0) {
+		printf("Failed to add row\n");
+		return;
+	}
+
+	if (shr_table_set_value_str(t, SIMPLE_LIST_COL_NODE, row, devname,
+				    LEFT) ||
+	    shr_table_set_value_str(t, SIMPLE_LIST_COL_GENERIC, row, "--",
+				    LEFT) ||
+	    shr_table_set_value_str(t, SIMPLE_LIST_COL_SN, row, serial,
+				    LEFT) ||
+	    shr_table_set_value_str(t, SIMPLE_LIST_COL_MODEL, row, model,
+				    LEFT) ||
+	    shr_table_set_value_str(t, SIMPLE_LIST_COL_NS, row, "--",
+				    LEFT) ||
+	    shr_table_set_value_str(t, SIMPLE_LIST_COL_USAGE, row, "--",
+				    LEFT) ||
+	    shr_table_set_value_str(t, SIMPLE_LIST_COL_FORMAT, row, "--",
+				    LEFT) ||
+	    shr_table_set_value_str(t, SIMPLE_LIST_COL_FW_REV, row, firmware,
+				    LEFT)) {
+		printf("Failed to set controller value\n");
+		return;
+	}
+
+	shr_table_add_row(t, row);
+}
+
+static bool stdout_ctrl_has_ns(struct libnvme_ctrl *c)
+{
+	struct libnvme_path *p;
+	struct libnvme_ns *n;
+
+	libnvme_ctrl_for_each_ns(c, n)
+		return true;
+
+	/* with native multipath, namespaces are reached through paths */
+	libnvme_ctrl_for_each_path(c, p) {
+		if (libnvme_path_get_ns(p))
+			return true;
+	}
+
+	return false;
+}
+
+/* an entry is either a namespace or a controller without any namespace */
+static bool stdout_simple_entry(const char *name, void *arg)
+{
+	struct nvme_resources_table *rst_t = arg;
+	struct libnvme_ctrl *c;
+
+	if (htable_ns_get(&rst_t->res->ht_n, name))
+		return stdout_simple_ns(name, arg);
+
+	c = htable_ctrl_get(&rst_t->res->ht_c, name);
+	assert(c);
+	stdout_simple_ctrl(c, rst_t->t);
+
+	return true;
+}
+
+static bool stdout_add_ctrl_without_ns(const char *name, void *arg)
+{
+	struct nvme_resources *res = arg;
+	struct libnvme_ctrl *c;
+
+	c = htable_ctrl_get(&res->ht_c, name);
+	assert(c);
+
+	if (!stdout_ctrl_has_ns(c))
+		strset_add(&res->namespaces, libnvme_ctrl_get_name(c));
+
+	return true;
+}
+
 static void stdout_simple_list(struct libnvme_global_ctx *ctx)
 {
 	struct nvme_resources res;
@@ -440,7 +529,9 @@ static void stdout_simple_list(struct libnvme_global_ctx *ctx)
 
 	nvme_resources_init(ctx, &res);
 
-	strset_iterate_sorted(&res.namespaces, stdout_simple_ns, &res_t);
+	/* list controllers without a namespace among the namespaces */
+	strset_iterate(&res.ctrls, stdout_add_ctrl_without_ns, &res);
+	strset_iterate_sorted(&res.namespaces, stdout_simple_entry, &res_t);
 
 	shr_table_print(t);
 
