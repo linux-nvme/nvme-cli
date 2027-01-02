@@ -105,6 +105,11 @@ static __u64 raw_2_u64(const __u8 *buf, size_t len)
 	return le64_to_cpu(val);
 }
 
+static __u16 raw_2_u16(const __u8 *buf)
+{
+	return raw_2_u64(buf, 2);
+}
+
 static void get_memblaze_new_smart_info(struct nvme_p4_smart_log *smart,
 					int index, __u8 *nm_val, __u8 *raw_val)
 {
@@ -139,8 +144,8 @@ static void show_memblaze_smart_log_new(struct nvme_memblaze_smart_log *s, unsig
 	printf("%-32s: %3d%%       %"PRIu64"\n", "erase_fail_count", *nm, int48_to_long(raw));
 
 	get_memblaze_new_smart_info(smart, RAISIN_SI_VD_WEARLEVELING_COUNT, nm, raw);
-	printf("%-31s : %3d%%       %s%u%s%u%s%u\n", "wear_leveling", *nm, "min: ", *(__u16 *)raw,
-	       ", max: ", *(__u16 *)(raw+2), ", avg: ", *(__u16 *)(raw+4));
+	printf("%-31s : %3d%%       %s%u%s%u%s%u\n", "wear_leveling", *nm, "min: ", raw_2_u16(raw),
+	       ", max: ", raw_2_u16(raw + 2), ", avg: ", raw_2_u16(raw + 4));
 
 	get_memblaze_new_smart_info(smart, RAISIN_SI_VD_E2E_DECTECTION_COUNT, nm, raw);
 	printf("%-31s: %3d%%       %"PRIu64"\n", "end_to_end_error_detection_count", *nm,
@@ -190,15 +195,15 @@ static void show_memblaze_smart_log_new(struct nvme_memblaze_smart_log *s, unsig
 
 	get_memblaze_new_smart_info(smart, RAISIN_SI_VD_TEMPT_SINCE_BORN, nm, raw);
 	printf("%-32s: %3d%%       %s%u%s%u%s%u\n", "tempt_since_born",  *nm,
-	       "max: ", *(__u16 *)raw, ", min: ", *(__u16 *)(raw+2), ", curr: ", *(__u16 *)(raw+4));
+	       "max: ", raw_2_u16(raw), ", min: ", raw_2_u16(raw + 2), ", curr: ", raw_2_u16(raw + 4));
 
 	get_memblaze_new_smart_info(smart, RAISIN_SI_VD_POWER_CONSUMPTION, nm, raw);
 	printf("%-32s: %3d%%       %s%u%s%u%s%u\n", "power_consumption",  *nm,
-	       "max: ", *(__u16 *)raw, ", min: ", *(__u16 *)(raw+2), ", curr: ", *(__u16 *)(raw+4));
+	       "max: ", raw_2_u16(raw), ", min: ", raw_2_u16(raw + 2), ", curr: ", raw_2_u16(raw + 4));
 
 	get_memblaze_new_smart_info(smart, RAISIN_SI_VD_TEMPT_SINCE_BOOTUP, nm, raw);
 	printf("%-32s: %3d%%       %s%u%s%u%s%u\n", "tempt_since_bootup",  *nm, "max: ",
-		*(__u16 *)raw, ", min: ", *(__u16 *)(raw+2), ", curr: ", *(__u16 *)(raw+4));
+		raw_2_u16(raw), ", min: ", raw_2_u16(raw + 2), ", curr: ", raw_2_u16(raw + 4));
 
 	get_memblaze_new_smart_info(smart, RAISIN_SI_VD_READ_FAIL, nm, raw);
 	printf("%-32s: %3d%%       %"PRIu64"\n", "read_fail_count", *nm, int48_to_long(raw));
@@ -231,7 +236,7 @@ static void show_memblaze_smart_log_old(struct nvme_memblaze_smart_log *smart,
 	printf("Thermal throttling status[1:HTP in progress]		: %u\n",
 	       smart->items[THERMAL_THROTTLE].thermal_throttle.on);
 	printf("Total thermal throttling minutes since power on		: %u\n",
-	       smart->items[THERMAL_THROTTLE].thermal_throttle.count);
+	       le32_to_cpu(smart->items[THERMAL_THROTTLE].thermal_throttle.count));
 
 	printf("Maximum temperature in kelvins since last factory reset	: %u\n",
 	       le16_to_cpu(smart->items[TEMPT_SINCE_RESET].temperature.max));
@@ -278,7 +283,7 @@ static void show_memblaze_smart_log_old(struct nvme_memblaze_smart_log *smart,
 	item = &smart->items[THERMAL_THROTTLE_CNT];
 	if (item_id_2_u32(item) == 0xEB)
 		printf("Thermal throttling count since device born		: %u\n",
-		       item->thermal_throttle_cnt.cnt);
+		       le32_to_cpu(item->thermal_throttle_cnt.cnt));
 
 	item = &smart->items[CORRECT_PCIE_PORT0];
 	if (item_id_2_u32(item) == 0xED)
@@ -333,8 +338,8 @@ static void show_memblaze_smart_log_old(struct nvme_memblaze_smart_log *smart,
 
 		get_memblaze_new_smart_info(s, WEARLEVELING_COUNT, nm, raw);
 		printf("%-31s                                 : %3d%%       %s%u%s%u%s%u\n",
-		       "wear_leveling", *nm, "min: ", *(__u16 *)raw, ", max: ", *(__u16 *)(raw+2),
-		       ", avg: ", *(__u16 *)(raw+4));
+		       "wear_leveling", *nm, "min: ", raw_2_u16(raw), ", max: ", raw_2_u16(raw + 2),
+		       ", avg: ", raw_2_u16(raw + 4));
 
 		get_memblaze_new_smart_info(s, TOTAL_WRITE, nm, raw);
 		printf("%-32s                                : %3d%%       %"PRIu64"\n",
@@ -596,7 +601,11 @@ static int mb_set_high_latency_log(int argc, char **argv, struct command *acmd,
 		nvme_show_error("setfeature: invalid formats %s", cfg.param);
 		return -EINVAL;
 	}
-	if ((param1 == 1) && (param2 < P2MIN || param2 > P2MAX)) {
+	if (param1 != 0 && param1 != 1) {
+		nvme_show_error("setfeature: invalid on/off value %d", param1);
+		return -EINVAL;
+	}
+	if ((param1 == 1 && param2 < P2MIN) || param2 > P2MAX) {
 		nvme_show_error("setfeature: invalid high io latency threshold %d", param2);
 		return -EINVAL;
 	}
@@ -629,16 +638,16 @@ static int glp_high_latency_show_bar(FILE *fdi, int print)
 struct log_page_high_latency {
 	__u8 port;
 	__u8 revision;
-	__u16 rsvd;
+	__le16 rsvd;
 	__u8 opcode;
 	__u8 sqe;
-	__u16 cid;
-	__u32 nsid;
-	__u32 latency;
-	__u64 sLBA;
-	__u16 numLBA;
-	__u16 timestampH;
-	__u32 timestampL;
+	__le16 cid;
+	__le32 nsid;
+	__le32 latency;
+	__le64 sLBA;
+	__le16 numLBA;
+	__le16 timestampH;
+	__le32 timestampL;
 }; /* total 32 bytes */
 
 static int find_deadbeef(char *buf)
@@ -655,7 +664,9 @@ static int glp_high_latency(FILE *fdi, char *buf, int buflen, int print)
 	struct log_page_high_latency *logEntry;
 	char string[TIME_STR_SIZE];
 	int i, entrySize;
-	__u64 timestamp;
+	__u64 timestamp, slba;
+	__u32 timestamp_l, latency;
+	__u16 timestamp_h;
 	time_t tt = 0;
 	struct tm *t = NULL;
 	int millisec = 0;
@@ -667,15 +678,20 @@ static int glp_high_latency(FILE *fdi, char *buf, int buflen, int print)
 	for (i = 0; i < buflen; i += entrySize) {
 		logEntry = (struct log_page_high_latency *)(buf + i);
 
-		if (logEntry->latency == 0 && logEntry->revision == 0)
+		latency = le32_to_cpu(logEntry->latency);
+		slba = le64_to_cpu(logEntry->sLBA);
+		timestamp_h = le16_to_cpu(logEntry->timestampH);
+		timestamp_l = le32_to_cpu(logEntry->timestampL);
+
+		if (latency == 0 && logEntry->revision == 0)
 			return 1;
 
-		if (!logEntry->timestampH) { /* generate host time string */
-			snprintf(string, sizeof(string), "%d", logEntry->timestampL);
+		if (!timestamp_h) { /* generate host time string */
+			snprintf(string, sizeof(string), "%d", timestamp_l);
 		} else { /* sort */
-			timestamp = logEntry->timestampH;
+			timestamp = timestamp_h;
 			timestamp = timestamp << 32;
-			timestamp += logEntry->timestampL;
+			timestamp += timestamp_l;
 			tt = timestamp / 1000;
 			millisec = timestamp % 1000;
 			t = gmtime(&tt);
@@ -687,15 +703,17 @@ static int glp_high_latency(FILE *fdi, char *buf, int buflen, int print)
 		if (fdi)
 			fprintf(fdi, "%-32s %-7x %-6x %-6x %-8x %4x%08x  %-8x %-d\n",
 				string, logEntry->opcode, logEntry->sqe,
-				logEntry->cid, logEntry->nsid,
-				(__u32)(logEntry->sLBA >> 32),
-				(__u32)logEntry->sLBA, logEntry->numLBA,
-				logEntry->latency);
+				le16_to_cpu(logEntry->cid),
+				le32_to_cpu(logEntry->nsid),
+				(__u32)(slba >> 32), (__u32)slba,
+				le16_to_cpu(logEntry->numLBA), latency);
 		if (print)
 			printf("%-32s %-7x %-6x %-6x %-8x %4x%08x  %-8x %-d\n",
-			       string, logEntry->opcode, logEntry->sqe, logEntry->cid,
-			       logEntry->nsid, (__u32)(logEntry->sLBA >> 32), (__u32)logEntry->sLBA,
-			       logEntry->numLBA, logEntry->latency);
+			       string, logEntry->opcode, logEntry->sqe,
+			       le16_to_cpu(logEntry->cid),
+			       le32_to_cpu(logEntry->nsid),
+			       (__u32)(slba >> 32), (__u32)slba,
+			       le16_to_cpu(logEntry->numLBA), latency);
 	}
 	return 1;
 }
@@ -724,16 +742,14 @@ static int mb_high_latency_log_print(int argc, char **argv, struct command *acmd
 	glp_high_latency_show_bar(fdi, DO_PRINT_FLAG);
 	err = nvme_get_log_simple(hdl, GLP_ID_VU_GET_HIGH_LATENCY_LOG, &buf, sizeof(buf));
 
-	while (1) {
+	while (!err) {
 		if (!glp_high_latency(fdi, buf, LOG_PAGE_SIZE, DO_PRINT_FLAG))
 			break;
 		err = nvme_get_log_simple(hdl, GLP_ID_VU_GET_HIGH_LATENCY_LOG,
 					  &buf, sizeof(buf));
-		if (err) {
-			nvme_show_status(err);
-			break;
-		}
 	}
+	if (err)
+		nvme_show_status(err);
 
 	if (fdi)
 		fclose(fdi);
@@ -873,7 +889,7 @@ out:
 }
 
 static void ioLatencyHistogramOutput(FILE *fd, int index, int start, int end,
-		const char *unit0, const char *unit1, unsigned int *pHistogram,
+		const char *unit0, const char *unit1, const __le32 *pHistogram,
 		int print)
 {
 	int len;
@@ -885,7 +901,8 @@ static void ioLatencyHistogramOutput(FILE *fd, int index, int start, int end,
 	else
 		snprintf(subString1, sizeof(subString1), "%s", "+INF");
 	len = snprintf(string, sizeof(string), "%-11d %-11s %-11s %-11u\n",
-		       index, subString0, subString1, pHistogram[index]);
+		       index, subString0, subString1,
+		       le32_to_cpu(pHistogram[index]));
 	if (fd)
 		fwrite(string, 1, len, fd);
 	if (print)
@@ -898,7 +915,10 @@ int io_latency_histogram(char *file, char *buf, int print, int logid)
 	int saved_errno = fdi ? 0 : errno;
 	int i, index;
 	const char *unit[2];
-	unsigned int *revision = (unsigned int *)buf;
+	__le32 *revision = (__le32 *)buf;
+	__u32 major = le32_to_cpu(revision[1]);
+	__u32 minor = le32_to_cpu(revision[0]);
+	int err = 0;
 
 	if (!fdi)
 		nvme_show_error("Failed to create %s: %s", file, libnvme_strerror(saved_errno));
@@ -907,11 +927,11 @@ int io_latency_histogram(char *file, char *buf, int print, int logid)
 		fPRINT_PARAM1("Memblaze IO Read Command Latency Histogram\n");
 	else if (logid == GLP_ID_VU_GET_WRITE_LATENCY_HISTOGRAM)
 		fPRINT_PARAM1("Memblaze IO Write Command Latency Histogram\n");
-	fPRINT_PARAM2("Major Revision : %d\n", revision[1]);
-	fPRINT_PARAM2("Minor Revision : %d\n", revision[0]);
+	fPRINT_PARAM2("Major Revision : %d\n", major);
+	fPRINT_PARAM2("Minor Revision : %d\n", minor);
 	buf += 8;
 
-	if (revision[1] == 1 && revision[0] == 0) {
+	if (major == 1 && minor == 0) {
 		fPRINT_PARAM1("--------------------------------------------------\n");
 		fPRINT_PARAM1("Bucket      Start       End         Value\n");
 		fPRINT_PARAM1("--------------------------------------------------\n");
@@ -922,10 +942,10 @@ int io_latency_histogram(char *file, char *buf, int print, int logid)
 			if (i == 31) {
 				unit[1] = "ms";
 				ioLatencyHistogramOutput(fdi, index, i * 32, 1, unit[0], unit[1],
-							 (unsigned int *)buf, print);
+							 (__le32 *)buf, print);
 			} else {
 				ioLatencyHistogramOutput(fdi, index, i * 32, (i + 1) * 32, unit[0],
-							 unit[1], (unsigned int *)buf, print);
+							 unit[1], (__le32 *)buf, print);
 			}
 		}
 
@@ -933,16 +953,16 @@ int io_latency_histogram(char *file, char *buf, int print, int logid)
 		unit[1] = "ms";
 		for (i = 1; i < 32; i++, index++)
 			ioLatencyHistogramOutput(fdi, index, i, i + 1, unit[0], unit[1],
-						 (unsigned int *)buf, print);
+						 (__le32 *)buf, print);
 
 		for (i = 1; i < 32; i++, index++) {
 			if (i == 31) {
 				unit[1] = "s";
 				ioLatencyHistogramOutput(fdi, index, i * 32, 1, unit[0], unit[1],
-							 (unsigned int *)buf, print);
+							 (__le32 *)buf, print);
 			} else {
 				ioLatencyHistogramOutput(fdi, index, i * 32, (i + 1) * 32, unit[0],
-							 unit[1], (unsigned int *)buf, print);
+							 unit[1], (__le32 *)buf, print);
 			}
 		}
 
@@ -950,17 +970,18 @@ int io_latency_histogram(char *file, char *buf, int print, int logid)
 		unit[1] = "s";
 		for (i = 1; i < 4; i++, index++)
 			ioLatencyHistogramOutput(fdi, index, i, i + 1, unit[0], unit[1],
-						 (unsigned int *)buf, print);
+						 (__le32 *)buf, print);
 
 		ioLatencyHistogramOutput(fdi, index, i, 0x7FFFFFFF, unit[0], unit[1],
-					 (unsigned int *)buf, print);
+					 (__le32 *)buf, print);
 	} else {
 		fPRINT_PARAM1("Unsupported io latency histogram revision\n");
+		err = -EINVAL;
 	}
 
 	if (fdi)
 		fclose(fdi);
-	return fdi ? 0 : -saved_errno;
+	return fdi ? err : -saved_errno;
 }
 
 static int mb_lat_stats_log_print(int argc, char **argv, struct command *acmd, struct plugin *plugin)
@@ -1090,13 +1111,15 @@ static int mb_set_lat_stats(int argc, char **argv, struct command *acmd, struct 
 	};
 	enum Option option = None;
 
-	if (cfg.enable && cfg.disable)
-		nvme_show_error("Cannot enable and disable simultaneously.");
-	else if (cfg.enable || cfg.disable)
-		option = cfg.enable;
-
 	if (err)
 		return err;
+
+	if (cfg.enable && cfg.disable) {
+		nvme_show_error("Cannot enable and disable simultaneously.");
+		return -EINVAL;
+	}
+	if (cfg.enable || cfg.disable)
+		option = cfg.enable;
 	switch (option) {
 	case None:
 		err = nvme_get_features(hdl, nsid, fid, sel, cdw11, 0, buf, data_len,
@@ -1153,14 +1176,14 @@ struct latency_stats_bucket {
 struct __packed latency_stats {
 	union {
 		struct __packed latency_stats_v2_0 {
-			uint32_t minor_version;
-			uint32_t major_version;
-			uint32_t bucket_read_data[32];
-			uint32_t rsvd[32];
-			uint32_t bucket_write_data[32];
-			uint32_t rsvd1[32];
-			uint32_t bucket_trim_data[32];
-			uint32_t rsvd2[32];
+			__le32 minor_version;
+			__le32 major_version;
+			__le32 bucket_read_data[32];
+			__le32 rsvd[32];
+			__le32 bucket_write_data[32];
+			__le32 rsvd1[32];
+			__le32 bucket_trim_data[32];
+			__le32 rsvd2[32];
 			uint8_t  rsvd3[248];
 		} v2_0;
 		uint8_t raw[1024];
@@ -1170,24 +1193,17 @@ struct __packed latency_stats {
 struct __packed high_latency_log {
 	union {
 		struct __packed high_latency_log_v1 {
-			uint32_t version;
+			__le32 version;
 			struct __packed high_latency_log_entry {
-				uint64_t timestamp;  // ms
-				uint32_t latency;
-				uint32_t qid;
-				uint32_t opcode : 8;
-				uint32_t fuse   : 2;
-				uint32_t psdt   : 2;
-				uint32_t cid    : 16;
-				uint32_t rsvd   : 4;
-				uint32_t nsid;
-				uint64_t slba;
-				uint32_t nlb   : 16;
-				uint32_t dtype : 8;
-				uint32_t pinfo : 4;
-				uint32_t fua   : 1;
-				uint32_t lr    : 1;
-				uint32_t rsvd1 : 2;
+				__le64 timestamp;  // ms
+				__le32 latency;
+				__le32 qid;
+				/* opcode:8, fuse:2, psdt:2, cid:16, rsvd:4 */
+				__le32 cdw0;
+				__le32 nsid;
+				__le64 slba;
+				/* nlb:16, dtype:8, pinfo:4, fua:1, lr:1, rsvd:2 */
+				__le32 cdw12;
 				uint8_t  rsvd2[28];
 			} entries[1024];
 		} v1;
@@ -1203,14 +1219,14 @@ struct __packed performance_stats {
 			struct __packed performance_stats_timestamp {
 				uint8_t timestamp[6];
 				struct __packed performance_stats_entry {
-					uint16_t read_iops;          // K IOPS
-					uint16_t read_bandwidth;     // MiB
-					uint32_t read_latency;       // us
-					uint32_t read_latency_max;   // us
-					uint16_t write_iops;         // K IOPS
-					uint16_t write_bandwidth;    // MiB
-					uint32_t write_latency;      // us
-					uint32_t write_latency_max;  // us
+					__le16 read_iops;          // K IOPS
+					__le16 read_bandwidth;     // MiB
+					__le32 read_latency;       // us
+					__le32 read_latency_max;   // us
+					__le16 write_iops;         // K IOPS
+					__le16 write_bandwidth;    // MiB
+					__le32 write_latency;      // us
+					__le32 write_latency_max;  // us
 				} entries[3600];
 			} timestamps[24];
 		} v1;
@@ -1220,18 +1236,18 @@ struct __packed performance_stats {
 			struct __packed performance_stats_timestamp_v2 {
 				uint8_t timestamp[6];
 				struct __packed performance_stats_entry_v2 {
-					uint16_t read_iops;
-					uint16_t read_bandwidth;
-					uint16_t read_latency_avg;
-					uint16_t read_latency_max;
+					__le16 read_iops;
+					__le16 read_bandwidth;
+					__le16 read_latency_avg;
+					__le16 read_latency_max;
 					uint8_t  scale_of_read_iops;
 					uint8_t  scale_of_read_bandwidth;
 					uint8_t  scale_of_read_latency_avg;
 					uint8_t  scale_of_read_latency_max;
-					uint16_t write_iops;
-					uint16_t write_bandwidth;
-					uint16_t write_latency_avg;
-					uint16_t write_latency_max;
+					__le16 write_iops;
+					__le16 write_bandwidth;
+					__le16 write_latency_avg;
+					__le16 write_latency_max;
 					uint8_t  scale_of_write_iops;
 					uint8_t  scale_of_write_bandwidth;
 					uint8_t  scale_of_write_latency_avg;
@@ -1406,41 +1422,41 @@ static void latency_stats_v2_0_print(struct latency_stats *log, int size)
 	printf("Bucket 1-32 IO Read Command Data\n");
 	printf("-------------------------------------------\n");
 	printf("%-12s%-12s%-12s%-12s\n", "Bucket", "Start(>=)", "End(<)", "Value");
-	int bucket_count = sizeof(log->v2_0.bucket_read_data) / sizeof(uint32_t);
+	int bucket_count = ARRAY_SIZE(log->v2_0.bucket_read_data);
 
 	for (int i = 0; i < bucket_count; i++) {
 		printf("%-12u%-12s%-12s%-12u\n", i + 1, buckets[i + 1].start_threshold,
-		       buckets[i + 1].end_threshold, log->v2_0.bucket_read_data[i]);
+		       buckets[i + 1].end_threshold, le32_to_cpu(log->v2_0.bucket_read_data[i]));
 	}
 	printf("\n");
 
 	printf("Bucket 1-32 IO Write Command Data\n");
 	printf("-------------------------------------------\n");
 	printf("%-12s%-12s%-12s%-12s\n", "Bucket", "Start(>=)", "End(<)", "Value");
-	bucket_count = sizeof(log->v2_0.bucket_write_data) / sizeof(uint32_t);
+	bucket_count = ARRAY_SIZE(log->v2_0.bucket_write_data);
 
 	for (int i = 0; i < bucket_count; i++) {
 		printf("%-12u%-12s%-12s%-12u\n", i + 1, buckets[i + 1].start_threshold,
-		       buckets[i + 1].end_threshold, log->v2_0.bucket_write_data[i]);
+		       buckets[i + 1].end_threshold, le32_to_cpu(log->v2_0.bucket_write_data[i]));
 	}
 	printf("\n");
 
 	printf("Bucket 1-32 IO Trim Command Data\n");
 	printf("-------------------------------------------\n");
 	printf("%-12s%-12s%-12s%-12s\n", "Bucket", "Start(>=)", "End(<)", "Value");
-	bucket_count = sizeof(log->v2_0.bucket_trim_data) / sizeof(uint32_t);
+	bucket_count = ARRAY_SIZE(log->v2_0.bucket_trim_data);
 
 	for (int i = 0; i < bucket_count; i++) {
 		printf("%-12u%-12s%-12s%-12u\n", i + 1, buckets[i + 1].start_threshold,
-		       buckets[i + 1].end_threshold, log->v2_0.bucket_trim_data[i]);
+		       buckets[i + 1].end_threshold, le32_to_cpu(log->v2_0.bucket_trim_data[i]));
 	}
 	printf("\n");
 }
 
-static void latency_stats_print(struct latency_stats *log, const char *devname)
+static int latency_stats_print(struct latency_stats *log, const char *devname)
 {
-	uint32_t minor_version = *(uint32_t *)&log->raw[0];
-	uint32_t major_version = *(uint32_t *)&log->raw[4];
+	uint32_t minor_version = le32_to_cpu(log->v2_0.minor_version);
+	uint32_t major_version = le32_to_cpu(log->v2_0.major_version);
 
 	printf("Major Version: %u, Minor Version: %u\n", major_version, minor_version);
 	printf("\n");
@@ -1456,14 +1472,15 @@ static void latency_stats_print(struct latency_stats *log, const char *devname)
 		default:
 			nvme_show_error("Major Version %u, Minor Version %u: Not supported yet",
 				major_version, minor_version);
-			break;
+			return -EINVAL;
 		}
 		break;
 
 	default:
 		nvme_show_error("Major Version %u: Not supported yet", major_version);
-		break;
+		return -EINVAL;
 	}
+	return 0;
 }
 
 static int mb_get_latency_stats(int argc, char **argv, struct command *acmd, struct plugin *plugin)
@@ -1497,7 +1514,8 @@ static int mb_get_latency_stats(int argc, char **argv, struct command *acmd, str
 	err = nvme_get_log_simple(hdl, LID_LATENCY_STATISTICS, &log, sizeof(struct latency_stats));
 	if (!err) {
 		if (!cfg.raw_binary)
-			latency_stats_print(&log, libnvme_transport_handle_get_name(hdl));
+			err = latency_stats_print(&log,
+				libnvme_transport_handle_get_name(hdl));
 		else
 			d_raw((unsigned char *)&log, sizeof(struct latency_stats));
 	} else if (err > 0) {
@@ -1516,12 +1534,16 @@ static void high_latency_log_v1_print(struct high_latency_log *log, int size)
 	       "NLB", "DType", "PInfo", "FUA", "LR");
 
 	for (int i = 0; i < 1024; i++) {
-		if (log->v1.entries[i].timestamp == 0)
+		struct high_latency_log_entry *e = &log->v1.entries[i];
+		uint32_t cdw0 = le32_to_cpu(e->cdw0);
+		uint32_t cdw12 = le32_to_cpu(e->cdw12);
+
+		if (le64_to_cpu(e->timestamp) == 0)
 			break;
 
 		// Get the timestamp
 
-		time_t timestamp_ms    = log->v1.entries[i].timestamp;
+		time_t timestamp_ms    = le64_to_cpu(e->timestamp);
 		time_t timestamp_s     = timestamp_ms / 1000;
 		int    time_ms         = timestamp_ms % 1000;
 		char   str_time_s[20]  = {0};
@@ -1533,26 +1555,27 @@ static void high_latency_log_v1_print(struct high_latency_log *log, int size)
 		printf("%-24s", str_time_ms);
 
 		//
-		printf("%-12" PRIu32, log->v1.entries[i].latency);
-		printf("%-12" PRIu32, log->v1.entries[i].qid);
-		printf("%#-6" PRIx32, log->v1.entries[i].opcode);
-		printf("%-6" PRIu32, log->v1.entries[i].fuse);
-		printf("%-6" PRIu32, log->v1.entries[i].psdt);
-		printf("%-6" PRIu32, log->v1.entries[i].cid);
-		printf("%-12" PRIu32, log->v1.entries[i].nsid);
-		printf("%-24" PRIu64, log->v1.entries[i].slba);
-		printf("%-6" PRIu32, log->v1.entries[i].nlb);
-		printf("%-6" PRIu32, log->v1.entries[i].dtype);
-		printf("%-6" PRIu32, log->v1.entries[i].pinfo);
-		printf("%-6" PRIu32, log->v1.entries[i].fua);
-		printf("%-6" PRIu32, log->v1.entries[i].lr);
+		printf("%-12" PRIu32, le32_to_cpu(e->latency));
+		printf("%-12" PRIu32, le32_to_cpu(e->qid));
+		printf("%#-6" PRIx32, cdw0 & 0xff);
+		printf("%-6" PRIu32, (cdw0 >> 8) & 0x3);
+		printf("%-6" PRIu32, (cdw0 >> 10) & 0x3);
+		printf("%-6" PRIu32, (cdw0 >> 12) & 0xffff);
+		printf("%-12" PRIu32, le32_to_cpu(e->nsid));
+		printf("%-24" PRIu64, (uint64_t)le64_to_cpu(e->slba));
+		printf("%-6" PRIu32, cdw12 & 0xffff);
+		printf("%-6" PRIu32, (cdw12 >> 16) & 0xff);
+		printf("%-6" PRIu32, (cdw12 >> 24) & 0xf);
+		printf("%-6" PRIu32, (cdw12 >> 28) & 0x1);
+		printf("%-6" PRIu32, (cdw12 >> 29) & 0x1);
 		printf("\n");
 	}
 }
 
-static void high_latency_log_print(struct high_latency_log *log, const char *devname)
+static int high_latency_log_print(struct high_latency_log *log,
+				  const char *devname)
 {
-	uint32_t version = *(uint32_t *)&log->raw[0];
+	uint32_t version = le32_to_cpu(log->v1.version);
 
 	printf("Version: %u\n", version);
 	printf("\n");
@@ -1566,8 +1589,9 @@ static void high_latency_log_print(struct high_latency_log *log, const char *dev
 
 	default:
 		nvme_show_error("Version %u: Not supported yet", version);
-		break;
+		return -EINVAL;
 	}
+	return 0;
 }
 
 static int mb_get_high_latency_log(int argc, char **argv, struct command *acmd,
@@ -1602,7 +1626,8 @@ static int mb_get_high_latency_log(int argc, char **argv, struct command *acmd,
 				  &log, sizeof(struct high_latency_log));
 	if (!err) {
 		if (!cfg.raw_binary)
-			high_latency_log_print(&log, libnvme_transport_handle_get_name(hdl));
+			err = high_latency_log_print(&log,
+				libnvme_transport_handle_get_name(hdl));
 		else
 			d_raw((unsigned char *)&log, sizeof(struct high_latency_log));
 	} else if (err > 0) {
@@ -1636,25 +1661,34 @@ static void performance_stats_v1_print(struct performance_stats *log, int durati
 
 		// Print all entries content
 
-		struct performance_stats_entry entry = {0};
+		struct {
+			uint16_t read_iops;
+			uint16_t read_bandwidth;
+			uint32_t read_latency;
+			uint32_t read_latency_max;
+			uint16_t write_iops;
+			uint16_t write_bandwidth;
+			uint32_t write_latency;
+			uint32_t write_latency_max;
+		} entry = {0};
 
 		for (int j = 0; j < 3600; j++) {
 			entry.read_iops         =
-				log->v1.timestamps[i].entries[j].read_iops;
+				le16_to_cpu(log->v1.timestamps[i].entries[j].read_iops);
 			entry.read_bandwidth    =
-				log->v1.timestamps[i].entries[j].read_bandwidth;
+				le16_to_cpu(log->v1.timestamps[i].entries[j].read_bandwidth);
 			entry.read_latency      =
-				log->v1.timestamps[i].entries[j].read_latency;
+				le32_to_cpu(log->v1.timestamps[i].entries[j].read_latency);
 			entry.read_latency_max  =
-				log->v1.timestamps[i].entries[j].read_latency_max;
+				le32_to_cpu(log->v1.timestamps[i].entries[j].read_latency_max);
 			entry.write_iops        =
-				log->v1.timestamps[i].entries[j].write_iops;
+				le16_to_cpu(log->v1.timestamps[i].entries[j].write_iops);
 			entry.write_bandwidth   =
-				log->v1.timestamps[i].entries[j].write_bandwidth;
+				le16_to_cpu(log->v1.timestamps[i].entries[j].write_bandwidth);
 			entry.write_latency     =
-				log->v1.timestamps[i].entries[j].write_latency;
+				le32_to_cpu(log->v1.timestamps[i].entries[j].write_latency);
 			entry.write_latency_max =
-				log->v1.timestamps[i].entries[j].write_latency_max;
+				le32_to_cpu(log->v1.timestamps[i].entries[j].write_latency_max);
 
 			if (entry.read_iops == 0 && entry.write_iops == 0)
 				continue;
@@ -1702,13 +1736,13 @@ static void performance_stats_v2_print(struct performance_stats *log, int durati
 		// Print all entries content
 		for (int j = 0; j < 3600; j++) {
 			uint32_t read_iops =
-				log->v2.timestamps[i].entries[j].read_iops;
+				le16_to_cpu(log->v2.timestamps[i].entries[j].read_iops);
 			uint32_t read_bandwidth            =
-				log->v2.timestamps[i].entries[j].read_bandwidth;
+				le16_to_cpu(log->v2.timestamps[i].entries[j].read_bandwidth);
 			uint32_t read_latency_avg          =
-				log->v2.timestamps[i].entries[j].read_latency_avg;
+				le16_to_cpu(log->v2.timestamps[i].entries[j].read_latency_avg);
 			uint32_t read_latency_max          =
-				log->v2.timestamps[i].entries[j].read_latency_max;
+				le16_to_cpu(log->v2.timestamps[i].entries[j].read_latency_max);
 			uint32_t scale_of_read_iops        =
 				log->v2.timestamps[i].entries[j].scale_of_read_iops;
 			uint32_t scale_of_read_bandwidth   =
@@ -1719,13 +1753,13 @@ static void performance_stats_v2_print(struct performance_stats *log, int durati
 				log->v2.timestamps[i].entries[j].scale_of_read_latency_max;
 
 			uint32_t write_iops                 =
-				log->v2.timestamps[i].entries[j].write_iops;
+				le16_to_cpu(log->v2.timestamps[i].entries[j].write_iops);
 			uint32_t write_bandwidth            =
-				log->v2.timestamps[i].entries[j].write_bandwidth;
+				le16_to_cpu(log->v2.timestamps[i].entries[j].write_bandwidth);
 			uint32_t write_latency_avg          =
-				log->v2.timestamps[i].entries[j].write_latency_avg;
+				le16_to_cpu(log->v2.timestamps[i].entries[j].write_latency_avg);
 			uint32_t write_latency_max          =
-				log->v2.timestamps[i].entries[j].write_latency_max;
+				le16_to_cpu(log->v2.timestamps[i].entries[j].write_latency_max);
 			uint32_t scale_of_write_iops        =
 				log->v2.timestamps[i].entries[j].scale_of_write_iops;
 			uint32_t scale_of_write_bandwidth   =
@@ -1788,8 +1822,8 @@ static void performance_stats_v2_print(struct performance_stats *log, int durati
 	}
 }
 
-static void performance_stats_print(struct performance_stats *log, const char *devname,
-				    int duration)
+static int performance_stats_print(struct performance_stats *log,
+				   const char *devname, int duration)
 {
 	uint8_t version = *(uint8_t *)&log->raw[0];
 
@@ -1807,8 +1841,9 @@ static void performance_stats_print(struct performance_stats *log, const char *d
 		break;
 	default:
 		nvme_show_error("Version %u: Not supported yet", version);
-		break;
+		return -EINVAL;
 	}
+	return 0;
 }
 
 static int mb_get_performance_stats(int argc, char **argv, struct command *acmd,
@@ -1861,7 +1896,9 @@ static int mb_get_performance_stats(int argc, char **argv, struct command *acmd,
 	err = nvme_get_log_simple(hdl, LID_PERFORMANCE_STATISTICS, log, xfer_size);
 	if (!err) {
 		if (!cfg.raw_binary)
-			performance_stats_print(log, libnvme_transport_handle_get_name(hdl), cfg.duration);
+			err = performance_stats_print(log,
+				libnvme_transport_handle_get_name(hdl),
+				cfg.duration);
 		else
 			d_raw((unsigned char *)log, log_size);
 	} else if (err > 0) {

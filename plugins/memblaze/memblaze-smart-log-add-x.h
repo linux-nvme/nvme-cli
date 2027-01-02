@@ -56,5 +56,5 @@ int mb_smart_log_add_x(int argc, char **argv, struct command *acmd,
 		       struct plugin *plugin);
 size_t mb_smart_log_add_item_count(uint8_t version);
 const char *mb_smart_log_add_attr_name(uint8_t version, uint8_t id);
-void mb_smart_log_add_print(const struct smart_log_add *log,
-			    const char *devname);
+int mb_smart_log_add_print(const struct smart_log_add *log,
+			   const char *devname);

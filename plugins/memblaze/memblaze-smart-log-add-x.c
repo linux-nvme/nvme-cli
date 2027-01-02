@@ -315,8 +315,8 @@ static void smart_log_add_item_10_print(
 	}
 }
 
-void mb_smart_log_add_print(const struct smart_log_add *log,
-			    const char *devname)
+int mb_smart_log_add_print(const struct smart_log_add *log,
+			   const char *devname)
 {
 	uint8_t version = log->raw[511];
 	const struct smart_log_add_desc *items =
@@ -337,7 +337,7 @@ void mb_smart_log_add_print(const struct smart_log_add *log,
 		else
 			nvme_show_error("Version %d: Not supported yet",
 					version);
-		return;
+		return -EINVAL;
 	}
 
 	if (version == 0 || version == 2) {
@@ -346,7 +346,7 @@ void mb_smart_log_add_print(const struct smart_log_add *log,
 
 		for (size_t i = 0; i < slots; i++)
 			smart_log_add_item_12_print(&ctx, &item[i]);
-		return;
+		return 0;
 	}
 
 	if (version == 3) {
@@ -356,6 +356,7 @@ void mb_smart_log_add_print(const struct smart_log_add *log,
 		for (size_t i = 0; i < slots; i++)
 			smart_log_add_item_10_print(&ctx, &item[i]);
 	}
+	return 0;
 }
 
 int mb_smart_log_add_x(int argc, char **argv, struct command *acmd,
@@ -385,7 +386,7 @@ int mb_smart_log_add_x(int argc, char **argv, struct command *acmd,
 	err = nvme_get_log_simple(hdl, LID_SMART_LOG_ADD, &log, sizeof(log));
 	if (!err) {
 		if (!cfg.raw_binary)
-			mb_smart_log_add_print(&log,
+			err = mb_smart_log_add_print(&log,
 				libnvme_transport_handle_get_name(hdl));
 		else
 			d_raw((unsigned char *)&log, sizeof(log));
