@@ -8,6 +8,7 @@
 
 #include <libnvme.h>
 
+#include <ccan/array_size/array_size.h>
 #include <ccan/endian/endian.h>
 #include <ccan/minmax/minmax.h>
 #include <shared/compiler-attributes-util.h>
@@ -349,6 +350,7 @@ static int get_additional_smart_log(int argc, char **argv, struct command *acmd,
 #endif /* CONFIG_JSONC */
 
 	struct nvme_additional_smart_log smart_log;
+	struct libnvme_passthru_cmd cmd;
 	__cleanup_nvme_global_ctx struct libnvme_global_ctx *ctx = NULL;
 	__cleanup_nvme_transport_handle struct libnvme_transport_handle *hdl = NULL;
 	nvme_print_flags_t flags;
@@ -378,7 +380,9 @@ static int get_additional_smart_log(int argc, char **argv, struct command *acmd,
 
 	flags = nvme_args.output_flags;
 
-	err = nvme_get_log_simple(hdl, 0xca, &smart_log, sizeof(smart_log));
+	nvme_init_get_log(&cmd, cfg.namespace_id, 0xca, NVME_CSI_NVM,
+			  &smart_log, sizeof(smart_log));
+	err = libnvme_get_log(hdl, &cmd, false, NVME_LOG_PAGE_PDU_SIZE);
 	if (!err) {
 		if (flags & JSON || cfg.json)
 			show_intel_smart_log_jsn(&smart_log, cfg.namespace_id,
@@ -633,7 +637,7 @@ static void show_lat_stats_bucket(struct intel_lat_stats *stats,
 	set_unit_string(buffer, upper_us, fu, end_type);
 	printf("%-*s", COL_WIDTH, buffer);
 
-	printf("%-*d\n", COL_WIDTH, stats->data[i]);
+	printf("%-*u\n", COL_WIDTH, stats->data[i]);
 }
 
 static void show_optane_lat_stats_bucket(struct optane_lat_stats *stats,
@@ -744,7 +748,7 @@ static void json_add_bucket(struct intel_lat_stats *stats,
 
 static void json_add_bucket_optane(struct json_object *bucket_list, __u32 id,
 				   __u32 lower_us, enum inf_bound_type start_type,
-				   __u32 upper_us, enum inf_bound_type end_type, __u32 val)
+				   __u32 upper_us, enum inf_bound_type end_type, __u64 val)
 {
 	char buffer[BUFSIZE];
 	struct json_object *bucket = json_create_object();
@@ -954,11 +958,13 @@ static void json_lat_stats(int write)
 		case 3:
 		case 4:
 		case 5:
+		case 6:
 			json_lat_stats_4_0(&stats, write);
 			break;
 		default:
 			nvme_show_error("Unsupported minor revision (%u.%u)",
-				stats.maj, stats.min);
+				media_version[MEDIA_MAJOR_IDX],
+				media_version[MEDIA_MINOR_IDX]);
 			break;
 		}
 		break;
@@ -969,13 +975,15 @@ static void json_lat_stats(int write)
 			break;
 		default:
 			nvme_show_error("Unsupported minor revision (%u.%u)",
-				stats.maj, stats.min);
+				media_version[MEDIA_MAJOR_IDX],
+				media_version[MEDIA_MINOR_IDX]);
 			break;
 		}
 		break;
 	default:
 		nvme_show_error("Unsupported revision (%u.%u)",
-			stats.maj, stats.min);
+			media_version[MEDIA_MAJOR_IDX],
+			media_version[MEDIA_MINOR_IDX]);
 		break;
 	}
 	printf("\n");
@@ -1018,7 +1026,8 @@ static void show_lat_stats(int write)
 			break;
 		default:
 			nvme_show_error("Unsupported minor revision (%u.%u)",
-				stats.maj, stats.min);
+				media_version[MEDIA_MAJOR_IDX],
+				media_version[MEDIA_MINOR_IDX]);
 			break;
 		}
 		break;
@@ -1029,13 +1038,15 @@ static void show_lat_stats(int write)
 			break;
 		default:
 			nvme_show_error("Unsupported minor revision (%u.%u)",
-				stats.maj, stats.min);
+				media_version[MEDIA_MAJOR_IDX],
+				media_version[MEDIA_MINOR_IDX]);
 			break;
 		}
 		break;
 	default:
 		nvme_show_error("Unsupported revision (%u.%u)",
-				stats.maj, stats.min);
+				media_version[MEDIA_MAJOR_IDX],
+				media_version[MEDIA_MINOR_IDX]);
 		break;
 	}
 }
@@ -1090,7 +1101,7 @@ static int get_lat_stats_log(int argc, char **argv, struct command *acmd, struct
 		return err;
 
 	if (media_version[0] == 1000) {
-		__u32 thresholds[OPTANE_V1000_BUCKET_LEN] = {0};
+		__le32 thresholds[OPTANE_V1000_BUCKET_LEN] = {0};
 		__u64 result;
 
 		err = nvme_get_features(hdl, 0, 0xf7,
@@ -1106,10 +1117,10 @@ static int get_lat_stats_log(int argc, char **argv, struct command *acmd, struct
 		/* Update bucket thresholds to be printed */
 		if (cfg.write) {
 			for (int i = 0; i < OPTANE_V1000_BUCKET_LEN; i++)
-				v1000_bucket.write[i] = thresholds[i];
+				v1000_bucket.write[i] = le32_to_cpu(thresholds[i]);
 		} else {
 			for (int i = 0; i < OPTANE_V1000_BUCKET_LEN; i++)
-				v1000_bucket.read[i] = thresholds[i];
+				v1000_bucket.read[i] = le32_to_cpu(thresholds[i]);
 
 		}
 
@@ -1118,9 +1129,15 @@ static int get_lat_stats_log(int argc, char **argv, struct command *acmd, struct
 		 */
 		memcpy(&v1000_stats, (struct optane_lat_stats *)data,
 		       sizeof(struct optane_lat_stats));
+		for (int i = 0; i < ARRAY_SIZE(v1000_stats.data); i++)
+			v1000_stats.data[i] =
+				le64_to_cpu((__le64)v1000_stats.data[i]);
 	} else {
 		memcpy(&stats, (struct intel_lat_stats *)data,
 		       sizeof(struct intel_lat_stats));
+		for (int i = 0; i < ARRAY_SIZE(stats.data); i++)
+			stats.data[i] =
+				le32_to_cpu((__le32)stats.data[i]);
 	}
 
 	if (flags & JSON || cfg.json)
@@ -1129,11 +1146,9 @@ static int get_lat_stats_log(int argc, char **argv, struct command *acmd, struct
 		show_lat_stats(cfg.write);
 	else {
 		if (media_version[0] == 1000)
-			d_raw((unsigned char *)&v1000_stats,
-			      sizeof(v1000_stats));
+			d_raw(data, sizeof(v1000_stats));
 		else
-			d_raw((unsigned char *)&stats,
-			      sizeof(stats));
+			d_raw(data, sizeof(stats));
 	}
 
 	return 0;
@@ -1588,13 +1603,15 @@ static int enable_lat_stats_tracking(int argc, char **argv,
 
 	enum Option option = None;
 
-	if (cfg.enable && cfg.disable)
-		nvme_show_error("Cannot enable and disable simultaneously.");
-	else if (cfg.enable || cfg.disable)
-		option = cfg.enable;
-
 	if (err)
 		return err;
+
+	if (cfg.enable && cfg.disable) {
+		nvme_show_error("Cannot enable and disable simultaneously.");
+		return -EINVAL;
+	}
+	if (cfg.enable || cfg.disable)
+		option = cfg.enable;
 
 	switch (option) {
 	case None:
@@ -1677,25 +1694,34 @@ static int set_lat_stats_thresholds(int argc, char **argv,
 		goto close_dev;
 	}
 
+	for (int i = 0; i < MEDIA_MAX_LEN; i++)
+		media_version[i] = le16_to_cpu((__le16)media_version[i]);
+
 	if (media_version[0] == 1000) {
 		int thresholds[OPTANE_V1000_BUCKET_LEN] = {0};
+		__le32 buf[OPTANE_V1000_BUCKET_LEN];
 
 		num = shr_parse_csv_int(cfg.bucket_thresholds,
 						      thresholds,
-						      sizeof(thresholds));
+						      ARRAY_SIZE(thresholds));
 		if (num == -1) {
 			nvme_show_error("ERROR: Bucket list is malformed");
+			err = -EINVAL;
 			goto close_dev;
 
 		}
 
+		for (int i = 0; i < OPTANE_V1000_BUCKET_LEN; i++)
+			buf[i] = cpu_to_le32(thresholds[i]);
+
 		err = nvme_set_features(hdl, nsid, fid, sv, cfg.write ? 0x1 : 0x0, cdw12,
-				0, 0, 0, thresholds, sizeof(thresholds), &result);
+				0, 0, 0, buf, sizeof(buf), &result);
 
 		if (err)
 			nvme_show_err(err, "Enable latency tracking");
 	} else {
 		nvme_show_error("Unsupported command");
+		err = -EOPNOTSUPP;
 	}
 
 close_dev:

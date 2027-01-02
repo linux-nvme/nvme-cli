@@ -15,7 +15,7 @@ import json
 import struct
 import sys
 
-from tests.cli.nvme_mock import HAVE_JSON, MockTestCase, main
+from tests.cli.nvme_mock import HAVE_JSON, NSID_ALL, MockTestCase, main
 
 _LID_INTEL_SMART = 0xCA
 
@@ -130,6 +130,14 @@ class TestIntelSmartLogAdd(MockTestCase):
     def test_reads_lid_0xca(self):
         self.run_smart_log_add()
         self.assertEqual(self.server.lids_read(), {_LID_INTEL_SMART})
+
+    def test_namespace(self):
+        """--namespace-id is the namespace of the log page read."""
+        self.run_smart_log_add()
+        self.run_smart_log_add('--namespace-id=1')
+        self.assertEqual(
+            [c.nsid for c in self.server.log_reads(_LID_INTEL_SMART)],
+            [NSID_ALL, 1])
 
 
 if __name__ == '__main__':
