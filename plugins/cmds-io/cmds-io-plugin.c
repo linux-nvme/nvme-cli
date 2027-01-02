@@ -35,6 +35,7 @@
 #include <ccan/minmax/minmax.h>
 #include <shared/compiler-attributes-util.h>
 #include <shared/fs-util.h>
+#include <shared/io-util.h>
 #include <shared/mmio-util.h>
 #include <shared/parse-util.h>
 #include <shared/sig-util.h>
@@ -974,6 +975,7 @@ static int submit_io(int opcode, char *command, const char *desc, int argc, char
 	int mode = 0644;
 	void *buffer;
 	__u16 ms = 0;
+	ssize_t len;
 	int err = 0;
 	int flags;
 
@@ -1232,20 +1234,22 @@ static int submit_io(int opcode, char *command, const char *desc, int argc, char
 	}
 
 	if (opcode & 1) {
-		err = read(dfd, (void *)buffer, cfg.data_size);
-		if (err < 0) {
-			err = -errno;
-			nvme_show_error("failed to read data buffer from input file %s", libnvme_strerror(errno));
-			return err;
+		len = shr_read_full(dfd, buffer, cfg.data_size);
+		if (len < 0) {
+			nvme_show_error(
+			    "failed to read data buffer from input file %s",
+			    libnvme_strerror(-len));
+			return len;
 		}
 	}
 
 	if ((opcode & 1) && cfg.metadata_size) {
-		err = read(mfd, (void *)mbuffer, mbuffer_size);
-		if (err < 0) {
-			err = -errno;
-			nvme_show_error("failed to read meta-data buffer from input file %s", libnvme_strerror(errno));
-			return err;
+		len = shr_read_full(mfd, mbuffer, mbuffer_size);
+		if (len < 0) {
+			nvme_show_error(
+			    "failed to read meta-data buffer from input file %s",
+			    libnvme_strerror(-len));
+			return len;
 		}
 	}
 
