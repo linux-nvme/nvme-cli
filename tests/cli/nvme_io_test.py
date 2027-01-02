@@ -205,6 +205,27 @@ class SubmitIoTest(IoTestBase):
                          (3, 2048, 32))
         self.assertEqual(cmd.metadata[:8], metadata)
 
+    def test_piped_input(self):
+        """All of the data and metadata is sent, though a pipe holds less
+        than that and a read() returns only what is there"""
+        self.server.identify[CNS_NS] = id_ns(lbaf=[(8, 9, 0)])
+        data, metadata = 'D' * 256 * 512, 'M' * 256 * 8
+        for name, opcode in (('write', OPC_NVM_WRITE),
+                             ('compare', OPC_NVM_COMPARE)):
+            with self.subTest(cmd=name):
+                cmd = self.send(opcode, name, self.ns,
+                                f'--data-size={len(data)}',
+                                f'--metadata-size={len(metadata)}',
+                                stdin_data=data + metadata)
+                self.assertEqual(cmd.data.count(b'D'), len(data))
+                self.assertEqual(cmd.metadata, metadata.encode())
+
+    def test_short_input(self):
+        """Input shorter than the data size is zero padded"""
+        cmd = self.send(OPC_NVM_WRITE, 'write', self.ns, '--data-size=512',
+                        stdin_data='hello')
+        self.assertEqual(cmd.data, b'hello'.ljust(512, b'\0'))
+
     def test_read(self):
         self.server.io[OPC_NVM_READ] = b'R' * 1024
         path = os.path.join(self.tmp, 'out')
